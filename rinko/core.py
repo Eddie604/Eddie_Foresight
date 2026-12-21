@@ -66,6 +66,47 @@ class Rinko:
             self.solver = module.Solver()
 
     @property
+    def workshop(self):
+        """Research objects live separately from the Triad task state."""
+        from .discovery import Workshop
+
+        if not hasattr(self, "_workshop"):
+            self._workshop = Workshop()
+        return self._workshop
+
+    def discover(self, alphabet_size, experiment, **options):
+        """Ask a repeatable black box questions and induce an executable tool."""
+        return self.workshop.discover(alphabet_size, experiment, **options)
+
+    def restore_workshop(self, text):
+        from .discovery import Workshop
+
+        self._workshop = Workshop.restore(text)
+
+    @property
+    def investigator(self):
+        """Continual monitoring has its own task history and budget."""
+        from .continual import Researcher
+
+        if not hasattr(self, "_investigator"):
+            self._investigator = Researcher()
+        return self._investigator
+
+    def investigate(self, alphabet_size, experiment, **options):
+        return self.investigator.investigate(alphabet_size, experiment, **options)
+
+    def investigate_checked(self, alphabet_size, experiment, **options):
+        """Derive checks from the state graph, repair on a witness and commit on success."""
+        from .inspection import inspect
+
+        return inspect(self.investigator, alphabet_size, experiment, **options)
+
+    def restore_investigator(self, text):
+        from .continual import Researcher
+
+        self._investigator = Researcher.restore(text)
+
+    @property
     def memory(self):
         return {
             "agent": asdict(self.identity),

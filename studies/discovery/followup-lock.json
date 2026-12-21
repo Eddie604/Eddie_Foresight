@@ -1,0 +1,11 @@
+{
+  "files": {
+    "continual.py": "3460197d725a88a0877f4b848fb6cc2a2aec845866fd01e4a8231308beddb9e3",
+    "discovery.py": "d42568c4dbe14a31c00854e9b6d688451a8887b16025417887fe541aadb9b832",
+    "linear.py": "e2a429bcdd5bfff04cb6889dacff6fd4a26d77d374ecbefc65824cdf11f78777",
+    "cases.py": "91280e01b5899291b22670739299fa67606f17f95e433aa02dbd636ad35c130b",
+    "followup.md": "2985563fb5e99795a67ef7fce072e14c0dc6ef472db2ac2fd30f3261c6e3642d",
+    "followup.py": "faa984c0bf6060583cad6bfa12d3911b534e14296b5aed6873302ca57980a23b"
+  },
+  "seed": 1039264734033
+}
