@@ -1,0 +1,12 @@
+{
+  "seed": 308910972015,
+  "files": {
+    "inspection.py": "1fafaeef84accea5ed4f896718056728557cc12f01ffed72e6d089bdd43387b4",
+    "discovery.py": "d42568c4dbe14a31c00854e9b6d688451a8887b16025417887fe541aadb9b832",
+    "continual.py": "3460197d725a88a0877f4b848fb6cc2a2aec845866fd01e4a8231308beddb9e3",
+    "linear.py": "e2a429bcdd5bfff04cb6889dacff6fd4a26d77d374ecbefc65824cdf11f78777",
+    "followup.py": "faa984c0bf6060583cad6bfa12d3911b534e14296b5aed6873302ca57980a23b",
+    "cases.py": "91280e01b5899291b22670739299fa67606f17f95e433aa02dbd636ad35c130b",
+    "inspection.md": "7874181e69d8cbe3267a85be19d5dd2c80504c106fc7a3d7b509f963ccc13a30"
+  }
+}
