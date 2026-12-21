@@ -9,23 +9,17 @@
 
 ---
 
-## 2. Rinko 原创动态标志（3D 参数化冰晶曲面）
+## 2. Rinko 原创动态标志（六重对称参数化闭合曲线 SVG）
 
-- **几何构造**（`frontend/src/components/emblem/rinkoGeometry.ts`）：
-  由 6 片呈 $C_6$ 旋转对称、具手性 $Z$ 轴波浪与莫比乌斯半扭转的实体透镜状冰晶曲面构成，围绕中心柔光光学核心。
-- **双着色器渲染**（`frontend/src/components/emblem/RinkoEmblem.tsx`）：
-  1. 晶体花瓣采用自定义 `ShaderMaterial`（Schlick Fresnel 边缘高光、蓝紫微色散与中心透射光晕）。
-  2. 中心光核采用体积感径向柔和发光 Billboard 着色器，消除夜间模式硬球边缘。
-- **八种真实运行状态映射**：
-  - `idle`（待机）：缓慢呼吸与微弱空间漂移
-  - `input`（接收输入）：光核向内聚拢
-  - `computing`（正在计算）：曲面平稳轴向旋转
-  - `observing`（主动观测）：晶体花瓣沿径向轻度外展
-  - `generating`（结果生成）：焦散光线沿曲线流动
-  - `verified`（验证完成）：柔和光晕扩散后趋于平静
-  - `waiting`（等待操作）：保持静止与极微弱呼吸
-  - `error`（运行异常）：降低整体亮度至 ~56% 并转为琥珀警示色
-- **降级与性能**：支持 `WebGL 高画质`、`WebGL 轻量`、`静态 SVG 矢量降级`（`RinkoEmblemSvg.tsx`）、`关闭动画`，并在页面不可见（`visibilitychange`）或离开视口（`IntersectionObserver`）时自动暂停渲染。
+- **几何构造**（`frontend/src/components/emblem/rinkoCurveMath.ts`）：
+  由六条呈 $C_6$ 旋转对称、相互交叠的连续闭合参数化曲线构成（$\phi_k = 19^\circ + 60^\circ k$，偏置椭圆包络 $d = 43.4, a = 40.6, b(t) = 36.2(1 + 0.055\cos t)$，经周期性三次 Bézier 拟合），保留淡蓝色细轮廓、半透明淡蓝紫色填充、交叠区域的自然色彩融合、内部细微弧线与中心柔和白色微光。
+- **五种克制连续动效状态**（`frontend/src/components/emblem/RinkoEmblem.tsx`）：
+  - `idle`（待机）：曲线轻微呼吸与极微弱摆动，中心白色微光缓慢变化
+  - `thinking`（思考）：六条曲线产生连续、细微的相位变化与形变，中心微光柔和聚拢
+  - `computing`（计算）：有序波动沿闭合曲线与六重对称序列平滑传播
+  - `learning`（学习）：曲线缓慢展开、加深交叠并优雅恢复
+  - `completed`（完成）：平滑衰减并回归初始标准几何形态（`error` 时降低亮度静默提示）
+- **性能与无障碍**：支持 `标准连续动效`、`轻量低频呼吸`、`静态矢量图形` 与 `关闭动画`，并在页面不可见（`visibilitychange`）、离开视口（`IntersectionObserver`）或开启减少动态效果时自动暂停。
 
 ---
 

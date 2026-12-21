@@ -207,6 +207,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const totalRounds = Math.max(1, Math.min(8, override?.rounds ?? 1));
       setBusy(true);
       setErrorMsg(null);
+      setEmblemState('thinking');
+      await new Promise((r) => window.setTimeout(r, 140));
       setEmblemState('computing');
 
       let curSession = override?.forceNewSession ? null : sessionId;
@@ -286,7 +288,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
 
         if (lastRecord) {
-          setEmblemState('generating');
+          setEmblemState('learning');
           setSessionId(curSession);
           setSessionMeta(curSessionMeta);
           setSessionRuns((prev) =>
@@ -301,9 +303,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setPage('lab');
           }
           window.setTimeout(() => {
-            setEmblemState('verified');
-            window.setTimeout(() => setEmblemState('waiting'), 1800);
-          }, 650);
+            setEmblemState('completed');
+            window.setTimeout(() => setEmblemState('idle'), 1600);
+          }, 600);
         }
         return lastRecord;
       } catch (err) {

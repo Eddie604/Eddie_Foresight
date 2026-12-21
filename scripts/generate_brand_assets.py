@@ -1,7 +1,9 @@
-"""Generate Rinko's original 6-petal interwoven crystal brand assets.
+"""Generate Rinko's parametric 6-curve overlapping SVG, PNG, and ICO brand assets.
 
-Outputs deterministic vector SVGs, supersampled transparent PNGs, and multi-size
-Windows ICO files into both `frontend/public/` and `docs/brand/`.
+Reproduces the exact 6-fold rotationally symmetric overlapping closed curves
+(d=43.4, a=40.6, b(t)=36.2*(1+0.055 cos t), phi_k = 19 + 60*k deg) with pale
+blue outlines, translucent periwinkle fills, delicate internal arcs, and a soft
+white central micro-glow.
 """
 
 from pathlib import Path
@@ -10,198 +12,171 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
-def petal_contour_3d(k: int, steps: int = 120):
-    """Return 3D rim polygon & spine for filled crystal petal k (0..5)."""
-    phi0 = k * math.pi / 3.0
-    sign = 1.0 if k % 2 == 0 else -1.0
-    u = np.linspace(0.0, 1.0, steps)
-
-    r = 0.065 + 0.865 * (np.sin(0.5 * math.pi * u) ** 0.85)
-    angle = phi0 + 0.28 * np.sin(math.pi * u) * sign
-    z = 0.11 * np.sin(math.pi * u) * sign
-
-    cx = r * np.cos(angle)
-    cy = r * np.sin(angle)
-
-    # Tangent in XY
-    dx = np.gradient(cx)
-    dy = np.gradient(cy)
-    norm = np.hypot(dx, dy) + 1e-8
-    px_dir = -dy / norm
-    py_dir = dx / norm
-
-    half_w = 0.295 * np.sin(math.pi * (u ** 0.68)) * (1.0 - 0.12 * u)
-    twist = 0.46 * (u - 0.3) * sign + 0.16
-    cos_t = np.cos(twist)
-    sin_t = np.sin(twist)
-
-    left = np.stack(
-        [cx + px_dir * half_w * cos_t, cy + py_dir * half_w * cos_t, z + half_w * sin_t],
-        axis=1,
-    )
-    right = np.stack(
-        [cx - px_dir * half_w * cos_t, cy - py_dir * half_w * cos_t, z - half_w * sin_t],
-        axis=1,
-    )
-    spine = np.stack([cx, cy, z], axis=1)
-    poly3 = np.concatenate([left, right[::-1]], axis=0)
-
-    # Camera tilt
-    tilt_x, tilt_y = 0.32, -0.16
-    cy_r, sy_r = math.cos(tilt_y), math.sin(tilt_y)
-    cx_r, sx_r = math.cos(tilt_x), math.sin(tilt_x)
-
-    def tilt(pts):
-        x1 = pts[:, 0] * cy_r + pts[:, 2] * sy_r
-        z1 = -pts[:, 0] * sy_r + pts[:, 2] * cy_r
-        y2 = pts[:, 1] * cx_r - z1 * sx_r
-        z2 = pts[:, 1] * sx_r + z1 * cx_r
-        return np.stack([x1, y2, z2], axis=1)
-
-    poly3_t = tilt(poly3)
-    spine_t = tilt(spine)
-    return poly3_t, spine_t, float(np.mean(poly3_t[:, 2]))
+BASE_D = 43.4
+BASE_A = 40.6
+BASE_B = 36.2
+BASE_PHI0_DEG = 19.0
 
 
-def project_2d(pts3: np.ndarray, cx: float, cy: float, scale: float) -> np.ndarray:
-    cam_d = 4.15
-    persp = cam_d / (cam_d - pts3[:, 2])
-    return np.stack([cx + pts3[:, 0] * scale * persp, cy + pts3[:, 1] * scale * persp], axis=1)
+def sample_canonical_curve(steps: int = 64) -> np.ndarray:
+    t = np.linspace(0.0, 2.0 * math.pi, steps, endpoint=False)
+    b = BASE_B * (1.0 + 0.055 * np.cos(t))
+    x = BASE_D + BASE_A * np.cos(t)
+    y = b * np.sin(t)
+    return np.stack([x, y], axis=1)
 
 
-def svg_path(pts: np.ndarray, close: bool = True) -> str:
+def points_to_closed_bezier_svg(pts: np.ndarray) -> str:
+    n = len(pts)
     parts = [f"M {pts[0, 0]:.2f} {pts[0, 1]:.2f}"]
-    for i in range(1, len(pts)):
-        parts.append(f"L {pts[i, 0]:.2f} {pts[i, 1]:.2f}")
-    if close:
-        parts.append("Z")
+    for i in range(n):
+        p0 = pts[(i - 1) % n]
+        p1 = pts[i]
+        p2 = pts[(i + 1) % n]
+        p3 = pts[(i + 2) % n]
+        cp1 = p1 + (p2 - p0) / 6.0
+        cp2 = p2 - (p3 - p1) / 6.0
+        parts.append(
+            f"C {cp1[0]:.2f} {cp1[1]:.2f}, {cp2[0]:.2f} {cp2[1]:.2f}, {p2[0]:.2f} {p2[1]:.2f}"
+        )
+    parts.append("Z")
     return " ".join(parts)
 
 
-def build_svg(mode: str = "light", mini: bool = False) -> str:
-    size = 64 if mini else 512
-    cx = cy = size / 2.0
-    scale = size * (0.43 if mini else 0.44)
-    steps = 44 if mini else 90
+def internal_arc_svg() -> str:
+    def pt(t: float, s: float):
+        b = BASE_B * (1.0 + 0.055 * math.cos(t))
+        return (BASE_D + BASE_A * math.cos(t)) * s, b * math.sin(t) * s
 
-    if mode == "dark":
-        c1, c2, c3 = "#C6D8FF", "#91ACFF", "#B4A1FA"
-        edge = "#EFF5FF"
-        core_inner, core_mid, core_outer = "#FFFFFF", "#CFE0FF", "#91ACFF"
-    else:
-        c1, c2, c3 = "#8DA6FF", "#647DE8", "#ADA0E8"
-        edge = "#FFFFFF" if not mini else "#536CD8"
-        core_inner, core_mid, core_outer = "#FFFFFF", "#B9CDFF", "#647DE8"
-
-    petals = []
-    for k in range(6):
-        p3, s3, avg_z = petal_contour_3d(k, steps=steps)
-        petals.append((avg_z, k, project_2d(p3, cx, cy, scale), project_2d(s3, cx, cy, scale)))
-    petals.sort(key=lambda item: item[0])
-
-    fill_op_a = 0.78 if mini else 0.52
-    fill_op_b = 0.62 if mini else 0.34
-    defs = f"""<defs>
-    <radialGradient id="rinko-core-{mode}-{int(mini)}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{core_inner}" stop-opacity="0.98"/>
-      <stop offset="32%" stop-color="{core_mid}" stop-opacity="0.72"/>
-      <stop offset="72%" stop-color="{core_outer}" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="{core_outer}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="rinko-g0-{mode}-{int(mini)}" x1="15%" y1="10%" x2="85%" y2="90%">
-      <stop offset="0%" stop-color="{c1}" stop-opacity="{fill_op_a}"/>
-      <stop offset="52%" stop-color="{c2}" stop-opacity="{fill_op_b}"/>
-      <stop offset="100%" stop-color="{c3}" stop-opacity="{fill_op_a}"/>
-    </linearGradient>
-    <linearGradient id="rinko-g1-{mode}-{int(mini)}" x1="85%" y1="15%" x2="15%" y2="85%">
-      <stop offset="0%" stop-color="{c3}" stop-opacity="{fill_op_a}"/>
-      <stop offset="50%" stop-color="{c1}" stop-opacity="{fill_op_b}"/>
-      <stop offset="100%" stop-color="{c2}" stop-opacity="{fill_op_a}"/>
-    </linearGradient>
-  </defs>"""
-
-    body = []
-    halo_r = size * 0.25
-    core_r = size * (0.12 if mini else 0.095)
-    body.append(
-        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{halo_r:.1f}" fill="url(#rinko-core-{mode}-{int(mini)})"/>'
+    p0 = pt(0.06, 0.985)
+    p1 = pt(-0.26, 0.89)
+    p2 = pt(-0.62, 0.80)
+    p3 = pt(-0.96, 0.72)
+    return (
+        f"M {p0[0]:.2f} {p0[1]:.2f} "
+        f"C {p1[0]:.2f} {p1[1]:.2f}, {p2[0]:.2f} {p2[1]:.2f}, {p3[0]:.2f} {p3[1]:.2f}"
     )
 
-    sw_edge = 1.15 if mini else 1.8
-    sw_spine = 0.65 if mini else 1.05
-    for idx, (_, k, poly, spine) in enumerate(petals):
-        grad = f"url(#rinko-g{k % 2}-{mode}-{int(mini)})"
-        depth_op = (0.82 if mini else 0.72) + (0.16 if mini else 0.26) * (idx / 5.0)
-        d_poly = svg_path(poly, close=True)
-        d_spine = svg_path(spine, close=False)
-        body.append(
-            f'<g opacity="{depth_op:.2f}">'
-            f'<path d="{d_poly}" fill="{grad}" stroke="{edge}" stroke-opacity="{0.75 if mini else 0.86}" stroke-width="{sw_edge}"/>'
-            f'<path d="{d_spine}" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="{sw_spine}" stroke-linecap="round"/>'
+
+def build_svg(mode: str = "light", mini: bool = False) -> str:
+    is_dark = mode == "dark"
+    size = 64 if mini else 512
+    sw = 2.15 if mini else 1.45
+    uid = f"{mode}-{'mini' if mini else 'full'}"
+
+    fill_stops = ["#8E9FF5", "#98B2F8", "#A8CEF9"] if is_dark else ["#8A9AE8", "#96ACF0", "#A9CEFA"]
+    fill_ops = [0.22, 0.19, 0.16] if is_dark else [0.26, 0.23, 0.20]
+    stroke_stops = ["#95A5F2", "#96BEF5", "#9CCAF8"] if is_dark else ["#8D9AE2", "#89ACEA", "#86B8EE"]
+    stroke_ops = [0.60, 0.72, 0.84] if is_dark else [0.62, 0.72, 0.84]
+
+    curve_d = points_to_closed_bezier_svg(sample_canonical_curve(48))
+    arc_d = internal_arc_svg()
+
+    lobes = []
+    for k in range(6):
+        deg = BASE_PHI0_DEG + k * 60.0
+        arc_el = (
+            ""
+            if mini
+            else f'<path d="{arc_d}" fill="none" stroke="#8EB6EA" stroke-opacity="{0.34 if is_dark else 0.38}" stroke-width="0.78" stroke-linecap="round"/>'
+        )
+        lobes.append(
+            f'<g transform="rotate({deg:.1f})">'
+            f'<path d="{curve_d}" fill="url(#rinko-fill-{uid})" stroke="url(#rinko-stroke-{uid})" stroke-width="{sw}" stroke-linejoin="round"/>'
+            f"{arc_el}"
             f"</g>"
         )
 
-    body.append(
-        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{core_r:.1f}" fill="url(#rinko-core-{mode}-{int(mini)})"/>'
-    )
-    body.append(
-        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{core_r * 0.36:.1f}" fill="#FFFFFF" fill-opacity="0.95"/>'
-    )
-
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" fill="none">\n'
-        f"  {defs}\n  " + "\n  ".join(body) + "\n</svg>\n"
-    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="{size}" height="{size}" fill="none">
+  <defs>
+    <linearGradient id="rinko-fill-{uid}" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="84" y2="0">
+      <stop offset="0%" stop-color="{fill_stops[0]}" stop-opacity="{fill_ops[0]}"/>
+      <stop offset="48%" stop-color="{fill_stops[1]}" stop-opacity="{fill_ops[1]}"/>
+      <stop offset="100%" stop-color="{fill_stops[2]}" stop-opacity="{fill_ops[2]}"/>
+    </linearGradient>
+    <linearGradient id="rinko-stroke-{uid}" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="84" y2="0">
+      <stop offset="0%" stop-color="{stroke_stops[0]}" stop-opacity="{stroke_ops[0]}"/>
+      <stop offset="55%" stop-color="{stroke_stops[1]}" stop-opacity="{stroke_ops[1]}"/>
+      <stop offset="100%" stop-color="{stroke_stops[2]}" stop-opacity="{stroke_ops[2]}"/>
+    </linearGradient>
+    <radialGradient id="rinko-cushion-{uid}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{'#8EA8F8' if is_dark else '#B5C6FA'}" stop-opacity="{0.34 if is_dark else 0.42}"/>
+      <stop offset="55%" stop-color="{'#98B2F8' if is_dark else '#C6D4FC'}" stop-opacity="{0.14 if is_dark else 0.18}"/>
+      <stop offset="100%" stop-color="#C6D4FC" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rinko-core-{uid}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="{0.96 if is_dark else 1.0}"/>
+      <stop offset="24%" stop-color="#FFFFFF" stop-opacity="{0.82 if is_dark else 0.92}"/>
+      <stop offset="50%" stop-color="{'#DCEBFF' if is_dark else '#EDF6FF'}" stop-opacity="{0.42 if is_dark else 0.56}"/>
+      <stop offset="76%" stop-color="#D8E8FF" stop-opacity="{0.14 if is_dark else 0.18}"/>
+      <stop offset="100%" stop-color="#D8E8FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="28" fill="url(#rinko-cushion-{uid})"/>
+  <g transform="translate(100 100)">
+    {' '.join(lobes)}
+  </g>
+  <circle cx="100" cy="100" r="21" fill="url(#rinko-core-{uid})"/>
+</svg>
+"""
 
 
 def render_png(size: int, mode: str = "light") -> Image.Image:
-    """Render supersampled 4x filled translucent crystal emblem and downsample cleanly."""
+    """Render supersampled 4x transparent PNG matching the exact 6-curve SVG."""
+    is_dark = mode == "dark"
     ss = size * 4
     img = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
     cx = cy = ss / 2.0
-    scale = ss * 0.44
-
-    if mode == "dark":
-        c_front = (145, 172, 255)
-        c_sec = (180, 161, 250)
-        c_edge = (238, 246, 255)
-        c_core = (225, 240, 255)
-    else:
-        c_front = (100, 125, 232)
-        c_sec = (173, 160, 232)
-        c_edge = (255, 255, 255)
-        c_core = (195, 218, 255)
+    scale = ss / 200.0
 
     yy, xx = np.mgrid[0:ss, 0:ss]
-    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / (ss * 0.25)
-    glow_alpha = np.clip(np.exp(-dist * dist * 2.5) * 185, 0, 255).astype(np.uint8)
-    glow_arr = np.zeros((ss, ss, 4), dtype=np.uint8)
-    glow_arr[..., 0] = c_core[0]
-    glow_arr[..., 1] = c_core[1]
-    glow_arr[..., 2] = c_core[2]
-    glow_arr[..., 3] = glow_alpha
-    img = Image.alpha_composite(img, Image.fromarray(glow_arr, "RGBA"))
+    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
 
-    petals = []
+    # Inner lavender-blue cushion
+    r_cush = 28.0 * scale
+    d_cush = dist / r_cush
+    cush_alpha = np.clip(np.exp(-d_cush * d_cush * 2.4) * (88 if is_dark else 108), 0, 255).astype(np.uint8)
+    cush_col = (142, 168, 248) if is_dark else (181, 198, 250)
+    cush_arr = np.zeros((ss, ss, 4), dtype=np.uint8)
+    cush_arr[..., 0] = cush_col[0]
+    cush_arr[..., 1] = cush_col[1]
+    cush_arr[..., 2] = cush_col[2]
+    cush_arr[..., 3] = cush_alpha
+    img = Image.alpha_composite(img, Image.fromarray(cush_arr, "RGBA"))
+
+    pts_local = sample_canonical_curve(180)
+    fill_col = (150, 176, 246, 52 if is_dark else 60)
+    stroke_col = (148, 184, 245, 200) if is_dark else (137, 172, 234, 204)
+    arc_col = (142, 182, 234, 92 if is_dark else 104)
+    sw = max(2, int(round(1.45 * scale)))
+    sw_arc = max(1, int(round(0.75 * scale)))
+
+    # Internal arc points
+    ts_arc = np.linspace(0.06, -0.96, 40)
+    s_arc = np.linspace(0.985, 0.72, 40)
+    b_arc = BASE_B * (1.0 + 0.055 * np.cos(ts_arc))
+    arc_local = np.stack([(BASE_D + BASE_A * np.cos(ts_arc)) * s_arc, b_arc * np.sin(ts_arc) * s_arc], axis=1)
+
     for k in range(6):
-        p3, s3, avg_z = petal_contour_3d(k, steps=110)
-        petals.append((avg_z, k, project_2d(p3, cx, cy, scale), project_2d(s3, cx, cy, scale)))
-    petals.sort(key=lambda item: item[0])
+        rad = math.radians(BASE_PHI0_DEG + k * 60.0)
+        ca, sa = math.cos(rad), math.sin(rad)
+        rot = np.array([[ca, sa], [-sa, ca]])
 
-    for idx, (_, k, poly, spine) in enumerate(petals):
+        pts_w = pts_local @ rot * scale + np.array([cx, cy])
+        arc_w = arc_local @ rot * scale + np.array([cx, cy])
+
         layer = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
-        ldraw = ImageDraw.Draw(layer)
-        base = c_front if k % 2 == 0 else c_sec
-        fill_alpha = int(102 + 54 * (idx / 5.0))
-        edge_alpha = int(190 + 55 * (idx / 5.0))
-        pts_list = [(float(x), float(y)) for x, y in poly]
-        ldraw.polygon(pts_list, fill=(*base, fill_alpha))
-        ldraw.line(pts_list + [pts_list[0]], fill=(*c_edge, edge_alpha), width=max(2, int(ss * 0.0044)))
-        spine_list = [(float(x), float(y)) for x, y in spine]
-        ldraw.line(spine_list, fill=(255, 255, 255, 115), width=max(1, int(ss * 0.0024)))
+        draw = ImageDraw.Draw(layer)
+        poly = [(float(x), float(y)) for x, y in pts_w]
+        draw.polygon(poly, fill=fill_col)
+        draw.line(poly + [poly[0]], fill=stroke_col, width=sw, joint="curve")
+        draw.line([(float(x), float(y)) for x, y in arc_w], fill=arc_col, width=sw_arc)
         img = Image.alpha_composite(img, layer)
 
-    core_alpha = np.clip(np.exp(-(dist * 3.6) ** 2) * 242, 0, 255).astype(np.uint8)
+    # Soft white center micro-glow
+    r_core = 21.0 * scale
+    d_core = dist / r_core
+    core_alpha = np.clip(np.exp(-(d_core ** 2) * 3.8) * (245 if is_dark else 255), 0, 255).astype(np.uint8)
     core_arr = np.zeros((ss, ss, 4), dtype=np.uint8)
     core_arr[..., 0] = 255
     core_arr[..., 1] = 255
@@ -246,7 +221,7 @@ def main():
     ico_sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
     png_light_512.save(pub / "favicon.ico", format="ICO", sizes=ico_sizes)
     png_light_512.save(docs_brand / "rinko.ico", format="ICO", sizes=ico_sizes)
-    print("Regenerated filled crystal Rinko brand assets cleanly.")
+    print("Generated prototype-matched 6-curve Rinko brand assets.")
 
 
 if __name__ == "__main__":

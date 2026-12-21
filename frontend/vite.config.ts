@@ -21,7 +21,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three'],
           viz: ['d3-scale', 'd3-shape', 'd3-array'],
           motion: ['motion'],
         },

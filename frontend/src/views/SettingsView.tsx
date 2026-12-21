@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Monitor, Moon, Palette, Sparkles, Sun, Trash2 } from 'lucide-react';
+import { RinkoEmblem } from '../components/emblem/RinkoEmblem';
 import {
   THEME_OPTIONS,
   useTheme,
@@ -8,19 +9,21 @@ import {
   type ScheduleMode,
 } from '../context/ThemeContext';
 import { useWorkspace } from '../context/WorkspaceContext';
-import type { ModelId, TaskId } from '../types/rinko';
+import type { EmblemState, ModelId, TaskId } from '../types/rinko';
 
 export const SettingsView: React.FC = () => {
   const {
     prefs,
     effectiveTheme,
     effectiveMode,
+    effectiveReducedMotion,
     updatePrefs,
     setPreview,
     setThemeAndMode,
     resetPrefs,
   } = useTheme();
   const { clearHistory, historyRuns } = useWorkspace();
+  const [previewState, setPreviewState] = useState<EmblemState>('idle');
 
   return (
     <div className="mx-auto max-w-[980px] px-4 sm:px-8 py-7 space-y-7">
@@ -186,25 +189,27 @@ export const SettingsView: React.FC = () => {
         className="rounded-[var(--radius-lg)] p-5 space-y-4"
         style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
       >
-        <div className="flex items-center gap-2">
-          <Sparkles size={17} className="text-[var(--accent)]" />
-          <h2 className="text-[16px] font-medium text-[var(--text-primary)]">
-            Rinko 动态标志与无障碍设置
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Sparkles size={17} className="text-[var(--accent)]" />
+            <h2 className="text-[16px] font-medium text-[var(--text-primary)]">
+              Rinko 参数化标志与无障碍设置
+            </h2>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 text-[13px]">
           <label className="space-y-1.5">
-            <span className="text-[var(--text-secondary)]">标志渲染质量</span>
+            <span className="text-[var(--text-secondary)]">标志动效模式</span>
             <select
               value={prefs.emblemQuality}
               onChange={(e) => updatePrefs({ emblemQuality: e.target.value as EmblemQuality })}
               className="w-full rounded-[var(--radius-sm)] px-3 py-2 outline-none"
               style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}
             >
-              <option value="high">WebGL 高画质立体晶体（默认）</option>
-              <option value="low">WebGL 轻量省电模式</option>
-              <option value="svg">静态 SVG 矢量降级模式</option>
+              <option value="high">标准连续动效（默认）</option>
+              <option value="low">轻量低频呼吸模式</option>
+              <option value="svg">静态矢量几何图形</option>
               <option value="off">完全关闭标志动画</option>
             </select>
           </label>
@@ -222,6 +227,57 @@ export const SettingsView: React.FC = () => {
               <option value="off">正常动效</option>
             </select>
           </label>
+        </div>
+
+        {/* 5-State Interactive Parametric Emblem Preview */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 pt-3"
+          style={{ borderTop: '1px solid var(--border-subtle)' }}
+        >
+          <div className="flex items-center gap-4">
+            <RinkoEmblem
+              theme={effectiveTheme}
+              mode={effectiveMode}
+              state={previewState}
+              quality={prefs.emblemQuality}
+              reducedMotion={effectiveReducedMotion}
+              size={72}
+            />
+            <div className="space-y-0.5">
+              <div className="text-[13px] font-medium text-[var(--text-primary)]">
+                状态动效预览
+              </div>
+              <div className="text-[12px] text-[var(--text-muted)]">
+                六重旋转对称参数化闭合曲线 · 优雅克制响应真实状态
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 text-[12px]">
+            {(
+              [
+                ['idle', '待机'],
+                ['thinking', '思考'],
+                ['computing', '计算'],
+                ['learning', '学习'],
+                ['completed', '完成'],
+              ] as Array<[EmblemState, string]>
+            ).map(([st, label]) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setPreviewState(st)}
+                className="rounded-full px-3 py-1 transition-colors"
+                style={{
+                  backgroundColor: previewState === st ? 'var(--bg-active)' : 'transparent',
+                  color: previewState === st ? 'var(--accent)' : 'var(--text-secondary)',
+                  border: '1px solid var(--border-subtle)',
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

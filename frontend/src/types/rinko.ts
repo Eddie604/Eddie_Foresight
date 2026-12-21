@@ -6,10 +6,13 @@ export type ReducedMotionPref = 'system' | 'on' | 'off';
 
 export type EmblemState =
   | 'idle'
+  | 'thinking'
   | 'input'
   | 'computing'
+  | 'learning'
   | 'observing'
   | 'generating'
+  | 'completed'
   | 'verified'
   | 'waiting'
   | 'error';

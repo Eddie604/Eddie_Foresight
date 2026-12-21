@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
+import { RinkoEmblem } from '../emblem/RinkoEmblem';
 import type { NavPage } from '../../types/rinko';
 
 export const Sidebar: React.FC = () => {
-  const { prefs, updatePrefs } = useTheme();
+  const { prefs, updatePrefs, effectiveTheme, effectiveMode, effectiveReducedMotion } = useTheme();
   const {
     page,
     setPage,
@@ -30,6 +31,7 @@ export const Sidebar: React.FC = () => {
     setActiveRunUid,
     config,
     sessionRuns,
+    emblemState,
     mobileNavOpen,
     setMobileNavOpen,
   } = useWorkspace();
@@ -80,10 +82,14 @@ export const Sidebar: React.FC = () => {
             collapsed ? 'justify-center p-1.5' : 'px-1.5 py-1'
           }`}
         >
-          <img
-            src="/brand/rinko-mark-mini.svg"
-            alt="Rinko"
-            className="h-6 w-6 shrink-0"
+          <RinkoEmblem
+            theme={effectiveTheme}
+            mode={effectiveMode}
+            state={emblemState}
+            quality={prefs.emblemQuality}
+            reducedMotion={effectiveReducedMotion}
+            size={26}
+            compact
           />
           {!collapsed && (
             <div className="flex items-baseline gap-1.5">
