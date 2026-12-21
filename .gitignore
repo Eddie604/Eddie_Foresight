@@ -7,3 +7,4 @@ __pycache__/
 *.local.json
 *.pending
 /dist/
+frontend/node_modules/

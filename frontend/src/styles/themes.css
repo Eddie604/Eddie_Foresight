@@ -1,0 +1,243 @@
+/* ==========================================================================
+   Eddie_Foresight · 凛子 Rinko Design System & 6-Mode Theme Tokens
+   Three independent themes (Polar Snow, Cosmic Aurora, Lunar Blossom),
+   each with distinct Day (日间) & Night (夜间) luminance & material tokens.
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter Variable', 'Inter', 'Source Han Sans SC', 'Noto Sans CJK SC',
+    'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular,
+    Consolas, 'Liberation Mono', monospace;
+
+  /* Motion durations (overridden to 0ms when reduced motion is active) */
+  --dur-hover: 140ms;
+  --dur-press: 120ms;
+  --dur-menu: 190ms;
+  --dur-sidebar: 250ms;
+  --dur-page: 240ms;
+  --dur-theme: 360ms;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout metrics */
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 64px;
+  --inspector-width: 348px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-composer: 24px;
+  --leading-body: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   A. 极地初雪 Polar Snow (Default) — Pure, Crisp, Glacier Order
+   -------------------------------------------------------------------------- */
+html[data-theme='polar'][data-mode='light'] {
+  --bg-canvas: #F7F9FC;
+  --bg-sidebar: #EEF2F8;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E9EEF7;
+  --bg-hover: rgba(32, 39, 56, 0.045);
+  --bg-active: rgba(100, 125, 232, 0.11);
+  --accent: #647DE8;
+  --accent-hover: #536CD8;
+  --accent-fg: #FFFFFF;
+  --secondary: #ADA0E8;
+  --text-primary: #202738;
+  --text-secondary: #586178;
+  --text-muted: #707990;
+  --border-subtle: rgba(32, 39, 56, 0.08);
+  --border-strong: rgba(32, 39, 56, 0.15);
+  --shadow-composer: 0 4px 20px rgba(24, 34, 68, 0.038), 0 1px 2px rgba(24, 34, 68, 0.025);
+  --shadow-popover: 0 14px 36px rgba(24, 34, 68, 0.11), 0 1px 3px rgba(24, 34, 68, 0.06);
+  --viz-ok: #3B7DDD;
+  --viz-ok-soft: rgba(59, 125, 221, 0.16);
+  --viz-err: #C97A36;
+  --viz-err-soft: rgba(201, 122, 54, 0.16);
+  --viz-grid: rgba(32, 39, 56, 0.09);
+  --ambient-1: rgba(100, 125, 232, 0.075);
+  --ambient-2: rgba(173, 160, 232, 0.06);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-composer: 24px;
+}
+
+html[data-theme='polar'][data-mode='dark'] {
+  --bg-canvas: #10131B;
+  --bg-sidebar: #151925;
+  --bg-surface: #1C2130;
+  --bg-subtle: #181D2B;
+  --bg-hover: rgba(230, 235, 245, 0.055);
+  --bg-active: rgba(145, 172, 255, 0.14);
+  --accent: #91ACFF;
+  --accent-hover: #A6BDFF;
+  --accent-fg: #0D1220;
+  --secondary: #B4A1FA;
+  --text-primary: #E6EBF5;
+  --text-secondary: #A4AFC4;
+  --text-muted: #8B96B0;
+  --border-subtle: rgba(230, 235, 245, 0.08);
+  --border-strong: rgba(230, 235, 245, 0.16);
+  --shadow-composer: 0 12px 32px rgba(4, 7, 15, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-popover: 0 18px 44px rgba(4, 7, 15, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --viz-ok: #7FB2FF;
+  --viz-ok-soft: rgba(127, 178, 255, 0.18);
+  --viz-err: #E09F5A;
+  --viz-err-soft: rgba(224, 159, 90, 0.18);
+  --viz-grid: rgba(230, 235, 245, 0.1);
+  --ambient-1: rgba(145, 172, 255, 0.07);
+  --ambient-2: rgba(180, 161, 250, 0.055);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-composer: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   B. 深空极光 Cosmic Aurora — Mathematical, Deep, Celestial Exploration
+   -------------------------------------------------------------------------- */
+html[data-theme='aurora'][data-mode='light'] {
+  --bg-canvas: #F2F7FB;
+  --bg-sidebar: #E8F0F7;
+  --bg-surface: #FCFEFF;
+  --bg-subtle: #E2ECF5;
+  --bg-hover: rgba(27, 48, 68, 0.05);
+  --bg-active: rgba(57, 127, 173, 0.12);
+  --accent: #397FAD;
+  --accent-hover: #2E6E99;
+  --accent-fg: #FFFFFF;
+  --secondary: #8278D3;
+  --text-primary: #1B3044;
+  --text-secondary: #4E667D;
+  --text-muted: #687F96;
+  --border-subtle: rgba(27, 48, 68, 0.085);
+  --border-strong: rgba(27, 48, 68, 0.16);
+  --shadow-composer: 0 4px 20px rgba(21, 52, 78, 0.04), 0 1px 2px rgba(21, 52, 78, 0.025);
+  --shadow-popover: 0 14px 36px rgba(17, 43, 66, 0.12), 0 1px 3px rgba(17, 43, 66, 0.06);
+  --viz-ok: #2B82A8;
+  --viz-ok-soft: rgba(43, 130, 168, 0.16);
+  --viz-err: #C47A38;
+  --viz-err-soft: rgba(196, 122, 56, 0.16);
+  --viz-grid: rgba(27, 48, 68, 0.09);
+  --ambient-1: rgba(57, 127, 173, 0.08);
+  --ambient-2: rgba(130, 120, 211, 0.065);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-composer: 20px;
+}
+
+html[data-theme='aurora'][data-mode='dark'] {
+  --bg-canvas: #0C1120;
+  --bg-sidebar: #11192A;
+  --bg-surface: #192339;
+  --bg-subtle: #151E32;
+  --bg-hover: rgba(228, 239, 249, 0.055);
+  --bg-active: rgba(131, 204, 237, 0.14);
+  --accent: #83CCED;
+  --accent-hover: #99D8F4;
+  --accent-fg: #09131F;
+  --secondary: #AC9BF5;
+  --text-primary: #E4EFF9;
+  --text-secondary: #9CB2C9;
+  --text-muted: #849DB6;
+  --border-subtle: rgba(228, 239, 249, 0.085);
+  --border-strong: rgba(228, 239, 249, 0.17);
+  --shadow-composer: 0 12px 34px rgba(3, 8, 20, 0.52), inset 0 1px 0 rgba(131, 204, 237, 0.09);
+  --shadow-popover: 0 18px 46px rgba(3, 8, 20, 0.68), inset 0 1px 0 rgba(131, 204, 237, 0.08);
+  --viz-ok: #73C7EB;
+  --viz-ok-soft: rgba(115, 199, 235, 0.18);
+  --viz-err: #E2A25E;
+  --viz-err-soft: rgba(226, 162, 94, 0.18);
+  --viz-grid: rgba(228, 239, 249, 0.1);
+  --ambient-1: rgba(131, 204, 237, 0.11);
+  --ambient-2: rgba(172, 155, 245, 0.085);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-composer: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   C. 月下凛花 Lunar Blossom — Moonlight, Misty Violet, Quiet Companionship
+   -------------------------------------------------------------------------- */
+html[data-theme='lunar'][data-mode='light'] {
+  --bg-canvas: #FAF8FB;
+  --bg-sidebar: #F2EDF5;
+  --bg-surface: #FFFDFF;
+  --bg-subtle: #ECE5F1;
+  --bg-hover: rgba(53, 45, 64, 0.045);
+  --bg-active: rgba(146, 118, 175, 0.12);
+  --accent: #9276AF;
+  --accent-hover: #80639E;
+  --accent-fg: #FFFFFF;
+  --secondary: #D6A4B7;
+  --text-primary: #352D40;
+  --text-secondary: #685D77;
+  --text-muted: #7F7290;
+  --border-subtle: rgba(53, 45, 64, 0.08);
+  --border-strong: rgba(53, 45, 64, 0.15);
+  --shadow-composer: 0 4px 20px rgba(53, 38, 68, 0.038), 0 1px 2px rgba(53, 38, 68, 0.025);
+  --shadow-popover: 0 14px 36px rgba(45, 31, 58, 0.11), 0 1px 3px rgba(45, 31, 58, 0.05);
+  --viz-ok: #7576B8;
+  --viz-ok-soft: rgba(117, 118, 184, 0.16);
+  --viz-err: #C98250;
+  --viz-err-soft: rgba(201, 130, 80, 0.16);
+  --viz-grid: rgba(53, 45, 64, 0.09);
+  --ambient-1: rgba(146, 118, 175, 0.075);
+  --ambient-2: rgba(214, 164, 183, 0.07);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-composer: 26px;
+  --leading-body: 1.72;
+}
+
+html[data-theme='lunar'][data-mode='dark'] {
+  --bg-canvas: #171520;
+  --bg-sidebar: #211D2B;
+  --bg-surface: #2B2536;
+  --bg-subtle: #241F2F;
+  --bg-hover: rgba(240, 232, 244, 0.055);
+  --bg-active: rgba(198, 168, 228, 0.14);
+  --accent: #C6A8E4;
+  --accent-hover: #D4BCEB;
+  --accent-fg: #181320;
+  --secondary: #E1AEC5;
+  --text-primary: #F0E8F4;
+  --text-secondary: #B7AAC4;
+  --text-muted: #9F92AE;
+  --border-subtle: rgba(240, 232, 244, 0.085);
+  --border-strong: rgba(240, 232, 244, 0.16);
+  --shadow-composer: 0 12px 34px rgba(10, 7, 18, 0.5), inset 0 1px 0 rgba(225, 174, 197, 0.06);
+  --shadow-popover: 0 18px 46px rgba(10, 7, 18, 0.65), inset 0 1px 0 rgba(225, 174, 197, 0.07);
+  --viz-ok: #A9A6E6;
+  --viz-ok-soft: rgba(169, 166, 230, 0.18);
+  --viz-err: #DFA06C;
+  --viz-err-soft: rgba(223, 160, 108, 0.18);
+  --viz-grid: rgba(240, 232, 244, 0.1);
+  --ambient-1: rgba(198, 168, 228, 0.075);
+  --ambient-2: rgba(225, 174, 197, 0.06);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-composer: 26px;
+  --leading-body: 1.72;
+}
+
+/* Reduced motion support (OS preference or user override) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-press: 0ms;
+    --dur-menu: 0ms;
+    --dur-sidebar: 0ms;
+    --dur-page: 0ms;
+    --dur-theme: 0ms;
+  }
+}
+
+html[data-reduced-motion='true'] {
+  --dur-hover: 0ms;
+  --dur-press: 0ms;
+  --dur-menu: 0ms;
+  --dur-sidebar: 0ms;
+  --dur-page: 0ms;
+  --dur-theme: 0ms;
+}
