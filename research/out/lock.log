@@ -1,0 +1,17 @@
+bench.py: OK
+run.py: OK
+contract.md: OK
+frozen.md: OK
+exams/__init__.py: OK
+exams/discrete.py: OK
+exams/equip.py: OK
+exams/process.py: OK
+exams/unseen.py: OK
+solvers/__init__.py: OK
+solvers/base.py: OK
+solvers/kernel.py: OK
+solvers/rules.py: OK
+solvers/tri.py: OK
+out/source0.gz: OK
+out/source1.gz: OK
+out/source2.gz: OK

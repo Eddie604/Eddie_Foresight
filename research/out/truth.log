@@ -1,0 +1,25 @@
+distinct 445 overlap 0 trials 34400 cpu 7.795052396999999
+main 236 211
+T111 33.4025
+rules.live 26.5297
+kernel.live 28.7542
+P.A 33.8121
+P.C 34.1088
+P.B 34.3856
+P.D 33.9322
+reserve 49 33
+T111 17.2857
+rules.live 10.449
+kernel.live 8.6327
+P.A 17.6735
+P.C 19.0816
+P.B 18.4898
+P.D 18.4626
+closure 160 134
+T111 35.0625
+rules.live 24.1875
+kernel.live 28.375
+P.A 35.0125
+P.C 35.4521
+P.B 36.1812
+P.D 35.7625

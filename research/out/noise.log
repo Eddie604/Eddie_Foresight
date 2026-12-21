@@ -1,0 +1,17 @@
+additional labels 20480 cpu 2.731021551
+before square 2 107 35 309
+before square 8 88 147 309
+before square 32 78 211 309
+before square 128 78 262 309
+before error 2 12 56 309
+before error 8 20 165 309
+before error 32 32 212 309
+before error 128 34 275 309
+after square 2 106 -23 212
+after square 8 88 112 212
+after square 32 80 132 212
+after square 128 77 150 212
+after error 2 16 21 212
+after error 8 21 39 212
+after error 32 31 137 212
+after error 128 33 186 212

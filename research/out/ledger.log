@@ -1,0 +1,16 @@
+40 {'runs': 34400, 'asked': 280456, 'lab': 830856, 'credits': 1128240, 'errors': 1031095, 'wrappercpu': 252.4075, 'modelcpu': 246.2672, 'devicecpu': 1.2279, 'storage': 120191.7393, 'operations': 288310.0665}
+47 {'runs': 34896, 'asked': 285670, 'lab': 844006, 'credits': 1145088, 'errors': 1038770, 'wrappercpu': 257.8163, 'modelcpu': 251.5542, 'devicecpu': 1.2393, 'storage': 120788.1553, 'operations': 292636.2066}
+replays 196.152851
+main imports_cpu_s {'kernel': 0.000139106, 'rules': 2.109840774, 'base': 0.001479823} elapsed 24.273012568000013 parent cpu 2.134365082 children resource.struct_rusage(ru_utime=129.118875, ru_stime=1.008793, ru_maxrss=149012, ru_ix
+reserve imports_cpu_s {'kernel': 0.000159867, 'rules': 2.507590348, 'base': 0.000541843, 'court': 0.001576517} elapsed 16.559806122000737 parent cpu 2.529524712 children resource.struct_rusage(ru_utime=58.425006, ru_stime=0.954851, ru_maxrss=150164, ru_ixr
+final imports_cpu_s {'kernel': 0.000125526, 'rules': 2.141859816, 'base': 0.000429597, 'court': 0.002951004, 'probe': 0.001062104} elapsed 19.82427144199937 parent cpu 2.164069853 children resource.struct_rusage(ru_utime=71.3193, ru_stime=0.9891179999999999, ru_maxrss=151204,
+finalreplay imports_cpu_s {'kernel': 0.000120679, 'rules': 1.913942409, 'base': 0.000430488, 'court': 0.001802382, 'probe': 0.000952142} elapsed 19.91167416999997 parent cpu 1.934477079 children resource.struct_rusage(ru_utime=75.025294, ru_stime=1.048902, ru_maxrss=169512, ru_ixrs
+main 0 netCA -326.34936353374644 netDB_sharedK -65.71381670000119
+main 1 netCA -99.11651999125064 netDB_sharedK 168.10951176000162
+main 2 netCA -561.6808309731248 netDB_sharedK 263.73249316000147
+reserve 0 netCA -174.73864815374978 netDB_sharedK -21.393182599999818
+reserve 1 netCA -227.3680299512502 netDB_sharedK -145.39015003999975
+reserve 2 netCA -161.24855749312496 netDB_sharedK 76.76952567999979
+closure 0 netCA -177.06049527374958 netDB_sharedK 138.9176568799994
+closure 1 netCA -211.07198941125029 netDB_sharedK 67.13123068000004
+closure 2 netCA -242.23628993312536 netDB_sharedK -8.14417413999945

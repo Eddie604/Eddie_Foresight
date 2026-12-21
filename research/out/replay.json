@@ -1,0 +1,37 @@
+[
+ {
+  "step": "bench.py",
+  "wall": 0.5337286059993858,
+  "cpu": 0.532057,
+  "highwater": 30304,
+  "last": "6), (3, 6, -0.36), (13, 17, 0.36)]\nsource 2 433.545494813125 [(3, 6, -0.24069215846719277), (2, 6, 0.36), (4, 4, 0.36), (1, 4, -0.2687141771155848), (4, 10, -0.36), (1, 5, -0.36), (0, 4, 0.36), (2, 2, 0.1609904068844575), (3, 14, 0.2600769669072761), (0, 6, -0.36), (10, 14, 0.36), (14, 15, -0.33425091701302784), (0, 5, 0.36), (3, 6, 0.2834462237810974), (1, 19, 0.36), (1, 1, 0.24051992204465783)]\n"
+ },
+ {
+  "step": "develop.py",
+  "wall": 5.092548759000238,
+  "cpu": 5.083258000000001,
+  "highwater": 43476,
+  "last": "live 1067 5 17.95\nrandom 1556 5 18.0\nfixed 1066 0 17.95\nforce 1262 80 17.95\nsham 1043 1 17.95\n"
+ },
+ {
+  "step": "run.py",
+  "wall": 25.505315825000253,
+  "cpu": 135.643307,
+  "highwater": 201212,
+  "last": "[('T000', 39.41), ('T111', 43.56), ('kernel.live', 34.67), ('rules.live', 32.72)]\nelapsed 25.391757596999923 parent cpu 2.319929176 children resource.struct_rusage(ru_utime=131.874797, ru_stime=1.335483, ru_maxrss=161364, ru_ixrss=0, ru_idrss=0, ru_isrss=0, ru_minflt=102124, ru_majflt=0, ru_nswap=0, ru_inblock=128, ru_oublock=0, ru_msgsnd=0, ru_msgrcv=0, ru_nsignals=0, ru_nvcsw=68, ru_nivcsw=914)\n"
+ },
+ {
+  "step": "reserve.py",
+  "wall": 14.584147375999237,
+  "cpu": 52.70938700000002,
+  "highwater": 201212,
+  "last": ".88), ('court.random', 40.55), ('court.sham', 41.3), ('court.cold', 39.45)]\nelapsed 14.453793094000503 parent cpu 2.102837759 children resource.struct_rusage(ru_utime=49.774427, ru_stime=0.7021419999999999, ru_maxrss=165700, ru_ixrss=0, ru_idrss=0, ru_isrss=0, ru_minflt=76829, ru_majflt=0, ru_nswap=0, ru_inblock=0, ru_oublock=0, ru_msgsnd=0, ru_msgrcv=0, ru_nsignals=0, ru_nvcsw=92, ru_nivcsw=200)\n"
+ },
+ {
+  "step": "notes/audit/check.py",
+  "wall": 2.197237571000187,
+  "cpu": 2.184841999999975,
+  "highwater": 201212,
+  "last": "live 111 max bytes 892 mean CPU ms 6.21 nested 3\nfixed 111 max bytes 592 mean CPU ms 5.76 nested 0\nflat 111 max bytes 892 mean CPU ms 6.83 nested 0\nsham 111 max bytes 892 mean CPU ms 6.59 nested 3\nlive 011 max bytes 892 mean CPU ms 2.37 nested 7\nlive 101 max bytes 892 mean CPU ms 4.59 nested 0\nlive 110 max bytes 591 mean CPU ms 6.58 nested 0\n"
+ }
+]
