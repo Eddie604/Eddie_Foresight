@@ -6,6 +6,93 @@ from threading import Lock, Timer
 from collections import OrderedDict
 import secrets, json, webbrowser, copy
 from .core import Rinko, MODELS, TASKS, native
+from .snapshots import bank
+
+
+MODEL_META = [
+    {
+        "id": "tri",
+        "name": "Triad · 在线构造",
+        "short": "Triad",
+        "summary": "在线构造三值坐标与组合评分项，结合残留拟合与保留实验更新评价权重。",
+        "default": True,
+    },
+    {
+        "id": "probe",
+        "name": "Probe · 分歧实验",
+        "short": "Probe",
+        "summary": "在冻结表示之间探测高分歧点，按信息价值与预算决定是否购买验证标签。",
+        "default": False,
+    },
+    {
+        "id": "court",
+        "name": "Court · 表示选择",
+        "short": "Court",
+        "summary": "基于反例覆盖构造新二进制坐标，并以延迟审核阈值决定是否切换表示。",
+        "default": False,
+    },
+    {
+        "id": "kernel",
+        "name": "Kernel · 核预测",
+        "short": "Kernel",
+        "summary": "在坐标投影后验上构造正定核模型，结合条件方差选择观测。",
+        "default": False,
+    },
+    {
+        "id": "rules",
+        "name": "Rules · 规则搜索",
+        "short": "Rules",
+        "summary": "在固定语法规则库上评分与加权平均；首次启动会构建约 80 MiB 只读规则表。",
+        "default": False,
+    },
+    {
+        "id": "transplant",
+        "name": "Transplant · 冻结迁移",
+        "short": "Transplant",
+        "summary": "加载源训练路径（路径 0–2、代数 0–16）的冻结评分程序进行评估。",
+        "default": False,
+    },
+]
+
+TASK_META = [
+    {
+        "id": "boundary",
+        "name": "边界判断",
+        "formula": "int(x[3] + x[2] > x[4] or x[0] > x[6])",
+        "summary": "比较局部三值坐标和与绑定轴大小关系（演示模拟任务）。",
+        "demo_only": True,
+    },
+    {
+        "id": "switch",
+        "name": "条件切换",
+        "formula": "int(x[1] > x[5] if x[0] == x[6] else x[2] != x[7])",
+        "summary": "依据绑定轴是否相等在两条不同判定规则之间切换（演示模拟任务）。",
+        "demo_only": True,
+    },
+    {
+        "id": "pair",
+        "name": "三值组合",
+        "formula": "int((x[0] + x[3] + x[6]) % 3 == x[1])",
+        "summary": "检验多轴三值模 3 和与第二坐标的同余关系（演示模拟任务）。",
+        "demo_only": True,
+    },
+]
+
+TEXT_MIME = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".css": "text/css",
+    ".svg": "image/svg+xml",
+    ".json": "application/json",
+    ".webmanifest": "application/json",
+}
+
+BIN_MIME = {
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+}
 
 
 class Lab:
@@ -15,30 +102,47 @@ class Lab:
 
     def run(self, d):
         name, task, seed = d["model"], d["task"], d["seed"]
+        path = d.get("path", 0)
+        generation = d.get("generation", 16)
+        prior = d.get("prior", False)
         if (
             name not in MODELS
             or task not in TASKS
             or type(seed) != int
             or not 0 <= seed < 2**31
+            or type(path) != int
+            or path not in range(3)
+            or type(generation) != int
+            or generation not in range(17)
+            or type(prior) != bool
         ):
             raise ValueError("请检查配置")
+        if name != "transplant":
+            path, generation, prior = 0, 16, False
         session = d.get("session")
         with self.lock:
             if not session:
                 session = secrets.token_hex(16)
-                agent = Rinko(name)
+                agent = Rinko(name, path, generation, prior)
             else:
                 if session not in self.runs:
                     raise ValueError("会话已过期，请开始新实验")
-                old, previous = self.runs[session]
-                if previous != task or name != old.model or old.round != d.get("round"):
+                old, previous, old_path, old_gen, old_prior = self.runs[session]
+                if (
+                    previous != task
+                    or name != old.model
+                    or old.round != d.get("round")
+                    or old_path != path
+                    or old_gen != generation
+                    or old_prior != prior
+                ):
                     raise ValueError("请刷新页面重新开始")
                 agent = copy.deepcopy(old)
             report = agent.demo(seed, task)
             answer = json.dumps(
                 dict(session=session, result=report), default=native, allow_nan=False
             ).encode()
-            self.runs[session] = (agent, task)
+            self.runs[session] = (agent, task, path, generation, prior)
             self.runs.move_to_end(session)
             if len(self.runs) > 12:
                 self.runs.popitem(last=False)
@@ -58,18 +162,52 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return self.headers.get("Origin") in (None, "http://" + host)
 
-    def reply(self, body, mime="application/json", status=200):
+    def reply(self, body, mime="application/json", status=200, binary=False):
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        content_type = mime if binary else f"{mime}; charset=utf-8"
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",
         )
         self.end_headers()
         self.wfile.write(body)
+
+    def _read_research_text(self, filename):
+        try:
+            target = files("research").joinpath(filename)
+            return target.read_text(encoding="utf-8")
+        except Exception:
+            return None
+
+    def _serve_web(self, path):
+        if path == "/":
+            parts = ["index.html"]
+        else:
+            raw = path.lstrip("/")
+            if not raw or "\\" in raw:
+                return self.send_error(404)
+            parts = raw.split("/")
+            if any(p in ("", ".", "..") for p in parts):
+                return self.send_error(404)
+        try:
+            target = files("rinko").joinpath("web", *parts)
+            if not target.is_file():
+                return self.send_error(404)
+            data = target.read_bytes()
+        except Exception:
+            return self.send_error(404)
+        name = parts[-1].lower()
+        dot = name.rfind(".")
+        ext = name[dot:] if dot != -1 else ""
+        if ext in BIN_MIME:
+            return self.reply(data, BIN_MIME[ext], binary=True)
+        if ext in TEXT_MIME:
+            return self.reply(data, TEXT_MIME[ext], binary=False)
+        return self.reply(data, "application/octet-stream", binary=True)
 
     def do_GET(self):
         if not self.local():
@@ -81,16 +219,32 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 files("research").joinpath("实验复核.html").read_bytes(), "text/html"
             )
-        types = {
-            "/": ("index.html", "text/html"),
-            "/ui.js": ("ui.js", "text/javascript"),
-            "/ui.css": ("ui.css", "text/css"),
-            "/icon.svg": ("icon.svg", "image/svg+xml"),
-        }
-        if path not in types:
-            return self.send_error(404)
-        fn, mime = types[path]
-        self.reply(files("rinko").joinpath("web").joinpath(fn).read_bytes(), mime)
+        if path == "/api/meta":
+            payload = {
+                "agent": Rinko().memory["agent"],
+                "project": "Foresight",
+                "architecture": "Triad",
+                "credits_budget": Rinko.credits,
+                "initial_samples": 16,
+                "target_samples": 96,
+                "bound_axes": [0, 6],
+                "models": MODEL_META,
+                "tasks": TASK_META,
+                "snapshots": bank,
+            }
+            return self.reply(json.dumps(payload, ensure_ascii=False).encode())
+        if path == "/api/research-report":
+            report_md = self._read_research_text("Foresight-自主认知闭环与成本边界.md")
+            readme_md = self._read_research_text("README.md")
+            payload = {
+                "title": "自主认知闭环与成本边界",
+                "available": report_md is not None,
+                "markdown": report_md
+                or "当前运行包未附带完整研究报告 Markdown 文件，请查看原始仓库 `research/` 目录或打开 `/review` 实验复核。",
+                "readme": readme_md or "",
+            }
+            return self.reply(json.dumps(payload, ensure_ascii=False).encode())
+        return self._serve_web(path)
 
     def do_POST(self):
         if not self.local() or self.headers.get_content_type() != "application/json":

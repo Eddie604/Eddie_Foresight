@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="polar" data-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>凛子 Rinko · Foresight</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('rinko.preferences.v1');
+          var prefs = raw ? JSON.parse(raw) : {};
+          var theme = prefs.theme || 'polar';
+          if (['polar', 'aurora', 'lunar'].indexOf(theme) === -1) theme = 'polar';
+          var sched = prefs.scheduleMode || 'manual';
+          var mode = prefs.mode || 'light';
+          if (sched === 'system') {
+            mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } else if (sched === 'scheduled') {
+            var h = new Date().getHours();
+            var start = typeof prefs.dayStartHour === 'number' ? prefs.dayStartHour : 7;
+            var end = typeof prefs.dayEndHour === 'number' ? prefs.dayEndHour : 19;
+            mode = h >= start && h < end ? 'light' : 'dark';
+          }
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.mode = mode;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
