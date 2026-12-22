@@ -12,6 +12,7 @@ import { HomeView } from './views/HomeView';
 import { LabView } from './views/LabView';
 import { MemoryView } from './views/MemoryView';
 import { ResearchView } from './views/ResearchView';
+import { ScienceView } from './views/ScienceView';
 import { SettingsView } from './views/SettingsView';
 
 const WorkspaceShell: React.FC = () => {
@@ -24,6 +25,8 @@ const WorkspaceShell: React.FC = () => {
         return <HomeView />;
       case 'lab':
         return <LabView />;
+      case 'science':
+        return <ScienceView />;
       case 'research':
         return <ResearchView />;
       case 'memory':

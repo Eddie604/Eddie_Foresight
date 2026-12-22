@@ -13,6 +13,8 @@
 | **冻结源训练快照库** | 完整浏览 Path `0–2`、Generation `0–16` 的先验向量 `K` 与评分程序项 `M`，支持一键以 `Transplant` 运行 | `GET /api/meta`、`知识与记忆` |
 | **六种科研数据可视化** | 预测矩阵、样本分组、正误分布（含 8 维边际剖面）、多轮准确率、预算成本曲线、经典轨道（可选） | `实验室` |
 | **原始研究报告与实验复核** | 完整阅读《自主认知闭环与成本边界》与交互式跨任务费用复核工具 `实验复核.html` | `GET /api/research-report`、`GET /review` |
+| **Rinko v3 数理创造引擎** | Buckingham Π 无量纲约简、缺失常数证明、Pareto-MDL 符号发现、Weak-SINDy ODE、SVD 守恒律、VoI 主动破缺、Z3 归纳证明与反例猎手 | `Rinko.theorize`、`Rinko.prove`、`数理创造` |
+| **MDL Wake-Sleep 持久记忆库** | 反统一概念抽象与严格 `NetGain > 0` 准入，支持 `.rinko_science_library.json` 跨重启持久恢复与导入导出 | `ScienceLibrary`、`/api/science/library` |
 | **记录导出与本地复查导入** | 支持导出 `rinko-runs.json` 及从文件导入历史 JSON 用于本机可视化复查 | `实验室`、`TaskComposer` |
 | **三套主题与六种视觉模式** | Polar Snow / Cosmic Aurora / Lunar Blossom × 日间/夜间，支持手动/跟随系统/本地定时 | `设置`、`localStorage` |
 | **Rinko 动态立体标志** | Three.js 自定义冰晶着色器、8 种真实状态联动、SVG 降级与减少动态效果支持 | `RinkoEmblem` |
@@ -25,6 +27,6 @@
 |---|---|
 | **通用自然语言对话** | **未接入**大语言模型。首页输入框现作为**结构化任务启动器**（支持 `/run`、`/continue`、参数简写与预设选择）；输入开放式自然语言时会给出明确边界提示，绝不伪造聊天回复。 |
 | **通用文件理解与文档问答** | **未接入**。当前仅支持导入此前导出的 `rinko-runs.json` 运行记录用于本地复查。 |
-| **跨重启训练状态恢复** | **未接入**。进程重启或重置会话会清空内存中的学习状态；导出的 `rinko-runs.json` 仅用于复查，**不等于可恢复的训练快照**。 |
+| **跨重启训练状态恢复（Triad v1）** | Triad v1 `/run` 会话仍仅存进程内存（`rinko-runs.json` 仅用于复查）；v2（`Workshop.dump`/`Researcher.dump`）与 v3（`ScienceLibrary` / `.rinko_science_library.json`）已支持完整 JSON 跨重启持久化恢复。 |
 | **通用知识库与向量检索** | **未接入**。`知识与记忆` 仅展示当前会话表示状态与 `snapshots.py` 冻结源训练轨迹。 |
 | **完全自主科研与自动代码部署** | **未启用**。所有求解器代码经过 SHA-256 锁定且只读运行；`成长中心` 严格区分会话内状态、本地历史与原始独立测试集 `REVISE` 裁决，不夸大为“自主进化”。 |

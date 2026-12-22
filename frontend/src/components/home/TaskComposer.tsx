@@ -12,6 +12,7 @@ interface SlashCmd {
 const SLASH_COMMANDS: SlashCmd[] = [
   { cmd: '/run', desc: '按当前或指定引擎、任务、种子运行实验', example: '/run tri boundary 727' },
   { cmd: '/continue', desc: '在当前会话中连续运行多轮学习', example: '/continue 3' },
+  { cmd: '/science', desc: '打开物理与数学自主发现引擎 (Rinko v3)', example: '/science' },
   { cmd: '/inspect', desc: '打开右侧技术检查器与参数面板', example: '/inspect' },
   { cmd: '/report', desc: '阅读 Foresight 自主认知闭环研究报告', example: '/report' },
   { cmd: '/review', desc: '打开原始 Triad 跨任务费用复核页', example: '/review' },
@@ -140,6 +141,11 @@ export const TaskComposer: React.FC = () => {
 
     const parsed = parseStructuredInput(trimmed);
 
+    if (parsed.command === '/science') {
+      setPage('science');
+      setText('');
+      return;
+    }
     if (parsed.command === '/inspect') {
       setInspectorOpen(true);
       setText('');

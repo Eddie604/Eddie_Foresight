@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  Atom,
   BookOpen,
   BrainCircuit,
   FlaskConical,
@@ -41,6 +42,7 @@ export const Sidebar: React.FC = () => {
   const navItems: Array<{ id: NavPage; label: string; icon: React.ReactNode }> = [
     { id: 'home', label: '工作空间', icon: <Home size={16} strokeWidth={1.65} /> },
     { id: 'lab', label: '实验室', icon: <FlaskConical size={16} strokeWidth={1.65} /> },
+    { id: 'science', label: '数理创造', icon: <Atom size={16} strokeWidth={1.65} /> },
     { id: 'research', label: '自主研究', icon: <BookOpen size={16} strokeWidth={1.65} /> },
     { id: 'memory', label: '知识与记忆', icon: <BrainCircuit size={16} strokeWidth={1.65} /> },
     { id: 'growth', label: '成长中心', icon: <Activity size={16} strokeWidth={1.65} /> },

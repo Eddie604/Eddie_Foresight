@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  Atom,
   BookOpen,
   BrainCircuit,
   FlaskConical,
@@ -82,6 +83,14 @@ export const CommandPalette: React.FC = () => {
         hint: 'Lab',
         icon: <FlaskConical size={15} />,
         action: () => setPage('lab'),
+      },
+      {
+        id: 'nav-science',
+        group: '视图导航',
+        label: '数理创造 · 物理与数学自主发现 (v3)',
+        hint: 'Science',
+        icon: <Atom size={15} />,
+        action: () => setPage('science'),
       },
       {
         id: 'nav-research',

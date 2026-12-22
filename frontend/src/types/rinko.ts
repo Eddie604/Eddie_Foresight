@@ -20,6 +20,7 @@ export type EmblemState =
 export type NavPage =
   | 'home'
   | 'lab'
+  | 'science'
   | 'research'
   | 'memory'
   | 'growth'

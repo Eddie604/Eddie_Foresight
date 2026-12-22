@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from threading import Lock, Timer
 from collections import OrderedDict
+from pathlib import Path
 import secrets, json, webbrowser, copy
 from .core import Rinko, MODELS, TASKS, native
 from .snapshots import bank
@@ -244,27 +245,194 @@ class Handler(BaseHTTPRequestHandler):
                 "readme": readme_md or "",
             }
             return self.reply(json.dumps(payload, ensure_ascii=False).encode())
+        if path == "/api/science/presets":
+            return self.reply(self.server.science_lab.presets())
+        if path == "/api/science/library":
+            return self.reply(self.server.science_lab.library_state())
         return self._serve_web(path)
 
     def do_POST(self):
         if not self.local() or self.headers.get_content_type() != "application/json":
             return self.send_error(403)
-        if self.path != "/run":
+        path = self.path.split("?")[0]
+        if path == "/run":
+            max_len = 2048
+        elif path.startswith("/api/science/"):
+            max_len = 262144
+        else:
             return self.send_error(404)
         try:
             n = int(self.headers.get("Content-Length", "0"))
-            if not 0 < n <= 2048:
+            if not 0 < n <= max_len:
                 return self.send_error(413)
             req = json.loads(self.rfile.read(n))
-            body = self.server.lab.run(req)
+            if path == "/run":
+                body = self.server.lab.run(req)
+            elif path == "/api/science/theorize":
+                body = self.server.science_lab.theorize(req)
+            elif path == "/api/science/prove":
+                body = self.server.science_lab.prove(req)
+            elif path == "/api/science/consolidate":
+                body = self.server.science_lab.consolidate()
+            elif path == "/api/science/library/import":
+                body = self.server.science_lab.import_library(req)
+            elif path == "/api/science/library/reset":
+                body = self.server.science_lab.reset_library()
+            else:
+                return self.send_error(404)
         except (ValueError, KeyError, TypeError) as e:
             return self.reply(json.dumps(dict(error=str(e))).encode(), status=400)
         self.reply(body)
 
 
-def server(port=0):
+class ScienceLab:
+    """Local-only Rinko v3 science workbench state and API handler."""
+
+    def __init__(self, library_path: str | Path | None = ".rinko_science_library.json"):
+        self.lock = Lock()
+        self.library_path = Path(library_path) if library_path else None
+        self._engine = None
+
+    @property
+    def engine(self):
+        if self._engine is None:
+            from .science import ScienceEngine
+
+            self._engine = ScienceEngine(library_path=self.library_path)
+        return self._engine
+
+    def presets(self) -> bytes:
+        from .science import FEYNMAN_BENCHMARKS, MATH_PRESETS
+
+        payload = {
+            "physics": [
+                {
+                    "id": b.id,
+                    "name": b.name,
+                    "true_formula": b.true_formula,
+                    "target_dim": b.target_dim.pretty(),
+                    "variables": [
+                        {"name": v.name, "dim": v.dim.pretty()} for v in b.var_specs
+                    ],
+                }
+                for b in FEYNMAN_BENCHMARKS
+            ],
+            "math": MATH_PRESETS,
+        }
+        return json.dumps(payload, ensure_ascii=False).encode()
+
+    def library_state(self) -> bytes:
+        with self.lock:
+            return self.engine.dump().encode("utf-8")
+
+    def theorize(self, d: dict) -> bytes:
+        import numpy as np
+        from .science import (
+            FEYNMAN_MAP,
+            Dimension,
+            VarSpec,
+            compare_active_vs_uniform,
+            run_blind_transfer_study,
+            run_earth_to_mars_demo,
+            run_missing_constant_demo,
+            run_pendulum_ode_demo,
+            sample_benchmark_data,
+        )
+
+        mode = str(d.get("mode", "feynman"))
+        seed = int(d.get("seed", 727))
+        noise_std = float(d.get("noise_std", 0.01))
+
+        with self.lock:
+            if mode == "feynman":
+                pid = str(d.get("preset_id", "pendulum_t"))
+                if pid not in FEYNMAN_MAP:
+                    raise ValueError(f"Unknown physics preset: {pid}")
+                bench = FEYNMAN_MAP[pid]
+                X, y = sample_benchmark_data(bench, n_samples=int(d.get("n_samples", 32)), noise_std=noise_std, seed=seed)
+                res = self.engine.theorize(
+                    X,
+                    y,
+                    bench.var_specs,
+                    bench.target_dim,
+                    noise_std=noise_std * max(1e-6, float(np.std(y))),
+                    task_name=bench.id,
+                    record_to_library=bool(d.get("record_to_library", True)),
+                )
+                out = {
+                    "mode": mode,
+                    "preset": {"id": bench.id, "name": bench.name, "true_formula": bench.true_formula},
+                    "result": res.to_dict(),
+                }
+            elif mode == "missing_constant":
+                out = {"mode": mode, "result": run_missing_constant_demo()}
+            elif mode == "pendulum_ode":
+                out = {"mode": mode, "result": run_pendulum_ode_demo(noise_std=noise_std, seed=seed)}
+            elif mode == "active_vs_uniform":
+                out = {"mode": mode, "result": compare_active_vs_uniform(seed=seed, noise_std=max(0.005, noise_std))}
+            elif mode == "earth_to_mars":
+                out = {"mode": mode, "result": run_earth_to_mars_demo(seed=seed)}
+            elif mode == "blind_transfer":
+                out = {"mode": mode, "result": run_blind_transfer_study(seed=seed)}
+            elif mode == "custom":
+                var_specs = [VarSpec.from_dict(v) for v in d["var_specs"]]
+                target_dim = Dimension.parse(d.get("target_dim", "1"))
+                X = np.asarray(d["X"], dtype=float)
+                y = np.asarray(d["y"], dtype=float)
+                res = self.engine.theorize(
+                    X,
+                    y,
+                    var_specs,
+                    target_dim,
+                    noise_std=d.get("noise_std"),
+                    task_name=d.get("task_name"),
+                    record_to_library=bool(d.get("record_to_library", False)),
+                )
+                out = {"mode": mode, "result": res.to_dict()}
+            else:
+                raise ValueError(f"Unknown theorize mode: {mode!r}")
+            return json.dumps(out, ensure_ascii=False, default=native, allow_nan=False).encode()
+
+    def prove(self, d: dict) -> bytes:
+        with self.lock:
+            if "sequence" in d:
+                seq = [int(x) for x in d["sequence"]]
+                res = self.engine.prove(seq, name=str(d.get("name", "a(n)")))
+            elif "power" in d:
+                res = self.engine.prove(int(d["power"]))
+            else:
+                pid = str(d.get("preset_id", "sum_squares"))
+                res = self.engine.prove(pid)
+            return json.dumps({"result": res}, ensure_ascii=False, allow_nan=False).encode()
+
+    def consolidate(self) -> bytes:
+        with self.lock:
+            admitted = self.engine.consolidate_library()
+            lib_obj = json.loads(self.engine.dump())
+            return json.dumps({"admitted": admitted, "library": lib_obj}, ensure_ascii=False).encode()
+
+    def import_library(self, d: dict) -> bytes:
+        with self.lock:
+            text = d.get("json_text")
+            if not isinstance(text, str):
+                raise ValueError("json_text must be a JSON string")
+            self.engine.restore(text)
+            return self.engine.dump().encode("utf-8")
+
+    def reset_library(self) -> bytes:
+        from .science import ScienceLibrary
+
+        with self.lock:
+            self.engine.library = ScienceLibrary()
+            if self.library_path and self.library_path.is_file():
+                self.library_path.unlink()
+            return self.engine.dump().encode("utf-8")
+
+
+def server(port=0, science_library_path=".rinko_science_library.json"):
     http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     http.lab = Lab()
+    http.science_lab = ScienceLab(library_path=science_library_path)
     return http
 
 

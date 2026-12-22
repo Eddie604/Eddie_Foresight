@@ -8,3 +8,5 @@ __pycache__/
 *.pending
 /dist/
 frontend/node_modules/
+.rinko_science_library.json
+
