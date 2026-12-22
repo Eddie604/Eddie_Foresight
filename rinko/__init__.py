@@ -2,7 +2,31 @@ import os
 
 for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[key] = "1"
-from .core import Rinko as Rinko
-from .science import attach_science
+from .core import Rinko as _CoreRinko
 
-attach_science(Rinko)
+
+class Rinko(_CoreRinko):
+    """Static Rinko agent extending the SHA-256 locked Triad/Discovery core with v3 Science."""
+
+    @property
+    def science(self):
+        if not hasattr(self, "_science"):
+            from .science import ScienceEngine
+
+            self._science = ScienceEngine()
+        return self._science
+
+    def theorize(self, X, y, var_specs, target_dim, **options):
+        return self.science.theorize(X, y, var_specs, target_dim, **options)
+
+    def prove(self, target, **options):
+        return self.science.prove(target, **options)
+
+    def monitor_law(self, oracle, var_specs, target_dim, **options):
+        return self.science.monitor_law(oracle, var_specs, target_dim, **options)
+
+    def dump_science(self) -> str:
+        return self.science.dump()
+
+    def restore_science(self, text: str) -> None:
+        self.science.restore(text)

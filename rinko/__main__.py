@@ -1,5 +1,6 @@
 import argparse, json
-from .core import Rinko, MODELS, native
+from . import Rinko
+from .core import MODELS, native
 
 
 def main():

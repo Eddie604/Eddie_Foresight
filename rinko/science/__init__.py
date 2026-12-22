@@ -24,6 +24,7 @@ from .math_engine import (
     conjecture_recurrence,
     discover_and_prove_sequence,
     lll_integer_relation,
+    parse_exact_sequence,
     prove_algebraic_identity,
     prove_cassini_z3,
     prove_or_refute_universal,
@@ -73,6 +74,8 @@ class ScienceEngine:
         noise_std: float | None = None,
         task_name: str | None = None,
         record_to_library: bool = False,
+        X_ood: np.ndarray | None = None,
+        y_ood: np.ndarray | None = None,
     ) -> PhysicsDiscoveryResult:
         """Discover a physical law with Buckingham Pi reduction and Pareto-MDL selection."""
         res = discover_pareto_symbolic(
@@ -83,12 +86,29 @@ class ScienceEngine:
             noise_std=noise_std,
             concepts=self.library.as_calls(),
         )
-        if record_to_library and res.status == "DISCOVERED" and task_name:
-            # Parse discovered formula if clean AST is available
-            ex = parse_safe_expr(res.sympy_expr, var_specs)
-            if ex is not None:
-                self.library.record_theorem(task_name, ex)
-                self._persist()
+        if res.status == "DISCOVERED" and task_name:
+            # Always record to session-only ephemeral sandbox; never straight into verified_theorems
+            self.library.record_ephemeral(task_name, res.sympy_expr or res.formula, r2=res.r2, mdl_score=res.mdl_score)
+            if record_to_library and X_ood is not None and y_ood is not None:
+                ex = parse_safe_expr(res.sympy_expr, var_specs)
+                if ex is not None:
+                    delta_mdl = 8.0
+                    if len(res.pareto_frontier) >= 2:
+                        scores = sorted(p.mdl_score for p in res.pareto_frontier)
+                        delta_mdl = max(0.0, scores[1] - scores[0])
+                    try:
+                        self.library.admit_validated_law(
+                            task_name,
+                            ex,
+                            X_ood=X_ood,
+                            y_ood=y_ood,
+                            noise_sigma=res.noise_sigma_est,
+                            delta_mdl_bits=delta_mdl,
+                            target_dim=target_dim,
+                        )
+                        self._persist()
+                    except ValueError:
+                        pass
         return res
 
     def prove(self, target: Any, **kwargs: Any) -> dict[str, Any]:
@@ -127,43 +147,8 @@ class ScienceEngine:
         self._persist()
 
 
-def attach_science(rinko_cls: type) -> None:
-    """Attach v3 science properties/methods onto Rinko without altering core.py."""
-    if hasattr(rinko_cls, "theorize"):
-        return
-
-    @property
-    def science(self) -> ScienceEngine:
-        if not hasattr(self, "_science"):
-            self._science = ScienceEngine()
-        return self._science
-
-    def theorize(self, X, y, var_specs, target_dim, **options):
-        return self.science.theorize(X, y, var_specs, target_dim, **options)
-
-    def prove(self, target, **options):
-        return self.science.prove(target, **options)
-
-    def monitor_law(self, oracle, var_specs, target_dim, **options):
-        return self.science.monitor_law(oracle, var_specs, target_dim, **options)
-
-    def dump_science(self) -> str:
-        return self.science.dump()
-
-    def restore_science(self, text: str) -> None:
-        self.science.restore(text)
-
-    rinko_cls.science = science
-    rinko_cls.theorize = theorize
-    rinko_cls.prove = prove
-    rinko_cls.monitor_law = monitor_law
-    rinko_cls.dump_science = dump_science
-    rinko_cls.restore_science = restore_science
-
-
 __all__ = [
     "ScienceEngine",
-    "attach_science",
     "Dimension",
     "VarSpec",
     "DIMLESS",

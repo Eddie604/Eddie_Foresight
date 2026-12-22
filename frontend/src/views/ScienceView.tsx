@@ -94,7 +94,7 @@ export const ScienceView: React.FC = () => {
           preset_id: selectedPhysics,
           noise_std: noiseStd,
           seed,
-          record_to_library: true,
+          record_to_library: false,
           ...extra,
         }),
       });
@@ -176,14 +176,35 @@ export const ScienceView: React.FC = () => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    const text = await f.text();
-    const resp = await fetch('/api/science/library/import', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ json_text: text }),
-    });
-    if (resp.ok) {
-      setLibraryState(await resp.json());
+    setBusy(true);
+    setError(null);
+    try {
+      if (f.size > 262144) {
+        throw new Error('知识库文件超过 256 KiB 配额上限');
+      }
+      const text = await f.text();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new Error('导入文件不是合法的 JSON 格式');
+      }
+      const resp = await fetch('/api/science/library/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error((data as any).error || `导入失败 (HTTP ${resp.status})`);
+      }
+      setLibraryState(data);
+      setEmblemState('verified');
+    } catch (err: any) {
+      setError(err?.message || '导入失败');
+      setEmblemState('error');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -595,7 +616,19 @@ export const ScienceView: React.FC = () => {
 
               {mathOutput.certificate.precondition && (
                 <div className="font-mono text-[12.5px] text-[var(--accent)]">
-                  分裂前置条件 Q(x): {mathOutput.certificate.precondition}
+                  前置条件 Q(x): {mathOutput.certificate.precondition}
+                </div>
+              )}
+
+              {mathOutput.certificate.singularities?.length > 0 && (
+                <div className="font-mono text-[12.5px] text-[var(--viz-err)]">
+                  奇点排除集: {JSON.stringify(mathOutput.certificate.singularities)}
+                </div>
+              )}
+
+              {typeof mathOutput.certificate.dof === 'number' && (
+                <div className="font-mono text-[12px] text-[var(--text-muted)]">
+                  经验拟合留出自由度 (dof): {mathOutput.certificate.dof}
                 </div>
               )}
 
@@ -724,9 +757,9 @@ export const ScienceView: React.FC = () => {
 
               <div className="space-y-2">
                 <div className="text-[12.5px] font-medium text-[var(--text-secondary)]">
-                  已验证定理库 ({libraryState?.theorems?.length ?? 0})
+                  演绎定理 ({libraryState?.verified_theorems?.length ?? 0}) · OOD 验证定律 ({libraryState?.validated_laws?.length ?? 0}) · 沙盒猜想 ({libraryState?.ephemeral_conjectures?.length ?? 0})
                 </div>
-                {(libraryState?.theorems ?? []).slice(-6).map((th: any, i: number) => (
+                {[...(libraryState?.verified_theorems ?? []), ...(libraryState?.validated_laws ?? [])].slice(-6).map((th: any, i: number) => (
                   <div
                     key={i}
                     className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 font-mono text-[12px]"
@@ -747,28 +780,36 @@ export const ScienceView: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <div className="text-[15px] font-medium text-[var(--text-primary)]">
-                  跨领域盲测迁移审计 (计入源任务训练成本)
+                  零泄漏全成本盲测迁移审计 (含三重负对照)
                 </div>
-                <span className="rounded-full px-3 py-1 font-mono text-[12px]" style={{ backgroundColor: 'var(--bg-active)', color: 'var(--viz-ok)' }}>
+                <span
+                  className="rounded-full px-3 py-1 font-mono text-[12px]"
+                  style={{
+                    backgroundColor: 'var(--bg-active)',
+                    color: transferOutput.verdict === 'PASS' ? 'var(--viz-ok)' : transferOutput.verdict === 'INVALID' ? 'var(--viz-err)' : 'var(--accent)',
+                  }}
+                >
                   裁决: {transferOutput.verdict}
                 </span>
               </div>
               <div className="grid gap-3 sm:grid-cols-4 font-mono text-[12.5px]">
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">源任务训练成本</div>
-                  <div>{transferOutput.source_training_cost}</div>
+                  <div className="text-[var(--text-muted)]">源域全流程实测成本</div>
+                  <div>{transferOutput.ledger?.source_total_cost}</div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">目标域搜索评估</div>
-                  <div>{transferOutput.baseline_target_evals} → {transferOutput.transfer_target_evals}</div>
+                  <div className="text-[var(--text-muted)]">目标域解出数 (基线→迁移)</div>
+                  <div>{transferOutput.baseline?.solved} / {transferOutput.baseline?.total} → {transferOutput.transfer?.solved} / {transferOutput.transfer?.total}</div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">计入源成本净节省</div>
-                  <div className="text-[var(--viz-ok)]">+{transferOutput.net_savings_including_source}</div>
+                  <div className="text-[var(--text-muted)]">净收益 / 回本阈值 K*</div>
+                  <div>{transferOutput.ledger?.net_savings} (K*={transferOutput.ledger?.break_even_horizon_k ?? '∞'})</div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">陌生域负迁移</div>
-                  <div className="text-[var(--viz-ok)]">{transferOutput.alien_negative_transfer}</div>
+                  <div className="text-[var(--text-muted)]">负对照 (乱序/随机/陌生域)</div>
+                  <div className="text-[var(--viz-ok)]">
+                    {transferOutput.controls?.shuffled_y?.passed ? '✓' : '✗'} / {transferOutput.controls?.random_concepts?.passed ? '✓' : '✗'} / {transferOutput.controls?.alien_full_solve?.passed ? '✓' : '✗'}
+                  </div>
                 </div>
               </div>
             </section>

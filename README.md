@@ -20,7 +20,7 @@
 
 ## 启动工作空间
 
-需要 **Python 3.12 或 3.13** 与 **NumPy**。普通用户运行时**无需安装 Node.js**，无需模型服务、API 密钥或联网加载任何外部资源。
+需要 **Python 3.12 或 3.13**，以及 `numpy`、`scipy`、`sympy`、`z3-solver`（均见 [requirements.txt](requirements.txt)）。普通用户运行时**无需安装 Node.js**，无需模型服务、API 密钥或联网加载任何外部资源。
 
 ```sh
 git clone https://github.com/Eddie604/Eddie_Foresight.git

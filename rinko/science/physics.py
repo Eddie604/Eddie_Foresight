@@ -92,6 +92,8 @@ class PhysicsDiscoveryResult:
     witness: MissingConstantWitness | None = None
     pareto_frontier: tuple[ParetoPoint, ...] = ()
     extra: dict[str, Any] | None = None
+    ast_expr: Expr | None = None
+    dimless_ast: Expr | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -282,6 +284,8 @@ def discover_power_law(
                 dl=dl,
                 noise_sigma_est=sigma,
                 buckingham=buck,
+                ast_expr=expr,
+                dimless_ast=Const(c_frac_use if c_frac_use is not None else c_use, DIMLESS),
             )
 
     # Case 2: Log-linear rational power law on positive Pi & y_tilde
@@ -344,6 +348,7 @@ def discover_power_law(
                     dl=dl,
                     noise_sigma_est=sigma,
                     buckingham=buck,
+                    ast_expr=expr,
                 )
 
     return PhysicsDiscoveryResult(
@@ -426,6 +431,8 @@ def discover_pareto_symbolic(
     extra_candidates: Sequence[Expr] = (),
     max_depth: int = 3,
     max_candidates: int = 900,
+    unary_ops: Sequence[str] = ("neg", "inv", "sq", "sqrt", "sin", "cos", "exp", "log"),
+    beam_per_dim: int | None = None,
 ) -> PhysicsDiscoveryResult:
     """Pareto-MDL symbolic regression in dimensionally-reduced Pi space (with physical fallback)."""
     X_arr = np.asarray(X, dtype=float)
@@ -450,9 +457,11 @@ def discover_pareto_symbolic(
     scale_vec = buck.scale_factor(X_arr)
     vnames = [v.name for v in specs]
 
-    candidates_eval: list[tuple[Expr, float, float, float, float]] = []
+    candidates_eval: list[tuple[Expr, Expr | None, float, float, float, float]] = []
 
-    def score_physical_expr(phys_expr: Expr, allow_scale: bool = True) -> None:
+    def score_physical_expr(
+        phys_expr: Expr, allow_scale: bool = True, dimless_e: Expr | None = None
+    ) -> None:
         try:
             if infer_dim(phys_expr) != target_dim:
                 return
@@ -466,7 +475,7 @@ def discover_pareto_symbolic(
         dl_base = description_length(phys_expr, library_size=len(concepts), n_samples=len(y_arr))
         s_direct = mdl_score(y_arr, pred, dl_base, sigma2)
         r2_direct = 1.0 - mse_direct / y_var
-        candidates_eval.append((phys_expr, dl_base, mse_direct, s_direct, r2_direct))
+        candidates_eval.append((phys_expr, dimless_e, dl_base, mse_direct, s_direct, r2_direct))
 
         # Optimal scalar multiplier c * expr (dimensionless constant)
         if allow_scale and np.std(pred) > 1e-12:
@@ -479,10 +488,11 @@ def discover_pareto_symbolic(
                         continue
                     c_node = Const(c_fr, DIMLESS) if c_fr is not None else Const(c_try, DIMLESS, symbol="pi" if c_sym == "pi" else "")
                     scaled = BinaryOp("mul", c_node, phys_expr)
+                    scaled_dimless = BinaryOp("mul", c_node, dimless_e) if dimless_e is not None else None
                     pred_s = c_try * pred
                     mse_s = float(np.mean((y_arr - pred_s) ** 2))
                     dl_s = description_length(scaled, library_size=len(concepts), n_samples=len(y_arr))
-                    candidates_eval.append((scaled, dl_s, mse_s, mdl_score(y_arr, pred_s, dl_s, sigma2), 1.0 - mse_s / y_var))
+                    candidates_eval.append((scaled, scaled_dimless, dl_s, mse_s, mdl_score(y_arr, pred_s, dl_s, sigma2), 1.0 - mse_s / y_var))
 
     # Score fast power-law candidate if finite
     if fast.status == "DISCOVERED":
@@ -493,29 +503,32 @@ def discover_pareto_symbolic(
         score_physical_expr(ex, allow_scale=True)
 
     # Enumerate in dimensionless Pi space if n_pi >= 1
+    enum_evals = 0
     if buck.n_pi >= 1:
         pi_dims = [DIMLESS] * buck.n_pi
         pi_enum = TypedEnumerator(
             pi_dims,
             buck.pi_names,
-            unary_ops=("neg", "inv", "sq", "sqrt", "sin", "cos", "exp", "log"),
+            unary_ops=unary_ops,
             binary_ops=("add", "sub", "mul", "div"),
             constants=(Fraction(1), Fraction(2)),
             concepts=concepts,
+            beam_per_dim=beam_per_dim,
         )
-        pi_exprs, _ = pi_enum.enumerate(
+        pi_exprs, pi_stats = pi_enum.enumerate(
             Pi, target_dim=DIMLESS, max_depth=max_depth, max_candidates=max_candidates
         )
+        enum_evals += pi_stats.evaluated_count
         for pe in pi_exprs:
             val_pi = eval_expr(pe, Pi)
             if not np.all(np.isfinite(val_pi)):
                 continue
             # Also try affine fit y_tilde ~ a + b * pe(Pi) when helpful
             phys_e = _lift_dimless_expr(pe, buck)
-            score_physical_expr(phys_e, allow_scale=True)
+            score_physical_expr(phys_e, allow_scale=True, dimless_e=pe)
 
-    # Also run direct physical enumerator when m <= 4 for additive multi-term laws (e.g. m1*v1 + m2*v2)
-    if len(specs) <= 4:
+    # Also run direct physical enumerator only when Buckingham Pi did not reduce dimension (n_pi == len(specs) or n_pi == 0)
+    if len(specs) <= 4 and not (1 <= buck.n_pi < len(specs)):
         phys_enum = TypedEnumerator(
             [v.dim for v in specs],
             vnames,
@@ -534,33 +547,33 @@ def discover_pareto_symbolic(
         return fast
 
     # Build Pareto frontier across ceil(DL) complexity buckets
-    bucket_best: dict[int, tuple[Expr, float, float, float, float]] = {}
+    bucket_best: dict[int, tuple[Expr, Expr | None, float, float, float, float]] = {}
     for item in candidates_eval:
-        b = int(math.ceil(item[1]))
-        if b not in bucket_best or item[2] < bucket_best[b][2]:
+        b = int(math.ceil(item[2]))
+        if b not in bucket_best or item[3] < bucket_best[b][3]:
             bucket_best[b] = item
 
-    frontier_raw: list[tuple[Expr, float, float, float, float]] = []
+    frontier_raw: list[tuple[Expr, Expr | None, float, float, float, float]] = []
     best_mse_so_far = float("inf")
     for b in sorted(bucket_best):
         item = bucket_best[b]
-        if item[2] < best_mse_so_far * 0.999:
+        if item[3] < best_mse_so_far * 0.999:
             frontier_raw.append(item)
-            best_mse_so_far = item[2]
+            best_mse_so_far = item[3]
 
     pareto_pts = tuple(
         ParetoPoint(
             formula=expr_to_str(it[0], vnames),
-            dl=it[1],
-            mse=it[2],
-            mdl_score=it[3],
-            r2=it[4],
+            dl=it[2],
+            mse=it[3],
+            mdl_score=it[4],
+            r2=it[5],
         )
         for it in frontier_raw
     )
 
-    winner = min(candidates_eval, key=lambda it: it[3])
-    w_expr, w_dl, w_mse, w_score, w_r2 = winner
+    winner = min(candidates_eval, key=lambda it: it[4])
+    w_expr, w_dimless, w_dl, w_mse, w_score, w_r2 = winner
     if fast.status == "DISCOVERED" and fast.mdl_score <= w_score:
         return PhysicsDiscoveryResult(
             status="DISCOVERED",
@@ -574,6 +587,9 @@ def discover_pareto_symbolic(
             noise_sigma_est=sigma,
             buckingham=buck,
             pareto_frontier=pareto_pts,
+            extra={"enumerator_evals": enum_evals},
+            ast_expr=fast.ast_expr,
+            dimless_ast=fast.dimless_ast,
         )
 
     return PhysicsDiscoveryResult(
@@ -588,6 +604,9 @@ def discover_pareto_symbolic(
         noise_sigma_est=sigma,
         buckingham=buck,
         pareto_frontier=pareto_pts,
+        extra={"enumerator_evals": enum_evals},
+        ast_expr=w_expr,
+        dimless_ast=w_dimless,
     )
 
 

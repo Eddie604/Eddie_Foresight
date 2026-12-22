@@ -6,7 +6,8 @@ from threading import Lock, Timer
 from collections import OrderedDict
 from pathlib import Path
 import secrets, json, webbrowser, copy
-from .core import Rinko, MODELS, TASKS, native
+from . import Rinko
+from .core import MODELS, TASKS, native
 from .snapshots import bank
 
 
@@ -280,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
                 body = self.server.science_lab.reset_library()
             else:
                 return self.send_error(404)
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, RecursionError, json.JSONDecodeError) as e:
             return self.reply(json.dumps(dict(error=str(e))).encode(), status=400)
         self.reply(body)
 
@@ -394,12 +395,20 @@ class ScienceLab:
             return json.dumps(out, ensure_ascii=False, default=native, allow_nan=False).encode()
 
     def prove(self, d: dict) -> bytes:
+        from .science.math_engine import parse_exact_sequence
+
         with self.lock:
             if "sequence" in d:
-                seq = [int(x) for x in d["sequence"]]
-                res = self.engine.prove(seq, name=str(d.get("name", "a(n)")))
+                seq = parse_exact_sequence(d["sequence"])
+                start_n = d.get("start_n", 1)
+                if isinstance(start_n, bool) or not isinstance(start_n, int):
+                    raise ValueError("start_n must be an integer")
+                res = self.engine.prove(seq, start_n=start_n, name=str(d.get("name", "a(n)")))
             elif "power" in d:
-                res = self.engine.prove(int(d["power"]))
+                pwr = d["power"]
+                if isinstance(pwr, bool) or not isinstance(pwr, int):
+                    raise ValueError("power must be an exact integer")
+                res = self.engine.prove(pwr)
             else:
                 pid = str(d.get("preset_id", "sum_squares"))
                 res = self.engine.prove(pid)
@@ -412,11 +421,20 @@ class ScienceLab:
             return json.dumps({"admitted": admitted, "library": lib_obj}, ensure_ascii=False).encode()
 
     def import_library(self, d: dict) -> bytes:
+        from .science.library import MAX_IMPORT_BYTES, ScienceLibrary
+
         with self.lock:
-            text = d.get("json_text")
-            if not isinstance(text, str):
-                raise ValueError("json_text must be a JSON string")
-            self.engine.restore(text)
+            if isinstance(d, dict) and "schema" in d:
+                raw_bytes = json.dumps(d, ensure_ascii=False).encode("utf-8")
+                if len(raw_bytes) > MAX_IMPORT_BYTES:
+                    raise ValueError(f"Library import exceeds {MAX_IMPORT_BYTES} bytes")
+                lib = ScienceLibrary.from_dict(d)
+                self.engine.library = lib
+                self.engine._persist()
+            elif isinstance(d, dict) and isinstance(d.get("json_text"), str):
+                self.engine.restore(d["json_text"])
+            else:
+                raise ValueError("Expected exported library JSON object with 'schema'")
             return self.engine.dump().encode("utf-8")
 
     def reset_library(self) -> bytes:

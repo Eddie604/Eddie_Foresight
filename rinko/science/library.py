@@ -1,4 +1,4 @@
-"""Wake-Sleep anti-unification concept library with strict MDL NetGain admission."""
+"""Wake-Sleep anti-unification concept library with 3-tier epistemic firewall and MDL admission."""
 
 from __future__ import annotations
 
@@ -16,17 +16,34 @@ from .ast_dsl import (
     Const,
     Expr,
     Pow,
-    Shift,
     UnaryOp,
     Var,
+    ast_depth,
     ast_size,
     description_length,
+    eval_expr,
     expr_from_dict,
     expr_to_dict,
     expr_to_str,
     infer_dim,
 )
-from .units import DIMLESS, Dimension
+from .math_engine import Certificate
+from .units import Dimension
+
+
+MAX_CONCEPTS = 64
+MAX_ENTRIES = 256
+MAX_AST_DEPTH = 12
+MAX_AST_SIZE = 128
+MAX_IMPORT_BYTES = 262144
+
+
+def _validate_ast_bounds(expr: Expr) -> Dimension:
+    if ast_depth(expr) > MAX_AST_DEPTH:
+        raise ValueError(f"AST depth exceeds MAX_AST_DEPTH ({MAX_AST_DEPTH})")
+    if ast_size(expr) > MAX_AST_SIZE:
+        raise ValueError(f"AST size exceeds MAX_AST_SIZE ({MAX_AST_SIZE})")
+    return infer_dim(expr)
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +57,7 @@ class LearnedConcept:
     source_tasks: tuple[str, ...]
     dl_bits: float
     net_gain_bits: float
+    preconditions: tuple[str, ...] = ()
 
     @property
     def arity(self) -> int:
@@ -65,18 +83,28 @@ class LearnedConcept:
             "source_tasks": list(self.source_tasks),
             "dl_bits": round(self.dl_bits, 3),
             "net_gain_bits": round(self.net_gain_bits, 3),
+            "preconditions": list(self.preconditions),
         }
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "LearnedConcept":
+        body = expr_from_dict(d["body"])
+        inferred_out = _validate_ast_bounds(body)
+        arg_dims = tuple(Dimension.from_dict(x) for x in d["arg_dims"])
+        out_dim = Dimension.from_dict(d["out_dim"])
+        if inferred_out != out_dim:
+            raise ValueError(
+                f"Concept '{d.get('name')}' out_dim mismatch: declared {out_dim.pretty()}, inferred {inferred_out.pretty()}"
+            )
         return cls(
             name=str(d["name"]),
-            body=expr_from_dict(d["body"]),
-            arg_dims=tuple(Dimension.from_dict(x) for x in d["arg_dims"]),
-            out_dim=Dimension.from_dict(d["out_dim"]),
+            body=body,
+            arg_dims=arg_dims,
+            out_dim=out_dim,
             source_tasks=tuple(str(t) for t in d.get("source_tasks", ())),
             dl_bits=float(d.get("dl_bits", 0.0)),
             net_gain_bits=float(d.get("net_gain_bits", 0.0)),
+            preconditions=tuple(str(p) for p in d.get("preconditions", ())),
         )
 
 
@@ -125,7 +153,13 @@ def _canonicalize_subtree(sub: Expr) -> tuple[Expr, tuple[Expr, ...], tuple[Dime
     return body, tuple(leaf_vars), arg_dims
 
 
-def _rewrite_with_concept(expr: Expr, body: Expr, concept_name: str, arg_dims: tuple[Dimension, ...], out_dim: Dimension) -> Expr:
+def _rewrite_with_concept(
+    expr: Expr,
+    body: Expr,
+    concept_name: str,
+    arg_dims: tuple[Dimension, ...],
+    out_dim: Dimension,
+) -> Expr:
     """Replace any subtree structurally matching `body` (up to Var substitution) with ConceptCall."""
     def _match(pattern: Expr, target: Expr, env: dict[int, Expr]) -> bool:
         if isinstance(pattern, Var):
@@ -141,13 +175,16 @@ def _rewrite_with_concept(expr: Expr, body: Expr, concept_name: str, arg_dims: t
         if isinstance(pattern, UnaryOp) and isinstance(target, UnaryOp):
             return pattern.op == target.op and _match(pattern.child, target.child, env)
         if isinstance(pattern, BinaryOp) and isinstance(target, BinaryOp):
-            return pattern.op == target.op and _match(pattern.left, target.left, env) and _match(pattern.right, target.right, env)
+            return (
+                pattern.op == target.op
+                and _match(pattern.left, target.left, env)
+                and _match(pattern.right, target.right, env)
+            )
         if isinstance(pattern, Pow) and isinstance(target, Pow):
             return pattern.exponent == target.exponent and _match(pattern.base, target.base, env)
         return False
 
     def _rewrite(node: Expr) -> Expr:
-        # First rewrite children bottom-up or top-down
         env: dict[int, Expr] = {}
         if _match(body, node, env) and len(env) == len(arg_dims):
             args = tuple(_rewrite(env[i]) for i in range(len(arg_dims)))
@@ -166,41 +203,154 @@ def _rewrite_with_concept(expr: Expr, body: Expr, concept_name: str, arg_dims: t
     return _rewrite(expr)
 
 
-class ScienceLibrary:
-    """Persistent Wake-Sleep library of MDL-admitted symbolic/physical concepts."""
+def _uses_concept(expr: Expr, concept_name: str) -> bool:
+    if isinstance(expr, ConceptCall):
+        if expr.name == concept_name:
+            return True
+        return any(_uses_concept(a, concept_name) for a in expr.args)
+    if isinstance(expr, UnaryOp):
+        return _uses_concept(expr.child, concept_name)
+    if isinstance(expr, BinaryOp):
+        return _uses_concept(expr.left, concept_name) or _uses_concept(expr.right, concept_name)
+    if isinstance(expr, Pow):
+        return _uses_concept(expr.base, concept_name)
+    return False
 
-    SCHEMA = "rinko.science.library/1"
+
+class ScienceLibrary:
+    """Three-tier epistemically isolated Wake-Sleep knowledge library."""
+
+    SCHEMA = "rinko.science.library/2"
 
     def __init__(self) -> None:
-        self.theorems: list[dict[str, Any]] = []
+        self.verified_theorems: list[dict[str, Any]] = []
+        self.validated_laws: list[dict[str, Any]] = []
+        self.ephemeral_conjectures: list[dict[str, Any]] = []
         self.concepts: list[LearnedConcept] = []
         self._counter = 0
 
-    def record_theorem(self, task_name: str, expr: Expr) -> None:
-        """Record a verified formula/theorem for future Wake-Sleep abstraction."""
-        dl = description_length(expr, library_size=len(self.concepts))
-        self.theorems.append(
+    def admit_verified_theorem(
+        self, task_name: str, expr: Expr, certificate: Certificate
+    ) -> None:
+        """Tier 1: Strictly admit ONLY deductively proved theorems (unconditional or conditional domain)."""
+        if not isinstance(certificate, Certificate):
+            raise ValueError("certificate must be a Certificate instance")
+        if certificate.status not in ("PROVED_UNCONDITIONAL", "PROVED_CONDITIONAL_DOMAIN"):
+            raise ValueError(
+                f"Cannot admit certificate with status={certificate.status!r} into verified_theorems; "
+                "only PROVED_UNCONDITIONAL or PROVED_CONDITIONAL_DOMAIN are accepted."
+            )
+        if len(self.verified_theorems) >= MAX_ENTRIES:
+            raise ValueError(f"verified_theorems capacity exceeded ({MAX_ENTRIES})")
+        _validate_ast_bounds(expr)
+        self.verified_theorems.append(
             {
-                "task": task_name,
+                "task": str(task_name),
                 "expr": expr,
                 "formula": expr_to_str(expr),
-                "dl": dl,
+                "dl": description_length(expr, library_size=len(self.concepts)),
+                "status": certificate.status,
+                "precondition": certificate.precondition,
             }
         )
+
+    def admit_validated_law(
+        self,
+        task_name: str,
+        expr: Expr,
+        *,
+        X_ood: np.ndarray,
+        y_ood: np.ndarray,
+        noise_sigma: float,
+        delta_mdl_bits: float,
+        target_dim: Dimension | None = None,
+    ) -> dict[str, Any]:
+        """Tier 2: Admit empirical physical law ONLY after OOD holdout & MDL margin verification."""
+        if len(self.validated_laws) >= MAX_ENTRIES:
+            raise ValueError(f"validated_laws capacity exceeded ({MAX_ENTRIES})")
+        inferred = _validate_ast_bounds(expr)
+        if target_dim is not None and inferred != target_dim:
+            raise ValueError(f"Dimension mismatch: expected [{target_dim.pretty()}], got [{inferred.pretty()}]")
+        y_arr = np.asarray(y_ood, dtype=float)
+        if len(y_arr) < 8:
+            raise ValueError("OOD validation requires at least 8 held-out samples")
+        if delta_mdl_bits < 6.0:
+            raise ValueError(f"Insufficient MDL advantage ({delta_mdl_bits:.2f} < 6.0 bits) for validated_laws")
+
+        pred = eval_expr(expr, np.asarray(X_ood, dtype=float))
+        if not np.all(np.isfinite(pred)):
+            raise ValueError("Law produced non-finite predictions on OOD holdout")
+        mse_ood = float(np.mean((y_arr - pred) ** 2))
+        bound = 3.5 * max(1e-10, float(noise_sigma) ** 2)
+        rel_err = float(np.sqrt(mse_ood)) / max(1e-9, float(np.std(y_arr)))
+        if mse_ood > bound and rel_err > 1e-3:
+            raise ValueError(
+                f"Law failed OOD holdout check: mse_ood={mse_ood:.4g} > bound={bound:.4g}"
+            )
+
+        entry = {
+            "task": str(task_name),
+            "expr": expr,
+            "formula": expr_to_str(expr),
+            "dl": description_length(expr, library_size=len(self.concepts)),
+            "mse_ood": mse_ood,
+            "delta_mdl_bits": float(delta_mdl_bits),
+            "precondition": None,
+        }
+        self.validated_laws.append(entry)
+        return entry
+
+    def record_ephemeral(
+        self, task_name: str, formula: str, *, r2: float, mdl_score: float
+    ) -> None:
+        """Tier 3: Session-only sandbox conjectures; never consolidated or persisted."""
+        self.ephemeral_conjectures.append(
+            {
+                "task": str(task_name),
+                "formula": str(formula),
+                "r2": round(float(r2), 6),
+                "mdl_score": round(float(mdl_score), 3),
+            }
+        )
+        if len(self.ephemeral_conjectures) > 32:
+            self.ephemeral_conjectures = self.ephemeral_conjectures[-32:]
+
+    def revoke_by_counterexample(self, task_name: str) -> dict[str, int]:
+        """Revoke a falsified law and cascade revocation to any dependent concepts/theorems."""
+        removed_laws = [x for x in self.validated_laws if x["task"] == task_name]
+        self.validated_laws = [x for x in self.validated_laws if x["task"] != task_name]
+        self.ephemeral_conjectures = [x for x in self.ephemeral_conjectures if x["task"] != task_name]
+
+        bad_concepts = {
+            c.name for c in self.concepts if task_name in c.source_tasks
+        }
+        if bad_concepts:
+            self.concepts = [c for c in self.concepts if c.name not in bad_concepts]
+            self.validated_laws = [
+                x for x in self.validated_laws if not any(_uses_concept(x["expr"], bc) for bc in bad_concepts)
+            ]
+            self.verified_theorems = [
+                x for x in self.verified_theorems if not any(_uses_concept(x["expr"], bc) for bc in bad_concepts)
+            ]
+        return {"removed_laws": len(removed_laws), "revoked_concepts": len(bad_concepts)}
 
     def as_calls(self) -> tuple[ConceptCall, ...]:
         return tuple(c.to_call() for c in self.concepts)
 
     def wake_sleep_consolidate(self) -> list[LearnedConcept]:
-        """Extract anti-unified subtrees and admit only concepts with NetGain > 0 across >=2 tasks."""
-        if len(self.theorems) < 2:
+        """Extract anti-unified subtrees ONLY from verified_theorems + validated_laws."""
+        pool = [*self.verified_theorems, *self.validated_laws]
+        if len(pool) < 2 or len(self.concepts) >= MAX_CONCEPTS:
             return []
         existing_bodies = {c.body for c in self.concepts}
-        candidates: dict[Expr, tuple[tuple[Dimension, ...], Dimension, set[str]]] = {}
+        # Mapping: body -> (arg_dims, out_dim, set_of_tasks, set_of_canonical_formulas, list_of_preconditions)
+        candidates: dict[Expr, tuple[tuple[Dimension, ...], Dimension, set[str], set[str], list[str]]] = {}
 
-        for th in self.theorems:
-            expr: Expr = th["expr"]
-            task: str = th["task"]
+        for item in pool:
+            expr: Expr = item["expr"]
+            task: str = item["task"]
+            canon_top = expr_to_str(expr)
+            pre = item.get("precondition")
             for sub in _collect_subtrees(expr):
                 canon = _canonicalize_subtree(sub)
                 if canon is None:
@@ -210,23 +360,26 @@ class ScienceLibrary:
                     continue
                 out_dim = infer_dim(body)
                 if body not in candidates:
-                    candidates[body] = (arg_dims, out_dim, {task})
+                    candidates[body] = (arg_dims, out_dim, {task}, {canon_top}, [pre] if pre else [])
                 else:
                     candidates[body][2].add(task)
+                    candidates[body][3].add(canon_top)
+                    if pre and pre not in candidates[body][4]:
+                        candidates[body][4].append(pre)
 
         admitted: list[LearnedConcept] = []
-        T = len(self.theorems)
+        T = len(pool)
         L_size = len(self.concepts)
+        scored: list[tuple[float, Expr, tuple[Dimension, ...], Dimension, tuple[str, ...], float, tuple[str, ...]]] = []
 
-        # Rank candidates by MDL NetGain
-        scored: list[tuple[float, Expr, tuple[Dimension, ...], Dimension, tuple[str, ...], float]] = []
-        for body, (arg_dims, out_dim, tasks) in candidates.items():
-            if len(tasks) < 2:
+        for body, (arg_dims, out_dim, tasks, formulas, pres) in candidates.items():
+            # Require at least 2 distinct tasks AND 2 distinct top-level formulas
+            if len(tasks) < 2 or len(formulas) < 2:
                 continue
             dl_c = description_length(body, library_size=L_size)
             savings_sum = 0.0
-            for th in self.theorems:
-                orig: Expr = th["expr"]
+            for item in pool:
+                orig: Expr = item["expr"]
                 dl_before = description_length(orig, library_size=L_size)
                 rewritten = _rewrite_with_concept(orig, body, "__cand__", arg_dims, out_dim)
                 dl_after = description_length(rewritten, library_size=L_size + 1)
@@ -234,10 +387,12 @@ class ScienceLibrary:
                     savings_sum += dl_before - dl_after
             net_gain = savings_sum - dl_c - T * math.log2(L_size + 2)
             if net_gain > 0.0:
-                scored.append((net_gain, body, arg_dims, out_dim, tuple(sorted(tasks)), dl_c))
+                scored.append((net_gain, body, arg_dims, out_dim, tuple(sorted(tasks)), dl_c, tuple(pres)))
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        for net_gain, body, arg_dims, out_dim, tasks, dl_c in scored:
+        for net_gain, body, arg_dims, out_dim, tasks, dl_c, pres in scored:
+            if len(self.concepts) >= MAX_CONCEPTS:
+                break
             if body in existing_bodies:
                 continue
             self._counter += 1
@@ -250,52 +405,110 @@ class ScienceLibrary:
                 source_tasks=tasks,
                 dl_bits=dl_c,
                 net_gain_bits=net_gain,
+                preconditions=pres,
             )
             self.concepts.append(concept)
             existing_bodies.add(body)
             admitted.append(concept)
-            # Rewrite stored theorems to reflect new abstraction
-            for th in self.theorems:
-                th["expr"] = _rewrite_with_concept(th["expr"], body, cname, arg_dims, out_dim)
-                th["formula"] = expr_to_str(th["expr"])
-                th["dl"] = description_length(th["expr"], library_size=len(self.concepts))
+            for item in pool:
+                item["expr"] = _rewrite_with_concept(item["expr"], body, cname, arg_dims, out_dim)
+                item["formula"] = expr_to_str(item["expr"])
+                item["dl"] = description_length(item["expr"], library_size=len(self.concepts))
         return admitted
 
-    def dump(self) -> str:
-        payload = {
+    def to_dict(self) -> dict[str, Any]:
+        return {
             "schema": self.SCHEMA,
             "counter": self._counter,
             "concepts": [c.to_dict() for c in self.concepts],
-            "theorems": [
+            "verified_theorems": [
                 {
                     "task": th["task"],
                     "formula": th["formula"],
                     "dl": round(float(th["dl"]), 3),
+                    "status": th.get("status", "PROVED_UNCONDITIONAL"),
+                    "precondition": th.get("precondition"),
                     "expr": expr_to_dict(th["expr"]),
                 }
-                for th in self.theorems
+                for th in self.verified_theorems
             ],
+            "validated_laws": [
+                {
+                    "task": lw["task"],
+                    "formula": lw["formula"],
+                    "dl": round(float(lw["dl"]), 3),
+                    "mse_ood": float(lw.get("mse_ood", 0.0)),
+                    "delta_mdl_bits": float(lw.get("delta_mdl_bits", 0.0)),
+                    "precondition": lw.get("precondition"),
+                    "expr": expr_to_dict(lw["expr"]),
+                }
+                for lw in self.validated_laws
+            ],
+            "ephemeral_conjectures": list(self.ephemeral_conjectures),
         }
-        return json.dumps(payload, ensure_ascii=False, indent=2)
+
+    def dump(self) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
 
     @classmethod
-    def restore(cls, text: str) -> "ScienceLibrary":
-        obj = json.loads(text)
+    def from_dict(cls, obj: dict[str, Any]) -> "ScienceLibrary":
+        if not isinstance(obj, dict):
+            raise ValueError("Library payload must be a JSON object")
         if obj.get("schema") != cls.SCHEMA:
             raise ValueError(f"Unsupported library schema: {obj.get('schema')!r}")
+        concepts_raw = obj.get("concepts", [])
+        th_raw = obj.get("verified_theorems", [])
+        lw_raw = obj.get("validated_laws", [])
+        if not isinstance(concepts_raw, list) or not isinstance(th_raw, list) or not isinstance(lw_raw, list):
+            raise ValueError("Library collections must be lists")
+        if len(concepts_raw) > MAX_CONCEPTS:
+            raise ValueError(f"Too many concepts (max {MAX_CONCEPTS})")
+        if len(th_raw) > MAX_ENTRIES or len(lw_raw) > MAX_ENTRIES:
+            raise ValueError(f"Too many library entries (max {MAX_ENTRIES})")
+
         lib = cls()
         lib._counter = int(obj.get("counter", 0))
-        lib.concepts = [LearnedConcept.from_dict(c) for c in obj.get("concepts", [])]
-        for th in obj.get("theorems", []):
-            lib.theorems.append(
+        lib.concepts = [LearnedConcept.from_dict(c) for c in concepts_raw]
+
+        for th in th_raw:
+            ex = expr_from_dict(th["expr"])
+            _validate_ast_bounds(ex)
+            status = str(th.get("status", "PROVED_UNCONDITIONAL"))
+            if status not in ("PROVED_UNCONDITIONAL", "PROVED_CONDITIONAL_DOMAIN"):
+                raise ValueError(f"Invalid verified_theorem status on import: {status!r}")
+            lib.verified_theorems.append(
                 {
                     "task": str(th["task"]),
-                    "formula": str(th["formula"]),
-                    "dl": float(th["dl"]),
-                    "expr": expr_from_dict(th["expr"]),
+                    "formula": expr_to_str(ex),
+                    "dl": float(th.get("dl", description_length(ex, library_size=len(lib.concepts)))),
+                    "status": status,
+                    "precondition": th.get("precondition"),
+                    "expr": ex,
+                }
+            )
+
+        for lw in lw_raw:
+            ex = expr_from_dict(lw["expr"])
+            _validate_ast_bounds(ex)
+            lib.validated_laws.append(
+                {
+                    "task": str(lw["task"]),
+                    "formula": expr_to_str(ex),
+                    "dl": float(lw.get("dl", description_length(ex, library_size=len(lib.concepts)))),
+                    "mse_ood": float(lw.get("mse_ood", 0.0)),
+                    "delta_mdl_bits": float(lw.get("delta_mdl_bits", 0.0)),
+                    "precondition": lw.get("precondition"),
+                    "expr": ex,
                 }
             )
         return lib
+
+    @classmethod
+    def restore(cls, text: str) -> "ScienceLibrary":
+        if len(text.encode("utf-8")) > MAX_IMPORT_BYTES:
+            raise ValueError(f"Library import exceeds {MAX_IMPORT_BYTES} bytes")
+        obj = json.loads(text)
+        return cls.from_dict(obj)
 
     def save(self, path: str | Path) -> None:
         Path(path).write_text(self.dump(), encoding="utf-8")
@@ -309,78 +522,7 @@ class ScienceLibrary:
 
 
 def run_blind_transfer_study(seed: int = 727) -> dict[str, Any]:
-    """Cross-domain blind transfer study charging source training cost and checking alien safety."""
-    from .ast_dsl import TypedEnumerator
-    from .units import ENERGY, LENGTH, MASS, PRESSURE, SPEED_C, TEMP, VELOCITY, VOLUME
+    """Run the clean-slate, zero-leakage, negative-controlled full-cost transfer audit."""
+    from .audit import run_transfer_audit
 
-    lib = ScienceLibrary()
-    # Motif: Lorentz factor core gamma_inv_sq(v, c) = sqrt(1 - (v/c)^2) in dimensionless variables
-    # Source Task 1: Relativistic time dilation / contraction factor: 1 / sqrt(1 - (v/c)^2)
-    # Source Task 2: Relativistic momentum factor: p / (m*v) = 1 / sqrt(1 - (v/c)^2)
-    v = Var(0, "u0", DIMLESS)
-    c = Var(1, "u1", DIMLESS)
-    ratio_sq = UnaryOp("sq", BinaryOp("div", v, c))
-    lorentz_core = UnaryOp("inv", UnaryOp("sqrt", BinaryOp("sub", Const(1, DIMLESS), ratio_sq)))
-    # Add two extra source formulas sharing the deeper motif so NetGain > 0
-    s1 = BinaryOp("mul", Var(2, "t0", DIMLESS), lorentz_core)
-    s2 = BinaryOp("mul", Var(2, "p0", DIMLESS), lorentz_core)
-    s3 = BinaryOp("sub", lorentz_core, Const(1, DIMLESS))
-
-    lib.record_theorem("time_dilation", s1)
-    lib.record_theorem("rel_momentum", s2)
-    lib.record_theorem("lorentz_ke_factor", s3)
-    admitted = lib.wake_sleep_consolidate()
-
-    # Measure enumerative search candidates needed to reach target expression in Target Domain:
-    # Target Domain (unseen): Relativistic Energy factor (lorentz_core - 1), physically u0 < u1 (v < c)
-    rng = np.random.default_rng(seed)
-    X_pi = np.column_stack([rng.uniform(0.1, 0.7, size=20), rng.uniform(1.0, 1.8, size=20)])
-    y_target = 1.0 / np.sqrt(1.0 - (X_pi[:, 0] / X_pi[:, 1]) ** 2) - 1.0
-
-    # Baseline (no library): needs depth 5 to synthesize 1/sqrt(1 - (u0/u1)^2) - 1
-    enum_base = TypedEnumerator([DIMLESS, DIMLESS], ["u0", "u1"])
-    _, stats_base = enum_base.enumerate(
-        X_pi, target_dim=DIMLESS, max_depth=5, max_candidates=2500, stop_on_y=y_target
-    )
-
-    # With library: depth 2 suffices using admitted concept!
-    enum_lib = TypedEnumerator([DIMLESS, DIMLESS], ["u0", "u1"], concepts=lib.as_calls())
-    _, stats_lib = enum_lib.enumerate(
-        X_pi, target_dim=DIMLESS, max_depth=2, max_candidates=2500, stop_on_y=y_target
-    )
-
-    # Charge source training cost explicitly (3 source tasks * 6 queries each = 18 units)
-    source_training_cost = 18.0
-    baseline_target_cost = float(stats_base.evaluated_count) * 0.05
-    transfer_target_cost = float(stats_lib.evaluated_count) * 0.05
-    total_with_transfer = source_training_cost + transfer_target_cost * 3.0  # amortized across 3 target tasks
-    total_from_scratch = baseline_target_cost * 3.0
-
-    # Alien domain test: Hooke's law U = 0.5*k*x^2 (unrelated dimensions) -> must have 0 negative transfer
-    from .units import SPRING_K
-    alien_dims = [SPRING_K, LENGTH]
-    X_alien = rng.uniform(0.5, 3.0, size=(12, 2))
-    enum_alien_base = TypedEnumerator(alien_dims, ["k", "x"])
-    _, stats_alien_base = enum_alien_base.enumerate(
-        X_alien, target_dim=ENERGY, max_depth=2, max_candidates=400
-    )
-    enum_alien_lib = TypedEnumerator(alien_dims, ["k", "x"], concepts=lib.as_calls())
-    _, stats_alien_lib = enum_alien_lib.enumerate(
-        X_alien, target_dim=ENERGY, max_depth=2, max_candidates=400
-    )
-    alien_negative_transfer = max(0, stats_alien_lib.evaluated_count - stats_alien_base.evaluated_count)
-
-    net_savings = total_from_scratch - total_with_transfer
-    verdict = "PASS" if (admitted and net_savings > 0 and alien_negative_transfer == 0) else "REVISE"
-
-    return {
-        "verdict": verdict,
-        "admitted_concepts": [c.to_dict() for c in admitted],
-        "source_training_cost": source_training_cost,
-        "baseline_target_evals": stats_base.evaluated_count,
-        "transfer_target_evals": stats_lib.evaluated_count,
-        "total_from_scratch_cost": round(total_from_scratch, 3),
-        "total_with_transfer_cost": round(total_with_transfer, 3),
-        "net_savings_including_source": round(net_savings, 3),
-        "alien_negative_transfer": alien_negative_transfer,
-    }
+    return run_transfer_audit(seed=seed)

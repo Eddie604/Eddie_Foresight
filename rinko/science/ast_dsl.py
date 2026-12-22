@@ -588,6 +588,7 @@ class TypedEnumerator:
         constants: Sequence[Fraction] = (Fraction(1), Fraction(2)),
         concepts: Sequence[ConceptCall] = (),
         tol: float = 1e-7,
+        beam_per_dim: int | None = None,
     ) -> None:
         self.var_dims = tuple(var_dims)
         self.var_names = tuple(var_names) if var_names else tuple(f"x{i}" for i in range(len(self.var_dims)))
@@ -596,6 +597,7 @@ class TypedEnumerator:
         self.constants = tuple(constants)
         self.concepts = tuple(concepts)
         self.tol = tol
+        self.beam_per_dim = beam_per_dim
 
     def _fingerprint(self, vec: np.ndarray, dim: Dimension) -> tuple[Dimension, tuple[int, ...]] | None:
         if not np.all(np.isfinite(vec)):
@@ -613,17 +615,13 @@ class TypedEnumerator:
         target_dim: Dimension | None = None,
         max_depth: int = 3,
         max_candidates: int = 1200,
-        stop_on_y: np.ndarray | None = None,
-        stop_tol: float = 1e-5,
     ) -> tuple[list[Expr], EnumerationStats]:
         X = np.asarray(X_obs, dtype=float)
         if X.ndim == 1:
             X = X[None, :]
-        y_goal = np.asarray(stop_on_y, dtype=float) if stop_on_y is not None else None
         seen_fp: dict[tuple[Dimension, tuple[int, ...]], float] = {}
         buckets: dict[int, dict[Dimension, list[Expr]]] = {}
         all_kept: list[Expr] = []
-        found_goal = False
 
         raw_considered = 0
         type_rejected = 0
@@ -633,8 +631,8 @@ class TypedEnumerator:
         vocab = len(self.var_dims) + len(self.constants) + len(self.unary_ops) + len(self.binary_ops)
 
         def try_admit(expr: Expr, depth: int) -> bool:
-            nonlocal evaluated_count, obs_pruned, found_goal
-            if found_goal or len(all_kept) >= max_candidates:
+            nonlocal evaluated_count, obs_pruned
+            if len(all_kept) >= max_candidates:
                 return False
             dim = infer_dim(expr)
             vec = eval_expr(expr, X)
@@ -651,9 +649,6 @@ class TypedEnumerator:
             seen_fp[fp] = dl
             buckets.setdefault(depth, {}).setdefault(dim, []).append(expr)
             all_kept.append(expr)
-            if y_goal is not None and (target_dim is None or dim == target_dim):
-                if float(np.max(np.abs(vec - y_goal))) <= stop_tol * max(1.0, float(np.max(np.abs(y_goal)))):
-                    found_goal = True
             return True
 
         # Depth 0: Variables and Constants
@@ -665,7 +660,7 @@ class TypedEnumerator:
             try_admit(Const(c, DIMLESS), 0)
 
         for depth in range(1, max_depth + 1):
-            if found_goal or len(all_kept) >= max_candidates:
+            if len(all_kept) >= max_candidates:
                 break
             prev_nodes: list[tuple[Dimension, Expr]] = [
                 (d, e)
@@ -681,15 +676,13 @@ class TypedEnumerator:
 
             # Concepts applied to compatible nodes first so learned abstractions accelerate search
             for c in self.concepts:
-                if found_goal or len(all_kept) >= max_candidates:
+                if len(all_kept) >= max_candidates:
                     break
                 if depth == max_depth and target_dim is not None and c.out_dim != target_dim:
                     continue
                 arity = len(c.arg_dims)
                 if arity == 1:
                     for d, e in left_nodes:
-                        if found_goal:
-                            break
                         raw_considered += 1
                         if not has_var(e):
                             type_rejected += 1
@@ -709,10 +702,8 @@ class TypedEnumerator:
                             type_rejected += 1
                 elif arity == 2:
                     for dl, le in left_nodes[:30]:
-                        if found_goal:
-                            break
                         for dr, re in prev_nodes[:30]:
-                            if found_goal or len(all_kept) >= max_candidates:
+                            if len(all_kept) >= max_candidates:
                                 break
                             raw_considered += 1
                             if not (has_var(le) and has_var(re)):
@@ -738,10 +729,8 @@ class TypedEnumerator:
 
             # Unary ops on depth - 1 nodes
             for d, child in left_nodes:
-                if found_goal:
-                    break
                 for op in self.unary_ops:
-                    if found_goal or len(all_kept) >= max_candidates:
+                    if len(all_kept) >= max_candidates:
                         break
                     raw_considered += 1
                     if op in ("sin", "cos", "exp", "log") and not d.is_dimensionless:
@@ -768,14 +757,20 @@ class TypedEnumerator:
                         type_rejected += 1
 
             # Binary ops combining left (at depth - 1) and right (at <= depth - 1)
+            prev_strict = [
+                (d, e)
+                for prev_d in range(depth - 1)
+                for d, lst in buckets.get(prev_d, {}).items()
+                for e in lst
+            ]
             for dl, le in left_nodes:
-                if found_goal or len(all_kept) >= max_candidates:
+                if len(all_kept) >= max_candidates:
                     break
                 for dr, re in prev_nodes:
-                    if found_goal or len(all_kept) >= max_candidates:
+                    if len(all_kept) >= max_candidates:
                         break
                     for op in self.binary_ops:
-                        if found_goal or len(all_kept) >= max_candidates:
+                        if len(all_kept) >= max_candidates:
                             break
                         raw_considered += 1
                         if op in ("add", "sub") and dl != dr:
@@ -790,6 +785,36 @@ class TypedEnumerator:
                             try_admit(BinaryOp(op, le, re), depth)
                         except DimensionTypeError:
                             type_rejected += 1
+                # Also try non-commutative (re, le) where re is strictly shallower than depth - 1
+                for dr, re in prev_strict:
+                    if len(all_kept) >= max_candidates:
+                        break
+                    for op in ("sub", "div"):
+                        if op not in self.binary_ops or len(all_kept) >= max_candidates:
+                            continue
+                        raw_considered += 1
+                        if op == "sub" and dl != dr:
+                            type_rejected += 1
+                            continue
+                        if depth == max_depth and target_dim is not None:
+                            out_d = dr if op == "sub" else (dr / dl)
+                            if out_d != target_dim:
+                                type_rejected += 1
+                                continue
+                        try:
+                            try_admit(BinaryOp(op, re, le), depth)
+                        except DimensionTypeError:
+                            type_rejected += 1
+
+            if self.beam_per_dim is not None and depth < max_depth and depth in buckets:
+                for d_key, expr_list in buckets[depth].items():
+                    if len(expr_list) > self.beam_per_dim:
+                        expr_list.sort(
+                            key=lambda e: description_length(
+                                e, vocab_size=vocab, library_size=len(self.concepts)
+                            )
+                        )
+                        buckets[depth][d_key] = expr_list[: self.beam_per_dim]
 
         if target_dim is not None:
             filtered = [e for e in all_kept if infer_dim(e) == target_dim]

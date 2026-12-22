@@ -13,8 +13,8 @@
 | **冻结源训练快照库** | 完整浏览 Path `0–2`、Generation `0–16` 的先验向量 `K` 与评分程序项 `M`，支持一键以 `Transplant` 运行 | `GET /api/meta`、`知识与记忆` |
 | **六种科研数据可视化** | 预测矩阵、样本分组、正误分布（含 8 维边际剖面）、多轮准确率、预算成本曲线、经典轨道（可选） | `实验室` |
 | **原始研究报告与实验复核** | 完整阅读《自主认知闭环与成本边界》与交互式跨任务费用复核工具 `实验复核.html` | `GET /api/research-report`、`GET /review` |
-| **Rinko v3 数理创造引擎** | Buckingham Π 无量纲约简、缺失常数证明、Pareto-MDL 符号发现、Weak-SINDy ODE、SVD 守恒律、VoI 主动破缺、Z3 归纳证明与反例猎手 | `Rinko.theorize`、`Rinko.prove`、`数理创造` |
-| **MDL Wake-Sleep 持久记忆库** | 反统一概念抽象与严格 `NetGain > 0` 准入，支持 `.rinko_science_library.json` 跨重启持久恢复与导入导出 | `ScienceLibrary`、`/api/science/library` |
+| **Rinko v3 数理创造引擎** | Buckingham Π 无量纲约简、缺失常数证明、Pareto-MDL 符号发现、Weak-SINDy ODE、SVD 守恒律、VoI 主动破缺；严格区分有限样本经验拟合（`EMPIRICAL_FIT`）、化简前 TCC 条件证明（`PROVED_CONDITIONAL_DOMAIN`）与无条件演绎证明（`PROVED_UNCONDITIONAL`） | `Rinko.theorize`、`Rinko.prove`、`数理创造` |
+| **三层隔离 MDL 记忆库** | 仅演绎定理（`verified_theorems`）与通过 OOD 留出验证的定律（`validated_laws`）可参与 Wake-Sleep 概念提炼；单次拟合仅入会话沙盒（`ephemeral_conjectures`），严禁直通定理库 | `ScienceLibrary`、`/api/science/library` |
 | **记录导出与本地复查导入** | 支持导出 `rinko-runs.json` 及从文件导入历史 JSON 用于本机可视化复查 | `实验室`、`TaskComposer` |
 | **三套主题与六种视觉模式** | Polar Snow / Cosmic Aurora / Lunar Blossom × 日间/夜间，支持手动/跟随系统/本地定时 | `设置`、`localStorage` |
 | **Rinko 动态立体标志** | Three.js 自定义冰晶着色器、8 种真实状态联动、SVG 降级与减少动态效果支持 | `RinkoEmblem` |
