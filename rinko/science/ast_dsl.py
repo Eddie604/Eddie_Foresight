@@ -575,6 +575,21 @@ class EnumerationStats:
         }
 
 
+def _contains_concept_call(expr: Expr) -> bool:
+    """Return True iff expr contains any ConceptCall node."""
+    if isinstance(expr, ConceptCall):
+        return True
+    if isinstance(expr, UnaryOp):
+        return _contains_concept_call(expr.child)
+    if isinstance(expr, BinaryOp):
+        return _contains_concept_call(expr.left) or _contains_concept_call(expr.right)
+    if isinstance(expr, Pow):
+        return _contains_concept_call(expr.base)
+    if isinstance(expr, (Diff, Shift)):
+        return _contains_concept_call(expr.expr)
+    return False
+
+
 class TypedEnumerator:
     """Bottom-up dimension-typed enumerator with observational-equivalence pruning."""
 
@@ -809,12 +824,22 @@ class TypedEnumerator:
             if self.beam_per_dim is not None and depth < max_depth and depth in buckets:
                 for d_key, expr_list in buckets[depth].items():
                     if len(expr_list) > self.beam_per_dim:
-                        expr_list.sort(
+                        prim_exprs = [e for e in expr_list if not _contains_concept_call(e)]
+                        concept_exprs = [e for e in expr_list if _contains_concept_call(e)]
+                        prim_exprs.sort(
                             key=lambda e: description_length(
                                 e, vocab_size=vocab, library_size=len(self.concepts)
                             )
                         )
-                        buckets[depth][d_key] = expr_list[: self.beam_per_dim]
+                        concept_exprs.sort(
+                            key=lambda e: description_length(
+                                e, vocab_size=vocab, library_size=len(self.concepts)
+                            )
+                        )
+                        buckets[depth][d_key] = (
+                            prim_exprs[: self.beam_per_dim]
+                            + concept_exprs[: max(12, self.beam_per_dim // 2)]
+                        )
 
         if target_dim is not None:
             filtered = [e for e in all_kept if infer_dim(e) == target_dim]

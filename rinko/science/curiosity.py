@@ -266,7 +266,7 @@ class EvolutionEvaluator:
         # Phase 2: Sequential Novel-Family Discovery + Wake-Sleep Consolidation
         source_costs: list[float] = []
         for st in sources:
-            rec = _solve_task_counted(st, concepts=(), base_seed=seed, seed_tag=f"evo_src:{st.id}", max_depth=3, max_candidates=4000)
+            rec = _solve_task_counted(st, concepts=(), base_seed=seed, seed_tag=f"evo_src:{st.id}", max_depth=3, max_candidates=5500)
             source_costs.append(24 * 0.25 + rec["evals"] * 0.005)
             ood_rng = np.random.default_rng(stable_seed(seed, f"evo_src_ood:{st.id}"))
             ood_b = list(st.ood_bounds) if st.ood_bounds else [v.bounds for v in st.var_specs]
@@ -296,8 +296,8 @@ class EvolutionEvaluator:
         cross_family_solved = 0
         cross_family_total = 0
         for tt in targets:
-            b_rec = _solve_task_counted(tt, concepts=(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000)
-            t_rec = _solve_task_counted(tt, concepts=lib.as_calls(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000)
+            b_rec = _solve_task_counted(tt, concepts=(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=5500)
+            t_rec = _solve_task_counted(tt, concepts=lib.as_calls(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=5500)
             b_c = 24 * 0.25 + b_rec["evals"] * 0.005 + (0.0 if b_rec["solved"] else 20.0)
             t_c = 24 * 0.25 + t_rec["evals"] * 0.005 + (0.0 if t_rec["solved"] else 20.0)
             base_costs.append(b_c)
