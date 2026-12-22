@@ -1,4 +1,4 @@
-"""Wake-Sleep anti-unification concept library with epistemic firewall, provenance binding, and dependency cascade."""
+"""Wake-Sleep anti-unification concept library with epistemic firewall, lifecycle invariant, and validation replay."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from time import perf_counter
 from typing import Any, Sequence
 
 import numpy as np
@@ -31,9 +32,10 @@ from .ast_dsl import (
     infer_dim,
     substitute_concept,
     to_sympy,
+    used_var_indices,
 )
 from .math_engine import VALID_STATUSES, Certificate, compute_proof_digest
-from .units import Dimension
+from .units import DIMLESS, Dimension
 
 
 MAX_CONCEPTS = 64
@@ -83,6 +85,43 @@ def _collect_used_concepts(expr: Expr) -> tuple[str, ...]:
 
     _walk(expr)
     return tuple(sorted(used))
+
+
+def collect_concept_preconditions(
+    expr: Expr, var_names: Sequence[str] | None = None
+) -> list[str]:
+    """Extract preconditions inherited from ConceptCalls inside expr."""
+    pres: list[str] = []
+
+    def _walk(node: Expr) -> None:
+        if isinstance(node, ConceptCall):
+            arg_strs = [expr_to_str(a, var_names) for a in node.args]
+            # Inherit intrinsic division/sqrt preconditions on unfolded concept body
+            unfolded = substitute_concept(node)
+            s_expr = to_sympy(unfolded, var_names)
+            for sub in sp.preorder_traversal(s_expr):
+                if isinstance(sub, sp.Pow) and sub.args[1].is_Number:
+                    if sub.args[1] < 0:
+                        cond = f"({sub.args[0]}) != 0"
+                        if cond not in pres:
+                            pres.append(cond)
+                    elif isinstance(sub.args[1], sp.Rational) and sub.args[1].q % 2 == 0:
+                        cond = f"({sub.args[0]}) >= 0"
+                        if cond not in pres:
+                            pres.append(cond)
+            for a in node.args:
+                _walk(a)
+            _ = arg_strs
+        elif isinstance(node, UnaryOp):
+            _walk(node.child)
+        elif isinstance(node, BinaryOp):
+            _walk(node.left)
+            _walk(node.right)
+        elif isinstance(node, Pow):
+            _walk(node.base)
+
+    _walk(expr)
+    return pres
 
 
 def _verify_certificate_for_expr(
@@ -137,7 +176,6 @@ def _verify_certificate_for_expr(
         c_lhs = sp.sympify(certificate.canonical_lhs, locals=sym_locals)
         c_rhs = sp.sympify(certificate.canonical_rhs, locals=sym_locals)
 
-        # Replay algebraic equality check (including nonnegative symbol assumptions if conditional)
         diff = sp.simplify(sp.cancel(c_lhs - c_rhs))
         if diff != 0 and certificate.precondition:
             pos_subs = {}
@@ -213,6 +251,117 @@ def _verify_certificate_for_expr(
     )
 
 
+def _verify_empirical_law_experiment(
+    expr: Expr,
+    X_ood: Any,
+    y_ood: Any,
+    noise_sigma: Any,
+    delta_mdl_bits: Any,
+    *,
+    target_dim: Dimension | None = None,
+) -> dict[str, Any]:
+    """Unified validator for empirical physical laws (direct admission & import replay)."""
+    inferred = _validate_ast_bounds(expr)
+    if target_dim is not None and inferred != target_dim:
+        raise ValueError(f"Dimension mismatch: expected [{target_dim.pretty()}], got [{inferred.pretty()}]")
+
+    if isinstance(noise_sigma, bool) or not isinstance(noise_sigma, (int, float)):
+        raise ValueError("noise_sigma must be a finite real number")
+    ns = float(noise_sigma)
+    if not math.isfinite(ns) or ns < 0.0:
+        raise ValueError(f"Invalid non-finite or negative noise_sigma: {noise_sigma!r}")
+
+    if isinstance(delta_mdl_bits, bool) or not isinstance(delta_mdl_bits, (int, float)):
+        raise ValueError("delta_mdl_bits must be a finite real number")
+    dmdl = float(delta_mdl_bits)
+    if not math.isfinite(dmdl) or not (dmdl >= 6.0):
+        raise ValueError(f"Insufficient or non-finite MDL advantage ({delta_mdl_bits!r} < 6.0 bits) for validated_laws")
+
+    X_arr = np.asarray(X_ood, dtype=float)
+    if X_arr.ndim == 1:
+        X_arr = X_arr[:, None]
+    y_arr = np.asarray(y_ood, dtype=float)
+    if X_arr.ndim != 2 or y_arr.ndim != 1 or X_arr.shape[0] != y_arr.shape[0]:
+        raise ValueError("X_ood must be 2D and y_ood must be 1D with identical sample count")
+    if len(y_arr) < 8:
+        raise ValueError("OOD validation requires at least 8 held-out samples")
+    if not np.all(np.isfinite(X_arr)) or not np.all(np.isfinite(y_arr)):
+        raise ValueError("OOD observations contain NaN or Inf values; rejected")
+
+    unfolded = _unfold_concepts(expr)
+    used_idx = used_var_indices(unfolded)
+    for idx in used_idx:
+        if idx < 0 or idx >= X_arr.shape[1]:
+            raise ValueError(f"Expression references variable index {idx} outside X_ood columns ({X_arr.shape[1]})")
+        col = X_arr[:, idx]
+        if float(np.std(col)) <= 1e-8:
+            raise ValueError(
+                f"Uninformative experiment: referenced variable x{idx} has zero/degenerate variance"
+            )
+        if len(np.unique(np.round(col, 9))) < 4:
+            raise ValueError(
+                f"Uninformative experiment: referenced variable x{idx} has fewer than 4 distinct levels"
+            )
+
+    pred = np.asarray(eval_expr(expr, X_arr), dtype=float)
+    if pred.ndim == 0:
+        pred = np.full(len(y_arr), float(pred), dtype=float)
+    if pred.shape != y_arr.shape or not np.all(np.isfinite(pred)):
+        raise ValueError("Law produced non-finite or shape-mismatched predictions on OOD holdout")
+
+    y_var = float(np.var(y_arr))
+    y_std = float(np.std(y_arr))
+    pred_std = float(np.std(pred))
+    if used_idx:
+        if pred_std <= max(1e-8, 2.0 * ns) or y_std <= max(1e-8, 2.0 * ns):
+            raise ValueError(
+                "Uninformative experiment: output/prediction response is flat or indistinguishable from zero/noise"
+            )
+        shift = max(1, len(y_arr) // 2)
+        for idx in used_idx:
+            X_shift = X_arr.copy()
+            X_shift[:, idx] = np.roll(X_shift[:, idx], shift)
+            pred_shift = np.asarray(eval_expr(unfolded, X_shift), dtype=float)
+            if pred_shift.shape == pred.shape and np.all(np.isfinite(pred_shift)):
+                if float(np.max(np.abs(pred - pred_shift))) <= max(1e-8, ns):
+                    raise ValueError(
+                        f"Uninformative experiment: predictions do not respond to intervention on x{idx}"
+                    )
+
+    mse_ood = float(np.mean((y_arr - pred) ** 2))
+    if not math.isfinite(mse_ood):
+        raise ValueError("Computed mse_ood is non-finite")
+    bound = 3.5 * max(1e-10, ns * ns)
+    rel_err = math.sqrt(max(0.0, mse_ood)) / max(1e-9, y_std)
+    if not (mse_ood <= bound or (y_std > 1e-9 and rel_err <= 1e-3)):
+        raise ValueError(
+            f"Law failed OOD holdout check: mse_ood={mse_ood:.4g} > bound={bound:.4g}, rel_err={rel_err:.4g}"
+        )
+
+    if used_idx and y_var > 1e-12:
+        if mse_ood >= 0.25 * y_var:
+            raise ValueError("Law does not significantly outperform constant null hypothesis on OOD data")
+        ood_ll_gain_bits = 0.5 * len(y_arr) * math.log2(y_var / max(mse_ood, max(1e-12, ns * ns)))
+        if ood_ll_gain_bits < 4.0:
+            raise ValueError(
+                f"Insufficient OOD likelihood advantage over null hypothesis ({ood_ll_gain_bits:.2f} < 4.0 bits)"
+            )
+
+    ood_fp = hashlib.sha256(
+        np.round(X_arr, 10).tobytes() + np.round(y_arr, 10).tobytes()
+    ).hexdigest()[:16]
+    return {
+        "inferred_dim": inferred,
+        "X_arr": X_arr,
+        "y_arr": y_arr,
+        "noise_sigma": ns,
+        "delta_mdl_bits": dmdl,
+        "mse_ood": mse_ood,
+        "n_ood": int(len(y_arr)),
+        "ood_fingerprint": ood_fp,
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class LearnedConcept:
     """Reusable symbolic/physical concept admitted by positive MDL NetGain."""
@@ -226,6 +375,9 @@ class LearnedConcept:
     net_gain_bits: float
     preconditions: tuple[str, ...] = ()
     depends_on: tuple[str, ...] = ()
+    active: bool = True
+    causal_net_gain: float = 0.0
+    tasks_evaluated: int = 0
 
     @property
     def arity(self) -> int:
@@ -253,6 +405,9 @@ class LearnedConcept:
             "net_gain_bits": round(self.net_gain_bits, 3),
             "preconditions": list(self.preconditions),
             "depends_on": list(self.depends_on),
+            "active": self.active,
+            "causal_net_gain": round(float(self.causal_net_gain), 3),
+            "tasks_evaluated": int(self.tasks_evaluated),
         }
 
     @classmethod
@@ -279,7 +434,35 @@ class LearnedConcept:
             net_gain_bits=net_gain_bits,
             preconditions=tuple(str(p) for p in d.get("preconditions", ())),
             depends_on=tuple(str(dep) for dep in d.get("depends_on", ())),
+            active=bool(d.get("active", True)),
+            causal_net_gain=float(d.get("causal_net_gain", 0.0)),
+            tasks_evaluated=int(d.get("tasks_evaluated", 0)),
         )
+
+
+def _normalize_homomorphic(expr: Expr) -> Expr:
+    """Fold distributive unary-over-quotient patterns to reveal shared dimensionless abstractions."""
+    if isinstance(expr, UnaryOp):
+        c = _normalize_homomorphic(expr.child)
+        if expr.op == "inv" and isinstance(c, BinaryOp) and c.op == "add":
+            # 1 / (1 + 1/a) == a / (a + 1) for dimensionless a
+            if isinstance(c.left, Const) and c.left.value == 1 and isinstance(c.right, UnaryOp) and c.right.op == "inv":
+                a = c.right.child
+                if infer_dim(a).is_dimensionless:
+                    return BinaryOp("div", a, BinaryOp("add", a, Const(1, DIMLESS)))
+        return UnaryOp(expr.op, c)
+    if isinstance(expr, BinaryOp):
+        l = _normalize_homomorphic(expr.left)
+        r = _normalize_homomorphic(expr.right)
+        if expr.op == "div":
+            if isinstance(l, UnaryOp) and isinstance(r, UnaryOp) and l.op == r.op and l.op in ("sq", "sqrt"):
+                return UnaryOp(l.op, BinaryOp("div", l.child, r.child))
+            if isinstance(l, Const) and l.value == 1 and infer_dim(r).is_dimensionless:
+                return UnaryOp("inv", r)
+        return BinaryOp(expr.op, l, r)
+    if isinstance(expr, Pow):
+        return Pow(_normalize_homomorphic(expr.base), expr.exponent)
+    return expr
 
 
 def _collect_subtrees(expr: Expr) -> list[Expr]:
@@ -406,7 +589,7 @@ def _total_corpus_dl(
 
 
 class ScienceLibrary:
-    """Three-tier epistemically isolated Wake-Sleep knowledge library with provenance & cascade."""
+    """Four-tier epistemically isolated Wake-Sleep knowledge library with strict lifecycle state."""
 
     SCHEMA = "rinko.science.library/3"
 
@@ -418,7 +601,61 @@ class ScienceLibrary:
         self.concepts: list[LearnedConcept] = []
         self.revocation_log: list[dict[str, Any]] = []
         self.rejected_concepts_log: list[dict[str, Any]] = []
+        self.last_consolidation_stats: dict[str, Any] = {
+            "subtrees_inspected": 0,
+            "rewrite_ops": 0,
+            "elapsed_ms": 0.0,
+        }
         self._counter = 0
+
+    def active_knowledge_ids(self) -> set[str]:
+        """Return the set of all currently active knowledge IDs."""
+        ids: set[str] = set()
+        for th in self.verified_theorems:
+            ids.add(th.get("id", f"thm:{th['task']}"))
+        for lw in self.validated_laws:
+            ids.add(lw.get("id", f"law:{lw['task']}"))
+        for c in self.concepts:
+            if c.active:
+                ids.add(f"concept:{c.name}")
+        return ids
+
+    def assert_lifecycle_consistency(self) -> None:
+        """Enforce single-state lifecycle invariant and absence of dangling active dependencies."""
+        active_ids = self.active_knowledge_ids()
+        seen_ids: set[str] = set()
+        for th in self.verified_theorems:
+            tid = th.get("id", f"thm:{th['task']}")
+            if tid in seen_ids:
+                raise AssertionError(f"Duplicate active id: {tid}")
+            seen_ids.add(tid)
+            if th.get("lifecycle_state") != "ACTIVE_VERIFIED":
+                raise AssertionError(f"Theorem {tid} has invalid lifecycle_state={th.get('lifecycle_state')!r}")
+            if th.get("revocation_record", {}).get("active") is not True:
+                raise AssertionError(f"Active theorem {tid} has active!=True")
+            for dep in th.get("depends_on", ()):
+                if dep not in active_ids:
+                    raise AssertionError(f"Active theorem {tid} depends on inactive/revoked {dep!r}")
+        for lw in self.validated_laws:
+            lid = lw.get("id", f"law:{lw['task']}")
+            if lid in seen_ids:
+                raise AssertionError(f"Duplicate active id: {lid}")
+            seen_ids.add(lid)
+            if lw.get("lifecycle_state") != "ACTIVE_VERIFIED":
+                raise AssertionError(f"Law {lid} has invalid lifecycle_state={lw.get('lifecycle_state')!r}")
+            if lw.get("revocation_record", {}).get("active") is not True:
+                raise AssertionError(f"Active law {lid} has active!=True")
+            for dep in lw.get("depends_on", ()):
+                if dep not in active_ids:
+                    raise AssertionError(f"Active law {lid} depends on inactive/revoked {dep!r}")
+        for pv in self.pending_verification:
+            pid = pv.get("id", f"pv:{pv.get('task')}")
+            if pid in seen_ids:
+                raise AssertionError(f"Entry {pid} is simultaneously active and quarantined")
+            if pv.get("lifecycle_state") != "QUARANTINED":
+                raise AssertionError(f"Pending entry {pid} has lifecycle_state={pv.get('lifecycle_state')!r}")
+            if pv.get("revocation_record", {}).get("active", False) is not False:
+                raise AssertionError(f"Quarantined entry {pid} has active!=False")
 
     def admit_verified_theorem(
         self,
@@ -440,6 +677,15 @@ class ScienceLibrary:
         binding = _verify_certificate_for_expr(
             expr, certificate, rhs_expr=rhs_expr, var_names=var_names
         )
+        inherited_pres = collect_concept_preconditions(expr, var_names)
+        merged_pre = certificate.precondition
+        if inherited_pres:
+            all_p = [certificate.precondition] if certificate.precondition else []
+            for p in inherited_pres:
+                if p not in all_p:
+                    all_p.append(p)
+            merged_pre = " and ".join(all_p)
+
         used_concepts = [f"concept:{c}" for c in _collect_used_concepts(expr)]
         deps = tuple(sorted(set([*depends_on, *used_concepts])))
 
@@ -452,12 +698,14 @@ class ScienceLibrary:
             "variables": list(binding["variables"]),
             "dl": description_length(expr, library_size=len(self.concepts)),
             "status": certificate.status,
-            "precondition": certificate.precondition,
+            "precondition": merged_pre,
             "depends_on": list(deps),
             "proof_record": certificate.to_dict(),
+            "lifecycle_state": "ACTIVE_VERIFIED",
             "revocation_record": {"active": True, "history": []},
         }
         self.verified_theorems.append(entry)
+        self.assert_lifecycle_consistency()
         return entry
 
     def admit_validated_law(
@@ -472,60 +720,22 @@ class ScienceLibrary:
         target_dim: Dimension | None = None,
         depends_on: Sequence[str] = (),
     ) -> dict[str, Any]:
-        """Tier 2: Admit empirical physical law ONLY after strict finite OOD & MDL margin verification."""
+        """Tier 2: Admit empirical physical law ONLY after strict finite, informative OOD & MDL verification."""
         if len(self.validated_laws) >= MAX_ENTRIES:
             raise ValueError(f"validated_laws capacity exceeded ({MAX_ENTRIES})")
-        inferred = _validate_ast_bounds(expr)
-        if target_dim is not None and inferred != target_dim:
-            raise ValueError(f"Dimension mismatch: expected [{target_dim.pretty()}], got [{inferred.pretty()}]")
 
-        if isinstance(noise_sigma, bool) or not isinstance(noise_sigma, (int, float)):
-            raise ValueError("noise_sigma must be a finite real number")
-        ns = float(noise_sigma)
-        if not math.isfinite(ns) or ns < 0.0:
-            raise ValueError(f"Invalid non-finite or negative noise_sigma: {noise_sigma!r}")
-
-        if isinstance(delta_mdl_bits, bool) or not isinstance(delta_mdl_bits, (int, float)):
-            raise ValueError("delta_mdl_bits must be a finite real number")
-        dmdl = float(delta_mdl_bits)
-        if not math.isfinite(dmdl) or not (dmdl >= 6.0):
-            raise ValueError(f"Insufficient or non-finite MDL advantage ({delta_mdl_bits!r} < 6.0 bits) for validated_laws")
-
-        X_arr = np.asarray(X_ood, dtype=float)
-        if X_arr.ndim == 1:
-            X_arr = X_arr[:, None]
-        y_arr = np.asarray(y_ood, dtype=float)
-        if X_arr.ndim != 2 or y_arr.ndim != 1 or X_arr.shape[0] != y_arr.shape[0]:
-            raise ValueError("X_ood must be 2D and y_ood must be 1D with identical sample count")
-        if len(y_arr) < 8:
-            raise ValueError("OOD validation requires at least 8 held-out samples")
-        if not np.all(np.isfinite(X_arr)) or not np.all(np.isfinite(y_arr)):
-            raise ValueError("OOD observations contain NaN or Inf values; rejected")
-        if has_var(expr) and np.all(np.std(X_arr, axis=0) < 1e-15):
-            raise ValueError("OOD inputs have zero variance across all variables")
-
-        pred = np.asarray(eval_expr(expr, X_arr), dtype=float)
-        if pred.ndim == 0:
-            pred = np.full(len(y_arr), float(pred), dtype=float)
-        if pred.shape != y_arr.shape or not np.all(np.isfinite(pred)):
-            raise ValueError("Law produced non-finite or shape-mismatched predictions on OOD holdout")
-
-        mse_ood = float(np.mean((y_arr - pred) ** 2))
-        if not math.isfinite(mse_ood):
-            raise ValueError("Computed mse_ood is non-finite")
-        y_std = float(np.std(y_arr))
-        bound = 3.5 * max(1e-10, ns * ns)
-        rel_err = math.sqrt(max(0.0, mse_ood)) / max(1e-9, y_std)
-        if not (mse_ood <= bound or (y_std > 1e-9 and rel_err <= 1e-3)):
-            raise ValueError(
-                f"Law failed OOD holdout check: mse_ood={mse_ood:.4g} > bound={bound:.4g}, rel_err={rel_err:.4g}"
-            )
-
-        ood_fp = hashlib.sha256(
-            np.round(X_arr, 10).tobytes() + np.round(y_arr, 10).tobytes()
-        ).hexdigest()[:16]
+        vr = _verify_empirical_law_experiment(
+            expr,
+            X_ood,
+            y_ood,
+            noise_sigma,
+            delta_mdl_bits,
+            target_dim=target_dim,
+        )
         used_concepts = [f"concept:{c}" for c in _collect_used_concepts(expr)]
         deps = tuple(sorted(set([*depends_on, *used_concepts])))
+        X_arr = vr["X_arr"]
+        y_arr = vr["y_arr"]
 
         entry = {
             "id": f"law:{task_name}",
@@ -533,15 +743,25 @@ class ScienceLibrary:
             "expr": expr,
             "formula": expr_to_str(expr),
             "dl": description_length(expr, library_size=len(self.concepts)),
-            "mse_ood": mse_ood,
-            "delta_mdl_bits": dmdl,
-            "n_ood": int(len(y_arr)),
-            "ood_fingerprint": ood_fp,
+            "mse_ood": vr["mse_ood"],
+            "delta_mdl_bits": vr["delta_mdl_bits"],
+            "n_ood": vr["n_ood"],
+            "ood_fingerprint": vr["ood_fingerprint"],
+            "validation_record": {
+                "X_ood": np.round(X_arr[:64], 10).tolist(),
+                "y_ood": np.round(y_arr[:64], 10).tolist(),
+                "noise_sigma": vr["noise_sigma"],
+                "delta_mdl_bits": vr["delta_mdl_bits"],
+                "target_dim": vr["inferred_dim"].to_dict(),
+                "ood_fingerprint": vr["ood_fingerprint"],
+            },
             "precondition": None,
             "depends_on": list(deps),
+            "lifecycle_state": "ACTIVE_VERIFIED",
             "revocation_record": {"active": True, "history": []},
         }
         self.validated_laws.append(entry)
+        self.assert_lifecycle_consistency()
         return entry
 
     def record_ephemeral(
@@ -582,7 +802,6 @@ class ScienceLibrary:
             self.ephemeral_conjectures = [x for x in self.ephemeral_conjectures if x["task"] != target]
             return {"removed_laws": 0, "removed_theorems": 0, "revoked_concepts": 0, "quarantined_dependents": 0}
 
-        # Fixed-point transitive closure over depends_on & ConceptCall AST usage
         affected_ids: set[str] = set(root_ids)
         changed = True
         while changed:
@@ -591,7 +810,9 @@ class ScienceLibrary:
             for c in self.concepts:
                 cid = f"concept:{c.name}"
                 if cid not in affected_ids:
-                    if any(dep in affected_ids for dep in c.depends_on) or any(f"law:{t}" in affected_ids or f"thm:{t}" in affected_ids for t in c.source_tasks):
+                    if any(dep in affected_ids for dep in c.depends_on) or any(
+                        f"law:{t}" in affected_ids or f"thm:{t}" in affected_ids for t in c.source_tasks
+                    ):
                         affected_ids.add(cid)
                         changed = True
             for pool in (self.validated_laws, self.verified_theorems):
@@ -623,10 +844,14 @@ class ScienceLibrary:
                 q_entry["expr"] = unfolded
                 q_entry["formula"] = expr_to_str(unfolded)
                 q_entry["status"] = "NEEDS_REVERIFICATION"
+                q_entry["lifecycle_state"] = "QUARANTINED"
                 q_entry["quarantine_reason"] = f"cascade_from:{target}:{reason}"
                 q_entry["revocation_record"] = {
                     "active": False,
-                    "history": [*lw.get("revocation_record", {}).get("history", []), {"by": target, "reason": reason, "witness": witness}],
+                    "history": [
+                        *lw.get("revocation_record", {}).get("history", []),
+                        {"event": "quarantined", "by": target, "reason": reason, "witness": witness},
+                    ],
                 }
                 self.pending_verification.append(q_entry)
                 quarantined_count += 1
@@ -645,10 +870,14 @@ class ScienceLibrary:
                 q_entry["expr"] = unfolded
                 q_entry["formula"] = expr_to_str(unfolded)
                 q_entry["status"] = "NEEDS_REVERIFICATION"
+                q_entry["lifecycle_state"] = "QUARANTINED"
                 q_entry["quarantine_reason"] = f"cascade_from:{target}:{reason}"
                 q_entry["revocation_record"] = {
                     "active": False,
-                    "history": [*th.get("revocation_record", {}).get("history", []), {"by": target, "reason": reason, "witness": witness}],
+                    "history": [
+                        *th.get("revocation_record", {}).get("history", []),
+                        {"event": "quarantined", "by": target, "reason": reason, "witness": witness},
+                    ],
                 }
                 self.pending_verification.append(q_entry)
                 quarantined_count += 1
@@ -663,12 +892,14 @@ class ScienceLibrary:
                 "target": target,
                 "reason": reason,
                 "witness": witness,
+                "lifecycle_state": "REVOKED",
                 "removed_laws": len(removed_laws),
                 "removed_theorems": len(removed_thms),
                 "revoked_concepts": [c.name for c in revoked_concepts],
                 "quarantined_dependents": quarantined_count,
             }
         )
+        self.assert_lifecycle_consistency()
         return {
             "removed_laws": len(removed_laws),
             "removed_theorems": len(removed_thms),
@@ -681,45 +912,96 @@ class ScienceLibrary:
         return self.invalidate_knowledge(task_name, reason="counterexample")
 
     def reverify_pending(self) -> dict[str, int]:
-        """Re-verify quarantined theorems that carry a self-contained valid proof_record."""
+        """Re-verify quarantined theorems that carry a self-contained proof_record; sever dead dependencies."""
         still_pending: list[dict[str, Any]] = []
         restored = 0
+        active_ids = self.active_knowledge_ids()
+
         for item in self.pending_verification:
             pr = item.get("proof_record")
             if isinstance(pr, dict) and item.get("status") != "UNVERIFIED":
                 try:
                     cert = Certificate.from_dict(pr)
-                    _verify_certificate_for_expr(item["expr"], cert)
+                    if cert.axiom_assumption is not None:
+                        raise ValueError("Dependent on unverified external axiom")
+                    ex_unfolded = _unfold_concepts(item["expr"])
+                    binding = _verify_certificate_for_expr(ex_unfolded, cert)
+
+                    old_deps = list(item.get("depends_on", ()))
+                    live_deps = sorted({d for d in old_deps if d in active_ids})
+                    severed_deps = sorted({d for d in old_deps if d not in active_ids})
+                    old_hist = list(item.get("revocation_record", {}).get("history", []))
+
                     restored_item = dict(item)
+                    restored_item["expr"] = ex_unfolded
+                    restored_item["formula"] = expr_to_str(ex_unfolded)
+                    restored_item["canonical_proposition"] = binding["canonical_proposition"]
+                    restored_item["variables"] = list(binding["variables"])
                     restored_item["status"] = cert.status
+                    restored_item["precondition"] = cert.precondition
+                    restored_item["depends_on"] = live_deps
+                    restored_item["lifecycle_state"] = "ACTIVE_VERIFIED"
+                    restored_item["revocation_record"] = {
+                        "active": True,
+                        "history": [
+                            *old_hist,
+                            {
+                                "event": "restored_independent_proof",
+                                "severed_dependencies": severed_deps,
+                            },
+                        ],
+                    }
                     restored_item.pop("quarantine_reason", None)
                     self.verified_theorems.append(restored_item)
+                    active_ids.add(restored_item.get("id", f"thm:{restored_item['task']}"))
                     restored += 1
                     continue
                 except Exception:
                     pass
             still_pending.append(item)
+
         self.pending_verification = still_pending
+        self.assert_lifecycle_consistency()
         return {"restored": restored, "remaining_pending": len(still_pending)}
 
-    def as_calls(self) -> tuple[ConceptCall, ...]:
+    def as_calls(self, *, only_active: bool = True) -> tuple[ConceptCall, ...]:
+        if only_active:
+            return tuple(c.to_call() for c in self.concepts if c.active)
         return tuple(c.to_call() for c in self.concepts)
 
-    def wake_sleep_consolidate(self, *, min_net_gain_bits: float = 0.0) -> list[LearnedConcept]:
-        """Extract anti-unified subtrees ONLY from verified_theorems + validated_laws via exact corpus MDL."""
+    def wake_sleep_consolidate(
+        self,
+        *,
+        min_net_gain_bits: float = 0.0,
+        min_concept_size: int = 4,
+        min_depth_reduction_tasks: int = 2,
+    ) -> list[LearnedConcept]:
+        """Extract anti-unified subtrees from active tiers with homomorphic normalization & granularity gate."""
+        t0 = perf_counter()
+        subtrees_inspected = 0
+        rewrite_ops = 0
+
         pool = [*self.verified_theorems, *self.validated_laws]
         if len(pool) < 2 or len(self.concepts) >= MAX_CONCEPTS:
+            self.last_consolidation_stats = {"subtrees_inspected": 0, "rewrite_ops": 0, "elapsed_ms": 0.0}
             return []
+
+        # Homomorphic normalization on pool expressions before subtree mining
+        norm_exprs: dict[int, Expr] = {}
+        for idx, item in enumerate(pool):
+            norm_exprs[idx] = _normalize_homomorphic(item["expr"])
+
         existing_bodies = {c.body for c in self.concepts}
         candidates: dict[Expr, tuple[tuple[Dimension, ...], Dimension, set[str], set[str], set[str], list[str]]] = {}
 
-        for item in pool:
-            expr: Expr = item["expr"]
+        for idx, item in enumerate(pool):
+            expr: Expr = norm_exprs[idx]
             task: str = item["task"]
             item_id: str = item.get("id", f"item:{task}")
             canon_top = expr_to_str(expr)
             pre = item.get("precondition")
             for sub in _collect_subtrees(expr):
+                subtrees_inspected += 1
                 canon = _canonicalize_subtree(sub)
                 if canon is None:
                     continue
@@ -739,18 +1021,35 @@ class ScienceLibrary:
         admitted: list[LearnedConcept] = []
         scored: list[tuple[float, Expr, tuple[Dimension, ...], Dimension, tuple[str, ...], tuple[str, ...], float, tuple[str, ...]]] = []
 
-        dl_before_corpus = _total_corpus_dl(self.concepts, pool)
+        dl_before_corpus = _total_corpus_dl(self.concepts, [{"expr": norm_exprs[i]} for i in range(len(pool))])
         for body, (arg_dims, out_dim, tasks, item_ids, formulas, pres) in candidates.items():
             if len(tasks) < 2 or len(formulas) < 2:
                 continue
+            if ast_size(body) < min_concept_size:
+                self.rejected_concepts_log.append(
+                    {
+                        "formula": expr_to_str(body),
+                        "source_tasks": sorted(tasks),
+                        "net_gain_bits": 0.0,
+                        "reason": f"granularity_below_min_size({ast_size(body)}<{min_concept_size})",
+                    }
+                )
+                continue
+
             dl_c = description_length(body, library_size=len(self.concepts))
             rewritten_pool = []
-            for item in pool:
-                rew = _rewrite_with_concept(item["expr"], body, "__cand__", arg_dims, out_dim)
+            depth_reduced_tasks: set[str] = set()
+            for idx, item in enumerate(pool):
+                orig_n = norm_exprs[idx]
+                rew = _rewrite_with_concept(orig_n, body, "__cand__", arg_dims, out_dim)
+                rewrite_ops += 1
                 rewritten_pool.append({"expr": rew})
+                if ast_depth(orig_n) - ast_depth(rew) >= 1:
+                    depth_reduced_tasks.add(item["task"])
+
             dl_after_corpus = _total_corpus_dl([*self.concepts, body], rewritten_pool)
             net_gain = dl_before_corpus - dl_after_corpus
-            if net_gain > min_net_gain_bits:
+            if net_gain > min_net_gain_bits and len(depth_reduced_tasks) >= min_depth_reduction_tasks:
                 scored.append((net_gain, body, arg_dims, out_dim, tuple(sorted(tasks)), tuple(sorted(item_ids)), dl_c, tuple(pres)))
             else:
                 self.rejected_concepts_log.append(
@@ -758,7 +1057,11 @@ class ScienceLibrary:
                         "formula": expr_to_str(body),
                         "source_tasks": sorted(tasks),
                         "net_gain_bits": round(net_gain, 3),
-                        "reason": "insufficient_corpus_mdl_gain",
+                        "reason": (
+                            "insufficient_depth_compression"
+                            if net_gain > min_net_gain_bits
+                            else "insufficient_corpus_mdl_gain"
+                        ),
                     }
                 )
 
@@ -771,9 +1074,8 @@ class ScienceLibrary:
                 break
             if body in existing_bodies:
                 continue
-            # Recompute exact marginal corpus DL gain after previous admissions
-            dl_curr = _total_corpus_dl(self.concepts, pool)
-            rew_pool = [{"expr": _rewrite_with_concept(it["expr"], body, "__cand__", arg_dims, out_dim)} for it in pool]
+            dl_curr = _total_corpus_dl(self.concepts, [{"expr": norm_exprs[i]} for i in range(len(pool))])
+            rew_pool = [{"expr": _rewrite_with_concept(norm_exprs[i], body, "__cand__", arg_dims, out_dim)} for i in range(len(pool))]
             dl_next = _total_corpus_dl([*self.concepts, body], rew_pool)
             exact_gain = dl_curr - dl_next
             if exact_gain <= min_net_gain_bits:
@@ -792,19 +1094,28 @@ class ScienceLibrary:
                 net_gain_bits=exact_gain,
                 preconditions=pres,
                 depends_on=item_ids,
+                active=True,
             )
             self.concepts.append(concept)
             existing_bodies.add(body)
             admitted.append(concept)
-            for item in pool:
-                rew = _rewrite_with_concept(item["expr"], body, cname, arg_dims, out_dim)
-                if rew != item["expr"]:
+            for idx, item in enumerate(pool):
+                rew = _rewrite_with_concept(norm_exprs[idx], body, cname, arg_dims, out_dim)
+                rewrite_ops += 1
+                if rew != norm_exprs[idx]:
+                    norm_exprs[idx] = rew
                     item["expr"] = rew
                     item["formula"] = expr_to_str(rew)
                     item["dl"] = description_length(rew, library_size=len(self.concepts))
                     deps = set(item.get("depends_on", []))
                     deps.add(f"concept:{cname}")
                     item["depends_on"] = sorted(deps)
+
+        self.last_consolidation_stats = {
+            "subtrees_inspected": subtrees_inspected,
+            "rewrite_ops": rewrite_ops,
+            "elapsed_ms": round((perf_counter() - t0) * 1000.0, 3),
+        }
         return admitted
 
     def to_dict(self) -> dict[str, Any]:
@@ -824,6 +1135,7 @@ class ScienceLibrary:
                     "precondition": th.get("precondition"),
                     "depends_on": list(th.get("depends_on", ())),
                     "proof_record": th.get("proof_record"),
+                    "lifecycle_state": th.get("lifecycle_state", "ACTIVE_VERIFIED"),
                     "revocation_record": th.get("revocation_record", {"active": True, "history": []}),
                     "expr": expr_to_dict(th["expr"]),
                 }
@@ -839,8 +1151,10 @@ class ScienceLibrary:
                     "delta_mdl_bits": float(lw["delta_mdl_bits"]),
                     "n_ood": int(lw.get("n_ood", 0)),
                     "ood_fingerprint": lw.get("ood_fingerprint"),
+                    "validation_record": lw.get("validation_record"),
                     "precondition": lw.get("precondition"),
                     "depends_on": list(lw.get("depends_on", ())),
+                    "lifecycle_state": lw.get("lifecycle_state", "ACTIVE_VERIFIED"),
                     "revocation_record": lw.get("revocation_record", {"active": True, "history": []}),
                     "expr": expr_to_dict(lw["expr"]),
                 }
@@ -893,6 +1207,9 @@ class ScienceLibrary:
                 raise ValueError(f"Invalid verified_theorem status on import: {raw_status!r}")
 
             quarantine_reason: str | None = None
+            verified_cert: Certificate | None = None
+            verified_binding: dict[str, Any] | None = None
+
             if raw_status is None:
                 quarantine_reason = "missing_status"
             elif raw_status in ("UNVERIFIED", "NEEDS_REVERIFICATION"):
@@ -903,12 +1220,23 @@ class ScienceLibrary:
                 quarantine_reason = "missing_proof_record"
             else:
                 try:
-                    cert = Certificate.from_dict(th["proof_record"])
-                    _verify_certificate_for_expr(ex, cert)
+                    verified_cert = Certificate.from_dict(th["proof_record"])
+                    verified_binding = _verify_certificate_for_expr(ex, verified_cert)
+                    # Enforce outer metadata == verified certificate (P0-1)
+                    outer_pre = th.get("precondition") or None
+                    cert_pre = verified_cert.precondition or None
+                    if str(raw_status) != verified_cert.status:
+                        quarantine_reason = f"outer_status_mismatch({raw_status}!={verified_cert.status})"
+                    elif outer_pre != cert_pre:
+                        quarantine_reason = f"outer_precondition_mismatch({outer_pre!r}!={cert_pre!r})"
+                    elif th.get("canonical_proposition") is not None and th.get("canonical_proposition") != verified_binding["canonical_proposition"]:
+                        quarantine_reason = "outer_canonical_proposition_mismatch"
+                    elif th.get("variables") is not None and sorted(str(v) for v in th.get("variables", ())) != sorted(verified_binding["variables"]):
+                        quarantine_reason = "outer_variables_mismatch"
                 except ValueError as exc:
                     quarantine_reason = f"proof_verification_failed:{exc}"
 
-            if quarantine_reason is not None:
+            if quarantine_reason is not None or verified_cert is None or verified_binding is None:
                 lib.pending_verification.append(
                     {
                         "id": th.get("id", f"thm:{th['task']}"),
@@ -916,10 +1244,12 @@ class ScienceLibrary:
                         "formula": expr_to_str(ex),
                         "dl": float(th.get("dl", description_length(ex, library_size=len(lib.concepts)))),
                         "status": "UNVERIFIED",
-                        "quarantine_reason": quarantine_reason,
+                        "lifecycle_state": "QUARANTINED",
+                        "quarantine_reason": quarantine_reason or "unverified",
                         "precondition": th.get("precondition"),
                         "depends_on": list(th.get("depends_on", ())),
                         "proof_record": th.get("proof_record"),
+                        "revocation_record": {"active": False, "history": th.get("revocation_record", {}).get("history", [])},
                         "expr": ex,
                     }
                 )
@@ -929,14 +1259,15 @@ class ScienceLibrary:
                         "id": th.get("id", f"thm:{th['task']}"),
                         "task": str(th["task"]),
                         "formula": expr_to_str(ex),
-                        "canonical_proposition": th.get("canonical_proposition"),
-                        "variables": list(th.get("variables", ())),
+                        "canonical_proposition": verified_binding["canonical_proposition"],
+                        "variables": list(verified_binding["variables"]),
                         "dl": float(th.get("dl", description_length(ex, library_size=len(lib.concepts)))),
-                        "status": str(raw_status),
-                        "precondition": th.get("precondition"),
+                        "status": verified_cert.status,
+                        "precondition": verified_cert.precondition,
                         "depends_on": list(th.get("depends_on", ())),
-                        "proof_record": th["proof_record"],
-                        "revocation_record": th.get("revocation_record", {"active": True, "history": []}),
+                        "proof_record": verified_cert.to_dict(),
+                        "lifecycle_state": "ACTIVE_VERIFIED",
+                        "revocation_record": {"active": True, "history": th.get("revocation_record", {}).get("history", [])},
                         "expr": ex,
                     }
                 )
@@ -952,7 +1283,42 @@ class ScienceLibrary:
             dmdl_f = float(dmdl)
             if not math.isfinite(mse_f) or not math.isfinite(dmdl_f) or mse_f < 0.0:
                 raise ValueError("validated_laws entry contains non-finite or negative metrics")
-            if dmdl_f < 6.0:
+
+            vr = lw.get("validation_record")
+            n_ood = int(lw.get("n_ood", 0) or 0)
+            ood_fp_outer = lw.get("ood_fingerprint")
+            q_reason: str | None = None
+            replayed: dict[str, Any] | None = None
+
+            if (
+                not isinstance(vr, dict)
+                or "X_ood" not in vr
+                or "y_ood" not in vr
+                or n_ood < 8
+                or not ood_fp_outer
+            ):
+                q_reason = "missing_or_empty_validation_record"
+            else:
+                try:
+                    t_dim = Dimension.from_dict(vr["target_dim"]) if isinstance(vr.get("target_dim"), dict) else None
+                    replayed = _verify_empirical_law_experiment(
+                        ex,
+                        vr["X_ood"],
+                        vr["y_ood"],
+                        vr["noise_sigma"],
+                        vr["delta_mdl_bits"],
+                        target_dim=t_dim,
+                    )
+                    if replayed["ood_fingerprint"] != ood_fp_outer or vr.get("ood_fingerprint") != ood_fp_outer:
+                        q_reason = "ood_fingerprint_mismatch"
+                    elif abs(replayed["mse_ood"] - mse_f) > 1e-6 * max(1.0, replayed["mse_ood"]):
+                        q_reason = "mse_ood_replay_mismatch"
+                    elif abs(replayed["delta_mdl_bits"] - dmdl_f) > 1e-6:
+                        q_reason = "delta_mdl_replay_mismatch"
+                except ValueError as exc:
+                    q_reason = f"validation_replay_failed:{exc}"
+
+            if q_reason is not None or replayed is None:
                 lib.pending_verification.append(
                     {
                         "id": lw.get("id", f"law:{lw['task']}"),
@@ -960,7 +1326,9 @@ class ScienceLibrary:
                         "formula": expr_to_str(ex),
                         "dl": float(lw.get("dl", description_length(ex, library_size=len(lib.concepts)))),
                         "status": "UNVERIFIED",
-                        "quarantine_reason": f"delta_mdl_below_threshold:{dmdl_f}",
+                        "lifecycle_state": "QUARANTINED",
+                        "quarantine_reason": q_reason or "unverified",
+                        "revocation_record": {"active": False, "history": lw.get("revocation_record", {}).get("history", [])},
                         "expr": ex,
                     }
                 )
@@ -971,13 +1339,15 @@ class ScienceLibrary:
                         "task": str(lw["task"]),
                         "formula": expr_to_str(ex),
                         "dl": float(lw.get("dl", description_length(ex, library_size=len(lib.concepts)))),
-                        "mse_ood": mse_f,
-                        "delta_mdl_bits": dmdl_f,
-                        "n_ood": int(lw.get("n_ood", 0)),
-                        "ood_fingerprint": lw.get("ood_fingerprint"),
+                        "mse_ood": replayed["mse_ood"],
+                        "delta_mdl_bits": replayed["delta_mdl_bits"],
+                        "n_ood": replayed["n_ood"],
+                        "ood_fingerprint": replayed["ood_fingerprint"],
+                        "validation_record": vr,
                         "precondition": lw.get("precondition"),
                         "depends_on": list(lw.get("depends_on", ())),
-                        "revocation_record": lw.get("revocation_record", {"active": True, "history": []}),
+                        "lifecycle_state": "ACTIVE_VERIFIED",
+                        "revocation_record": {"active": True, "history": lw.get("revocation_record", {}).get("history", [])},
                         "expr": ex,
                     }
                 )
@@ -988,6 +1358,8 @@ class ScienceLibrary:
             q_item = dict(pv)
             q_item["expr"] = ex
             q_item["status"] = str(pv.get("status", "UNVERIFIED"))
+            q_item["lifecycle_state"] = "QUARANTINED"
+            q_item["revocation_record"] = {"active": False, "history": pv.get("revocation_record", {}).get("history", [])}
             lib.pending_verification.append(q_item)
 
         return lib

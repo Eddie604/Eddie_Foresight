@@ -215,12 +215,15 @@ class TestM4LibraryAndAPI(unittest.TestCase):
             self.assertEqual(len(loaded.concepts), len(lib.concepts))
             self.assertEqual(loaded.concepts[0].formula, lib.concepts[0].formula)
 
-    def test_blind_transfer_pass(self):
-        res = run_blind_transfer_study(seed=727)
+    def test_transfer_audit_contract_integrity(self):
+        from rinko.science.audit import run_transfer_audit
+
+        res = run_transfer_audit(seed=727, include_ablations=False)
         self.assertIn(res["verdict"], ("PASS", "REVISE"))
         self.assertEqual(res["controls"]["alien_full_solve"]["alien_accuracy_drop"], 0)
         self.assertTrue(res["controls"]["shuffled_y"]["passed"])
         self.assertTrue(res["controls"]["random_concepts"]["passed"])
+        self.assertTrue(res["controls"]["ood_regime_breakdown"]["passed"])
         self.assertGreater(res["transfer"]["solved"], res["baseline"]["solved"])
 
     def test_rinko_facade_and_http_science_api(self):

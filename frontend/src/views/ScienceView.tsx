@@ -823,12 +823,18 @@ export const ScienceView: React.FC = () => {
                   <div>{transferOutput.ledger?.source_total_cost}</div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">目标域解出数 (基线→迁移)</div>
-                  <div>{transferOutput.baseline?.solved} / {transferOutput.baseline?.total} → {transferOutput.transfer?.solved} / {transferOutput.transfer?.total}</div>
+                  <div className="text-[var(--text-muted)]">目标域解出数与计算压缩比</div>
+                  <div>
+                    {transferOutput.baseline?.solved}/{transferOutput.baseline?.total} → {transferOutput.transfer?.solved}/{transferOutput.transfer?.total}{' '}
+                    ({transferOutput.unified_ledger?.raw_resources?.target_eval_compression_ratio ?? '—'}x)
+                  </div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">净收益 / 回本阈值 K*</div>
-                  <div>{transferOutput.ledger?.net_savings} (K*={transferOutput.ledger?.break_even_horizon_k ?? '∞'})</div>
+                  <div className="text-[var(--text-muted)]">净收益 (均衡 / 纯算力零罚分)</div>
+                  <div>
+                    {transferOutput.unified_ledger?.pricing_schedules?.balanced_scientific?.net_savings ?? transferOutput.ledger?.net_savings} /{' '}
+                    {transferOutput.unified_ledger?.pricing_schedules?.compute_dominant?.net_savings ?? '—'} (K*={transferOutput.ledger?.break_even_horizon_k ?? '∞'})
+                  </div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
                   <div className="text-[var(--text-muted)]">四重负对照 (乱序/随机/陌生域/OOD崩溃)</div>

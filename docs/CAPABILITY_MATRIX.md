@@ -13,9 +13,9 @@
 | **冻结源训练快照库** | 完整浏览 Path `0–2`、Generation `0–16` 的先验向量 `K` 与评分程序项 `M`，支持一键以 `Transplant` 运行 | `GET /api/meta`、`知识与记忆` |
 | **六种科研数据可视化** | 预测矩阵、样本分组、正误分布（含 8 维边际剖面）、多轮准确率、预算成本曲线、经典轨道（可选） | `实验室` |
 | **原始研究报告与实验复核** | 完整阅读《自主认知闭环与成本边界》与交互式跨任务费用复核工具 `实验复核.html` | `GET /api/research-report`、`GET /review` |
-| **Rinko v3 数理创造引擎** | Buckingham Π 无量纲约简、缺失常数证明、Pareto-MDL 符号发现、Weak-SINDy ODE、SVD 守恒律、VoI 主动破缺；独立证明义务状态机（严格区分 `PROVED_TRUE` / `DOMAIN_EMPTY` / `SOLVER_UNKNOWN`）、化简前复合/符号指数 TCC 条件证明（`PROVED_CONDITIONAL_DOMAIN`）与无条件演绎证明（`PROVED_UNCONDITIONAL`） | `Rinko.theorize`、`Rinko.prove`、`数理创造` |
-| **四层隔离与依赖级联记忆库** | 仅命题-证书严格绑定通过的演绎定理（`verified_theorems`）与通过外推 OOD 及真实 $\Delta\text{MDL}$ 验证的定律（`validated_laws`）可参与 Wake-Sleep 概念提炼；缺失状态或证据记录导入时自动进入待验证隔离区（`pending_verification`）；支持反例触发的知识依赖图级联吊销（`invalidate_knowledge`） | `ScienceLibrary`、`/api/science/library` |
-| **自主科研议程与演化评测** | 异常检测、理论分歧关键实验合成、表示瓶颈识别（`CuriosityEngine`）及 6 项纵向演化指标追踪（`EvolutionEvaluator`） | `Rinko.propose_questions`、`Rinko.evaluate_evolution` |
+| **Rinko v3 数理创造引擎** | Buckingham Π 无量纲约简、缺失常数证明、向量化增量枚举、BIC 训练集概念选择器（`ConceptSelector`）、Weak-SINDy ODE、SVD 守恒律、VoI 主动破缺；独立证明义务状态机（`PROVED_TRUE` / `DOMAIN_EMPTY` / `SOLVER_UNKNOWN`）、化简前 TCC 条件证明与无条件演绎证明 | `Rinko.theorize`、`Rinko.prove`、`数理创造` |
+| **四层隔离、统一账本与依赖级联记忆库** | 证书与外层元数据严格一致性校验、OOD 完整实验干预/复验回放、单态生命周期与 `reverify_pending()` 断链清理；统一 `ResourceAccount` 三定价全成本账本；支持无提示异常自主吊销（`auto_remediate_anomalies`） | `ScienceLibrary`、`/api/science/library` |
+| **自主科研议程、因果归因与演化评测** | 无提示异常扫描、理论分歧关键实验合成、反事实概念因果归因与自我淘汰（`evaluate_concept_causal_contributions` / `apply_self_modification`）及纵向演化指标追踪 | `Rinko.propose_questions`、`Rinko.evaluate_evolution` |
 | **记录导出与本地复查导入** | 支持导出 `rinko-runs.json` 及从文件导入历史 JSON 用于本机可视化复查 | `实验室`、`TaskComposer` |
 | **三套主题与六种视觉模式** | Polar Snow / Cosmic Aurora / Lunar Blossom × 日间/夜间，支持手动/跟随系统/本地定时 | `设置`、`localStorage` |
 | **Rinko 动态立体标志** | Three.js 自定义冰晶着色器、8 种真实状态联动、SVG 降级与减少动态效果支持 | `RinkoEmblem` |

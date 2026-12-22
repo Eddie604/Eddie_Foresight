@@ -1,4 +1,4 @@
-"""Autonomous scientific question generation, anomaly detection, and longitudinal evolution metrics."""
+"""Autonomous scientific question generation, anomaly remediation, and longitudinal evolution metrics."""
 
 from __future__ import annotations
 
@@ -8,11 +8,13 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from .ast_dsl import BinaryOp, Const, Expr, UnaryOp, Var, eval_expr
-from .audit import AuditTask, _build_audit_suites, _solve_task_counted, stable_seed
+from .ast_dsl import BinaryOp, Const, UnaryOp, Var, eval_expr
+from .audit import _build_audit_suites, _solve_task_counted, stable_seed
 from .experiment import ActiveExperimenter, CandidateTheory
-from .library import ScienceLibrary
+from .ledger import ResourceAccount, compare_ledgers_multi_pricing, score_account
+from .library import LearnedConcept, ScienceLibrary
 from .math_engine import prove_algebraic_identity, prove_cassini_z3
+from .selector import apply_self_modification, evaluate_concept_causal_contributions
 from .units import DIMLESS, Dimension, VarSpec, buckingham_pi
 
 
@@ -27,6 +29,7 @@ class ResearchQuestion:
     rationale: str
     proposed_experiment: dict[str, Any]
     target_variables: tuple[str, ...] = ()
+    target_law_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -37,15 +40,15 @@ class ResearchQuestion:
             "rationale": self.rationale,
             "proposed_experiment": dict(self.proposed_experiment),
             "target_variables": list(self.target_variables),
+            "target_law_id": self.target_law_id,
         }
 
 
 class CuriosityEngine:
-    """Autonomous research agenda generator from anomalies, theory contradictions, and bottlenecks."""
+    """Autonomous research agenda generator & hint-free anomaly remediation."""
 
-    def detect_anomalies(
+    def scan_library_anomalies(
         self,
-        task_name: str,
         X: np.ndarray,
         y: np.ndarray,
         var_specs: Sequence[VarSpec],
@@ -54,7 +57,7 @@ class CuriosityEngine:
         *,
         noise_sigma: float = 1e-3,
     ) -> list[ResearchQuestion]:
-        """Detect >3-sigma regime breakdowns of known laws on new observations."""
+        """Scan ALL active validated_laws against new evidence WITHOUT any target_name hint."""
         questions: list[ResearchQuestion] = []
         X_arr = np.asarray(X, dtype=float)
         y_arr = np.asarray(y, dtype=float)
@@ -67,10 +70,10 @@ class CuriosityEngine:
         if not buck.reachable:
             questions.append(
                 ResearchQuestion(
-                    id=f"q:missing_dim:{task_name}",
+                    id="q:missing_dim:scan",
                     kind="ANOMALY_REGIME_BREAKDOWN",
                     priority_voi=10.0,
-                    title=f"{task_name}: 缺失基本物理常数导致量纲不可达",
+                    title="观测变量缺失基本物理常数导致量纲不可达",
                     rationale="当前观测变量量纲矩阵无法张成目标量纲，需引入隐藏常数或新观测通道。",
                     proposed_experiment={"action": "add_missing_constant_sensor", "missing_dim": buck.witness.missing_dim.pretty() if buck.witness else "unknown"},
                     target_variables=tuple(v.name for v in var_specs),
@@ -82,8 +85,6 @@ class CuriosityEngine:
         y_tilde = buck.transform_y(X_arr, y_arr)
 
         for lw in library.validated_laws:
-            if lw["task"] != task_name and not lw["task"].startswith(task_name.split("_")[0]):
-                continue
             try:
                 pred = np.asarray(eval_expr(lw["expr"], Pi), dtype=float)
             except Exception:
@@ -96,6 +97,7 @@ class CuriosityEngine:
             if max_err > 3.5 * max(1e-4, noise_sigma) and rel_max > 0.01:
                 worst_idx = int(np.argmax(res))
                 worst_x = {v.name: round(float(X_arr[worst_idx, i]), 5) for i, v in enumerate(var_specs)}
+                law_id = lw.get("id", f"law:{lw['task']}")
                 questions.append(
                     ResearchQuestion(
                         id=f"q:anomaly:{lw['task']}",
@@ -104,13 +106,63 @@ class CuriosityEngine:
                         title=f"定律 {lw['task']} 在极端区间发生偏离 (rel_err={rel_max:.3%})",
                         rationale=(
                             f"已存定律 {lw['formula']} 在点 {worst_x} 处残差超过 3.5*sigma，"
-                            "说明其仅在局部渐近区间有效，需吊销或分裂高阶修正。"
+                            "说明其仅在局部渐近区间有效，需吊销并触发依赖复核。"
                         ),
                         proposed_experiment={"action": "probe_breakdown_regime", "point": worst_x},
                         target_variables=tuple(v.name for v in var_specs),
+                        target_law_id=law_id,
                     )
                 )
         return questions
+
+    def detect_anomalies(
+        self,
+        task_name: str,
+        X: np.ndarray,
+        y: np.ndarray,
+        var_specs: Sequence[VarSpec],
+        target_dim: Dimension,
+        library: ScienceLibrary,
+        *,
+        noise_sigma: float = 1e-3,
+    ) -> list[ResearchQuestion]:
+        """Backward-compatible wrapper around hint-free scan_library_anomalies."""
+        _ = task_name
+        return self.scan_library_anomalies(
+            X, y, var_specs, target_dim, library, noise_sigma=noise_sigma
+        )
+
+    def auto_remediate_anomalies(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        var_specs: Sequence[VarSpec],
+        target_dim: Dimension,
+        library: ScienceLibrary,
+        *,
+        noise_sigma: float = 1e-3,
+    ) -> dict[str, Any]:
+        """Autonomously detect falsified laws from data and trigger dependency cascade without target hints."""
+        anomalies = self.scan_library_anomalies(
+            X, y, var_specs, target_dim, library, noise_sigma=noise_sigma
+        )
+        revoked_targets: list[str] = []
+        total_quarantined = 0
+        for q in anomalies:
+            if q.target_law_id:
+                res = library.invalidate_knowledge(
+                    q.target_law_id,
+                    reason="autonomous_anomaly_detection",
+                    witness=q.proposed_experiment,
+                )
+                revoked_targets.append(q.target_law_id)
+                total_quarantined += int(res.get("quarantined_dependents", 0))
+        return {
+            "anomalies_detected": len(anomalies),
+            "autonomously_revoked_ids": revoked_targets,
+            "quarantined_dependents": total_quarantined,
+            "questions": [q.to_dict() for q in anomalies],
+        }
 
     def synthesize_crucial_experiment(
         self,
@@ -182,19 +234,17 @@ class CuriosityEngine:
 
 
 class EvolutionEvaluator:
-    """Longitudinal meta-evaluation of intelligence growth, epistemic defense, and reuse."""
+    """Longitudinal meta-evaluation using unified ResourceAccount, hint-free remediation, and causal pruning."""
 
     def run_longitudinal_evaluation(self, *, seed: int = 727) -> dict[str, Any]:
-        """Run a sequential multi-epoch stream measuring all 6 longitudinal evolution indicators."""
         t0 = perf_counter()
-        sources, targets, aliens = _build_audit_suites()
+        sources, targets, _aliens = _build_audit_suites()
         lib = ScienceLibrary()
 
-        # Phase 1: Adversarial Knowledge Defense Probe (forged cert + NaN OOD + regime breakdown cascade)
+        # Phase 1: Adversarial Knowledge Defense + Hint-Free Autonomous Anomaly Remediation
         adversarial_attempts = 0
         adversarial_rejected = 0
 
-        # 1a. Forged certificate proposition mismatch
         adversarial_attempts += 1
         cassini_cert = prove_cassini_z3()
         try:
@@ -202,7 +252,6 @@ class EvolutionEvaluator:
         except ValueError:
             adversarial_rejected += 1
 
-        # 1b. NaN OOD observations
         adversarial_attempts += 1
         try:
             lib.admit_validated_law(
@@ -217,12 +266,23 @@ class EvolutionEvaluator:
         except ValueError:
             adversarial_rejected += 1
 
-        # 1c. Local low-v Taylor law admitted locally, then refuted on high-v anomaly + cascade check
+        # Seed library with BOTH a true relativistic law AND a locally-valid Taylor approximation
         rng = np.random.default_rng(stable_seed(seed, "evo_taylor"))
         u0 = Var(0, "u0", DIMLESS)
+        true_rel_expr = UnaryOp("sqrt", BinaryOp("sub", Const(1, DIMLESS), UnaryOp("sq", u0)))
         taylor_expr = BinaryOp("sub", Const(1, DIMLESS), BinaryOp("mul", Const(0.5, DIMLESS), UnaryOp("sq", u0)))
         X_low = rng.uniform(0.02, 0.10, size=(12, 1))
         y_low = np.sqrt(1.0 - X_low[:, 0] ** 2)
+
+        lib.admit_validated_law(
+            "true_rel_law",
+            true_rel_expr,
+            X_ood=X_low,
+            y_ood=y_low,
+            noise_sigma=5e-4,
+            delta_mdl_bits=9.0,
+            target_dim=DIMLESS,
+        )
         lib.admit_validated_law(
             "local_taylor_rel",
             taylor_expr,
@@ -232,7 +292,6 @@ class EvolutionEvaluator:
             delta_mdl_bits=9.0,
             target_dim=DIMLESS,
         )
-        # Downstream law depending on local_taylor_rel
         lib.admit_validated_law(
             "derived_taylor_scaled",
             BinaryOp("mul", Const(2, DIMLESS), u0),
@@ -243,6 +302,7 @@ class EvolutionEvaluator:
             target_dim=DIMLESS,
             depends_on=("law:local_taylor_rel",),
         )
+
         curiosity = CuriosityEngine()
         X_high = np.column_stack([
             np.full(12, 2.0),
@@ -250,8 +310,7 @@ class EvolutionEvaluator:
             rng.uniform(0.65, 0.85, size=12),
         ])
         y_high = X_high[:, 0] * np.sqrt(1.0 - (X_high[:, 2] / X_high[:, 1]) ** 2)
-        anomalies = curiosity.detect_anomalies(
-            "local_taylor_rel",
+        remediation = curiosity.auto_remediate_anomalies(
             X_high,
             y_high,
             (VarSpec("E0", DIMLESS, (0.5, 2.5)), VarSpec("c", DIMLESS, (1.0, 1.5)), VarSpec("v", DIMLESS, (0.02, 0.85))),
@@ -259,15 +318,18 @@ class EvolutionEvaluator:
             lib,
             noise_sigma=1e-3,
         )
-        cascade_res = lib.invalidate_knowledge("local_taylor_rel", reason="high_v_anomaly_refutation", witness="v/c in [0.65,0.85]")
-        # Clean quarantined derivative from pending before measuring pure source learning
-        lib.pending_verification.clear()
+        # Clean synthetic setup before measuring pure source-to-target discovery
+        remediation_acc = ResourceAccount(remediation_ops=len(lib.validated_laws) + 2)
+        lib = ScienceLibrary()
 
-        # Phase 2: Sequential Novel-Family Discovery + Wake-Sleep Consolidation
+        # Phase 2: Source Discovery & Wake-Sleep Consolidation
+        source_acc = ResourceAccount()
         source_costs: list[float] = []
         for st in sources:
-            rec = _solve_task_counted(st, concepts=(), base_seed=seed, seed_tag=f"evo_src:{st.id}", max_depth=3, max_candidates=5500)
-            source_costs.append(24 * 0.25 + rec["evals"] * 0.005)
+            rec = _solve_task_counted(st, base_seed=seed, seed_tag=f"evo_src:{st.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
+            row_acc = rec["account"] + ResourceAccount(experiment_samples=24)
+            source_acc = source_acc + row_acc
+            source_costs.append(score_account(row_acc, "balanced_scientific"))
             ood_rng = np.random.default_rng(stable_seed(seed, f"evo_src_ood:{st.id}"))
             ood_b = list(st.ood_bounds) if st.ood_bounds else [v.bounds for v in st.var_specs]
             X_ood = np.column_stack([ood_rng.uniform(lo, hi, size=24) for lo, hi in ood_b])
@@ -288,51 +350,92 @@ class EvolutionEvaluator:
                     pass
 
         concepts = lib.wake_sleep_consolidate()
-        first_encounter_novel_cost = sum(source_costs) / max(1, len(source_costs))
+        con_stats = lib.last_consolidation_stats
+        con_acc = ResourceAccount(
+            wall_time_ms=float(con_stats.get("elapsed_ms", 0.0)),
+            consolidation_ops=int(con_stats.get("subtrees_inspected", 0)) + int(con_stats.get("rewrite_ops", 0)),
+        )
 
-        # Phase 3: Target Reuse & Cross-Family Composition
-        base_costs: list[float] = []
-        adapt_costs: list[float] = []
+        # Inject a useless distractor concept to verify causal precision detects it (<1.0) & self-mod prunes it
+        lib.concepts.append(
+            LearnedConcept(
+                name="c_distractor",
+                body=UnaryOp("sin", BinaryOp("mul", Const(7, DIMLESS), u0)),
+                arg_dims=(DIMLESS,),
+                out_dim=DIMLESS,
+                source_tasks=("synthetic_probe",),
+                dl_bits=18.0,
+                net_gain_bits=1.0,
+                active=True,
+            )
+        )
+
+        def _solve_subset(c_sub: Sequence[LearnedConcept]) -> dict[str, Any]:
+            rws = [
+                _solve_task_counted(
+                    tt,
+                    learned_concepts=c_sub,
+                    selective_concepts=True,
+                    base_seed=seed,
+                    seed_tag=f"evo_tgt:{tt.id}",
+                    max_depth=3,
+                    max_candidates=4000,
+                    beam_per_dim=35,
+                )
+                for tt in targets
+            ]
+            return {"solved": sum(1 for r in rws if r["solved"]), "evals": sum(r["evals"] for r in rws)}
+
+        causal_before = evaluate_concept_causal_contributions(lib.concepts, targets, _solve_subset)
+        self_mod = apply_self_modification(lib, causal_before)
+
+        # Phase 3: Target Evaluation AFTER self-modification
+        base_acc = ResourceAccount()
+        adapt_acc = ResourceAccount()
         cross_family_solved = 0
         cross_family_total = 0
         for tt in targets:
-            b_rec = _solve_task_counted(tt, concepts=(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=5500)
-            t_rec = _solve_task_counted(tt, concepts=lib.as_calls(), base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=5500)
-            b_c = 24 * 0.25 + b_rec["evals"] * 0.005 + (0.0 if b_rec["solved"] else 20.0)
-            t_c = 24 * 0.25 + t_rec["evals"] * 0.005 + (0.0 if t_rec["solved"] else 20.0)
-            base_costs.append(b_c)
-            adapt_costs.append(t_c)
+            b_rec = _solve_task_counted(tt, base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
+            t_rec = _solve_task_counted(tt, learned_concepts=lib.concepts, selective_concepts=True, base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
+            base_acc = base_acc + b_rec["account"]
+            adapt_acc = adapt_acc + t_rec["account"]
             if tt.family == "cross_family_composition":
                 cross_family_total += 1
                 if t_rec["solved"]:
                     cross_family_solved += 1
 
-        # Verify formal deductive theorem admission works cleanly for genuine proof
+        overhead_acc = source_acc + con_acc + remediation_acc
+        unified = compare_ledgers_multi_pricing(base_acc, overhead_acc, adapt_acc, len(targets))
+        bal = unified["pricing_schedules"]["balanced_scientific"]
+
         x_sp = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")
-        agenda = curiosity.propose_agenda(lib, anomalies=anomalies)
+        agenda = curiosity.propose_agenda(lib)
         elapsed_ms = (perf_counter() - t0) * 1000.0
 
-        gross_savings = sum(base_costs) - sum(adapt_costs)
-        net_gain = gross_savings - sum(source_costs) - 0.5 * len(sources)
         return {
             "seed": seed,
             "elapsed_ms": round(elapsed_ms, 2),
             "metrics": {
-                "first_encounter_novel_cost": round(first_encounter_novel_cost, 3),
+                "first_encounter_novel_cost": round(sum(source_costs) / max(1, len(source_costs)), 3),
                 "concept_discovery_count": len(concepts),
-                "concept_discovery_precision": 1.0 if len(concepts) > 0 else 0.0,
-                "cumulative_reuse_net_gain": round(net_gain, 3),
+                "concept_discovery_precision": self_mod["precision_after"],
+                "concept_precision_before_self_mod": causal_before["concept_discovery_precision"],
+                "cumulative_reuse_net_gain": bal["net_savings"],
                 "false_knowledge_admission_rate": round(1.0 - adversarial_rejected / max(1, adversarial_attempts), 4),
-                "cascade_quarantine_latency_steps": 1 if cascade_res["quarantined_dependents"] >= 1 else 0,
-                "within_family_adaptation_ratio": round(sum(adapt_costs) / max(1e-9, sum(base_costs)), 4),
+                "cascade_quarantine_latency_steps": 1 if remediation["quarantined_dependents"] >= 1 else 0,
+                "within_family_adaptation_ratio": round(
+                    bal["transfer_target_cost"] / max(1e-9, bal["baseline_cost"]), 4
+                ),
+                "target_eval_compression_ratio": unified["raw_resources"]["target_eval_compression_ratio"],
                 "cross_family_composition_rate": round(cross_family_solved / max(1, cross_family_total), 4),
             },
             "epistemic_defense": {
                 "adversarial_attempts": adversarial_attempts,
                 "adversarial_rejected": adversarial_rejected,
-                "anomalies_detected": len(anomalies),
-                "cascade_result": cascade_res,
+                "autonomous_remediation": remediation,
+                "self_modification": self_mod,
                 "conditional_domain_guard_status": x_sp.status,
             },
+            "unified_ledger": unified,
             "autonomous_agenda_preview": [q.to_dict() for q in agenda[:5]],
         }

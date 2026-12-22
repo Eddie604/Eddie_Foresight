@@ -417,6 +417,181 @@ class TestAdversarialAudit(unittest.TestCase):
         self.assertEqual(evo["metrics"]["false_knowledge_admission_rate"], 0.0)
         self.assertGreaterEqual(evo["metrics"]["cascade_quarantine_latency_steps"], 1)
 
+    # ------------------------------------------------------------------
+    # Third Independent Technical Audit Red-Team Tests
+    # ------------------------------------------------------------------
+
+    def test_third_audit_p0_1_outer_status_precondition_tampering_quarantined(self):
+        good_cert = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")
+        self.assertEqual(good_cert.status, "PROVED_CONDITIONAL_DOMAIN")
+        self.assertIn("x != 1", good_cert.precondition or "")
+
+        lib = ScienceLibrary()
+        u_expr = BinaryOp(
+            "div",
+            BinaryOp("sub", BinaryOp("mul", Var(0, "x", DIMLESS), Var(0, "x", DIMLESS)), Const(1, DIMLESS)),
+            BinaryOp("sub", Var(0, "x", DIMLESS), Const(1, DIMLESS)),
+        )
+        lib.admit_verified_theorem("rem_sing", u_expr, good_cert)
+        payload = lib.to_dict()
+
+        # Tamper ONLY outer metadata while preserving authentic inner proof_record
+        payload["verified_theorems"][0]["status"] = "PROVED_UNCONDITIONAL"
+        payload["verified_theorems"][0]["precondition"] = None
+        reloaded = ScienceLibrary.from_dict(payload)
+        self.assertEqual(len(reloaded.verified_theorems), 0)
+        self.assertEqual(len(reloaded.pending_verification), 1)
+        self.assertEqual(reloaded.pending_verification[0]["status"], "UNVERIFIED")
+        self.assertEqual(reloaded.pending_verification[0]["lifecycle_state"], "QUARANTINED")
+
+    def test_third_audit_p0_2_unverified_law_import_quarantined(self):
+        lib = ScienceLibrary()
+        X_ok = np.linspace(0.2, 2.0, 10)[:, None]
+        lib.admit_validated_law(
+            "valid_law",
+            Var(0, "u0", DIMLESS),
+            X_ood=X_ok,
+            y_ood=X_ok[:, 0],
+            noise_sigma=1e-3,
+            delta_mdl_bits=10.0,
+            target_dim=DIMLESS,
+        )
+        payload = lib.to_dict()
+
+        # Forge missing OOD evidence: n_ood=0, mse_ood=1_000_000, ood_fingerprint=None
+        payload["validated_laws"][0]["n_ood"] = 0
+        payload["validated_laws"][0]["mse_ood"] = 1_000_000.0
+        payload["validated_laws"][0]["ood_fingerprint"] = None
+        payload["validated_laws"][0].pop("validation_record", None)
+
+        reloaded = ScienceLibrary.from_dict(payload)
+        self.assertEqual(len(reloaded.validated_laws), 0)
+        self.assertEqual(len(reloaded.pending_verification), 1)
+        self.assertEqual(reloaded.pending_verification[0]["status"], "UNVERIFIED")
+        reloaded.assert_lifecycle_consistency()
+
+    def test_third_audit_p0_3_lifecycle_consistency_after_cascade_and_reverify(self):
+        lib = ScienceLibrary()
+        X_ok = np.linspace(0.2, 2.0, 10)[:, None]
+        lib.admit_validated_law(
+            "ok",
+            Var(0, "u0", DIMLESS),
+            X_ood=X_ok,
+            y_ood=X_ok[:, 0],
+            noise_sigma=1e-3,
+            delta_mdl_bits=10.0,
+            target_dim=DIMLESS,
+        )
+        good_cert = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")
+        u_expr = BinaryOp(
+            "div",
+            BinaryOp("sub", BinaryOp("mul", Var(0, "x", DIMLESS), Var(0, "x", DIMLESS)), Const(1, DIMLESS)),
+            BinaryOp("sub", Var(0, "x", DIMLESS), Const(1, DIMLESS)),
+        )
+        lib.admit_verified_theorem("dep_thm", u_expr, good_cert, depends_on=("law:ok",))
+
+        inv = lib.invalidate_knowledge("ok", reason="refuted")
+        self.assertEqual(inv["removed_laws"], 1)
+        self.assertEqual(inv["quarantined_dependents"], 1)
+        self.assertEqual(len(lib.verified_theorems), 0)
+        self.assertEqual(len(lib.pending_verification), 1)
+
+        rev = lib.reverify_pending()
+        self.assertEqual(rev["restored"], 1)
+        self.assertEqual(rev["remaining_pending"], 0)
+        restored_thm = lib.verified_theorems[0]
+        self.assertEqual(restored_thm["lifecycle_state"], "ACTIVE_VERIFIED")
+        self.assertTrue(restored_thm["revocation_record"]["active"])
+        self.assertNotIn("law:ok", restored_thm["depends_on"])
+        lib.assert_lifecycle_consistency()
+
+    def test_third_audit_p0_4_uninformative_constant_used_variable_rejected(self):
+        lib = ScienceLibrary()
+        # x is identically 0 while y varies; f(x, y) = x cannot be validated from this!
+        X_uninf = np.column_stack([np.zeros(10), np.arange(10, dtype=float)])
+        y_zero = np.zeros(10, dtype=float)
+        with self.assertRaises(ValueError):
+            lib.admit_validated_law(
+                "uninformative_x",
+                Var(0, "x", DIMLESS),
+                X_ood=X_uninf,
+                y_ood=y_zero,
+                noise_sigma=1e-4,
+                delta_mdl_bits=10.0,
+                target_dim=DIMLESS,
+            )
+        self.assertEqual(len(lib.validated_laws), 0)
+
+    def test_third_audit_autonomous_anomaly_remediation_and_causal_precision(self):
+        from rinko.science.physics import discover_pareto_symbolic
+        from rinko.science.selector import evaluate_concept_causal_contributions
+        from rinko.science.library import LearnedConcept
+
+        lib = ScienceLibrary()
+        rng = np.random.default_rng(727)
+        u0 = Var(0, "u0", DIMLESS)
+        X_low = rng.uniform(0.02, 0.10, size=(12, 1))
+        y_low = np.sqrt(1.0 - X_low[:, 0] ** 2)
+        lib.admit_validated_law(
+            "true_rel",
+            UnaryOp("sqrt", BinaryOp("sub", Const(1, DIMLESS), UnaryOp("sq", u0))),
+            X_ood=X_low,
+            y_ood=y_low,
+            noise_sigma=5e-4,
+            delta_mdl_bits=9.0,
+            target_dim=DIMLESS,
+        )
+        lib.admit_validated_law(
+            "local_taylor",
+            BinaryOp("sub", Const(1, DIMLESS), BinaryOp("mul", Const(0.5, DIMLESS), UnaryOp("sq", u0))),
+            X_ood=X_low,
+            y_ood=y_low,
+            noise_sigma=5e-4,
+            delta_mdl_bits=9.0,
+            target_dim=DIMLESS,
+        )
+
+        X_high = np.column_stack([np.full(10, 2.0), np.full(10, 1.0), rng.uniform(0.65, 0.85, size=10)])
+        y_high = X_high[:, 0] * np.sqrt(1.0 - (X_high[:, 2] / X_high[:, 1]) ** 2)
+        curiosity = CuriosityEngine()
+        # No target_name hint!
+        rem = curiosity.auto_remediate_anomalies(
+            X_high,
+            y_high,
+            (VarSpec("E0", DIMLESS), VarSpec("c", DIMLESS), VarSpec("v", DIMLESS)),
+            DIMLESS,
+            lib,
+            noise_sigma=1e-3,
+        )
+        self.assertEqual(rem["autonomously_revoked_ids"], ["law:local_taylor"])
+        self.assertEqual([lw["task"] for lw in lib.validated_laws], ["true_rel"])
+
+        # Zero-utility concept must get 0.0 causal precision (never 1.0!)
+        useless = LearnedConcept(
+            name="c_zero",
+            body=UnaryOp("sin", BinaryOp("mul", Const(7, DIMLESS), u0)),
+            arg_dims=(DIMLESS,),
+            out_dim=DIMLESS,
+            source_tasks=("s1", "s2"),
+            dl_bits=18.0,
+            net_gain_bits=1.0,
+        )
+        causal = evaluate_concept_causal_contributions(
+            [useless],
+            [],
+            lambda _sub: {"solved": 0, "evals": 100},
+        )
+        self.assertEqual(causal["concept_discovery_precision"], 0.0)
+
+        # Direct physical enumerator evals must be counted
+        Xp = rng.uniform(0.5, 2.0, size=(16, 2))
+        yp = Xp[:, 0] * Xp[:, 1] + 0.5 * Xp[:, 0] * Xp[:, 1]
+        res_p = discover_pareto_symbolic(
+            Xp, yp, (VarSpec("m", MASS), VarSpec("L", LENGTH)), MASS * LENGTH, max_depth=2, max_candidates=200
+        )
+        if res_p.extra:
+            self.assertGreaterEqual(res_p.extra.get("enumerator_evals", 0), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

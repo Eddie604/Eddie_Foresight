@@ -1,4 +1,4 @@
-"""Clean-slate, deterministic, zero-leakage, negative-controlled multi-family transfer & OOD audit."""
+"""Clean-slate, deterministic, zero-leakage, multi-pricing transfer & external blind audit."""
 
 from __future__ import annotations
 
@@ -11,9 +11,12 @@ from typing import Any, Callable, Sequence
 import numpy as np
 import sympy as sp
 
-from .ast_dsl import BinaryOp, ConceptCall, Const, Expr, TypedEnumerator, UnaryOp, Var, eval_expr
-from .library import ScienceLibrary
+from .ast_dsl import BinaryOp, ConceptCall, Const, Expr, UnaryOp, Var, eval_expr
+from .ledger import ResourceAccount, compare_ledgers_multi_pricing, score_account
+from .library import LearnedConcept, ScienceLibrary
+from .math_engine import prove_algebraic_identity
 from .physics import discover_pareto_symbolic
+from .selector import evaluate_concept_causal_contributions
 from .units import (
     ACCELERATION,
     CHARGE,
@@ -105,11 +108,17 @@ def _sample_from_bounds(
 def _solve_task_counted(
     task: AuditTask,
     *,
-    concepts: Sequence[ConceptCall],
+    concepts: Sequence[ConceptCall] = (),
+    learned_concepts: Sequence[LearnedConcept] = (),
+    selective_concepts: bool = True,
     base_seed: int,
     seed_tag: str,
     max_depth: int = 3,
-    max_candidates: int = 5500,
+    max_candidates: int = 4000,
+    beam_per_dim: int = 35,
+    max_evals: int | None = None,
+    timeout_ms: float | None = None,
+    mdl_early_stop: bool = True,
     shuffle_y: bool = False,
 ) -> dict[str, Any]:
     task_seed = stable_seed(base_seed, seed_tag)
@@ -136,13 +145,21 @@ def _solve_task_counted(
         task.target_dim,
         noise_std=1e-5 * max(1.0, float(np.std(y_train))),
         concepts=concepts,
+        learned_concepts=learned_concepts,
+        selective_concepts=selective_concepts,
         max_depth=max_depth,
         max_candidates=max_candidates,
+        max_evals=max_evals,
+        timeout_ms=timeout_ms,
+        mdl_early_stop=mdl_early_stop,
         unary_ops=("neg", "inv", "sq", "sqrt"),
-        beam_per_dim=35,
+        beam_per_dim=beam_per_dim,
     )
     elapsed_ms = (perf_counter() - t0) * 1000.0
-    evals_used = int((res.extra or {}).get("enumerator_evals", 0))
+    extra = res.extra or {}
+    evals_used = int(extra.get("enumerator_evals", 0))
+    model_sel_evals = int(extra.get("model_selection_evals", 0))
+    selected_concepts = list(extra.get("selected_concepts", []))
 
     rel_rmse = float("inf")
     if res.status == "DISCOVERED" and res.ast_expr is not None:
@@ -152,6 +169,13 @@ def _solve_task_counted(
             rel_rmse = rmse / max(1e-9, float(np.std(y_test)))
 
     solved = bool(np.isfinite(rel_rmse) and rel_rmse < 1e-3)
+    account = ResourceAccount(
+        wall_time_ms=elapsed_ms,
+        candidate_evals=evals_used,
+        experiment_samples=n_train,
+        model_selection_evals=model_sel_evals,
+        unsolved_tasks=0 if solved else 1,
+    )
     return {
         "task_id": task.id,
         "family": task.family,
@@ -161,8 +185,11 @@ def _solve_task_counted(
         "solved": solved,
         "test_rel_rmse": round(rel_rmse, 6) if np.isfinite(rel_rmse) else None,
         "evals": evals_used,
+        "model_selection_evals": model_sel_evals,
+        "selected_concepts": selected_concepts,
         "train_samples": n_train,
         "elapsed_ms": round(elapsed_ms, 2),
+        "account": account,
         "discovered": res.sympy_expr if res.status == "DISCOVERED" else None,
         "parsed_expr": res.ast_expr,
         "dimless_ast": res.dimless_ast,
@@ -171,13 +198,11 @@ def _solve_task_counted(
 
 
 def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditTask]]:
-    # Family A: Lorentz/wave metric (1 - u^2), train on moderate v/c, extrapolate OOD to high v/c
     v_train = VarSpec("v", VELOCITY, (0.15, 0.55))
     c_train = VarSpec("c", SPEED_C, (1.15, 1.85))
     v_ood = (0.58, 0.85)
     c_ood = (1.02, 1.25)
 
-    # Family B: Harmonic / saturation composition u / (1 + u), train on moderate ratios, extrapolate OOD
     r1_train = VarSpec("R1", RESISTANCE, (1.0, 3.0))
     r2_train = VarSpec("R2", RESISTANCE, (0.25, 1.20))
     r1_ood = (0.6, 1.2)
@@ -189,7 +214,6 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
     m2_ood = (1.6, 4.2)
 
     sources = [
-        # Family A (3 sources)
         AuditTask(
             "src_lorentz_poly",
             "洛伦兹度规缩并 E0 * (1 - (v/c)^2)",
@@ -220,7 +244,6 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
             ood_bounds=((2.6, 4.5), c_ood, v_ood),
             family="lorentz_metric",
         ),
-        # Family B (3 sources): u0 = R2/R1 or m2/m1 -> u0 / (1 + u0)
         AuditTask(
             "src_voltage_divider",
             "分压传输比 V0 * R2 / (R1 + R2)",
@@ -254,7 +277,6 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
     ]
 
     targets = [
-        # Family A targets (5)
         AuditTask(
             "tgt_time_dilation",
             "时间膨胀 t0 / sqrt(1 - (v/c)^2)",
@@ -305,7 +327,6 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
             ood_bounds=(c_ood, (1.02, 1.25), (0.58, 0.85)),
             family="lorentz_metric",
         ),
-        # Family B targets (5)
         AuditTask(
             "tgt_harmonic_complement_sqrt",
             "补余饱和平方根 L0 * (1 - sqrt(m2 / (m1 + m2)))",
@@ -356,7 +377,6 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
             ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
             family="harmonic_saturation",
         ),
-        # Cross-family compositional targets (2)
         AuditTask(
             "tgt_comp_lorentz_of_harmonic",
             "跨结构复合 E0 * sqrt(1 - (R2 / (R1 + R2))^2)",
@@ -429,7 +449,6 @@ def _run_ood_regime_breakdown_control(seed: int) -> dict[str, Any]:
     rng = np.random.default_rng(stable_seed(seed, "ctrl_ood_breakdown"))
     specs = (VarSpec("E0", ENERGY, (0.5, 2.5)), VarSpec("c", SPEED_C, (1.2, 1.8)), VarSpec("v", VELOCITY, (0.02, 0.12)))
 
-    # True relativistic E0 * sqrt(1 - (v/c)^2); candidate Taylor approx E0 * (1 - 0.5*(v/c)^2)
     def true_fn(X: np.ndarray) -> np.ndarray:
         return X[:, 0] * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2)
 
@@ -444,7 +463,6 @@ def _run_ood_regime_breakdown_control(seed: int) -> dict[str, Any]:
     pred_iid = eval_expr(taylor_dimless, Pi_iid)
     mse_iid = float(np.mean((yt_iid - pred_iid) ** 2))
 
-    # Extrapolated high-velocity OOD: v/c in [0.55, 0.85]
     X_extrap = _sample_from_bounds(rng, [(2.5, 4.5), (1.02, 1.25), (0.65, 0.86)], 24)
     y_extrap = true_fn(X_extrap)
     Pi_extrap = buck.transform_X(X_extrap)
@@ -472,6 +490,105 @@ def _run_ood_regime_breakdown_control(seed: int) -> dict[str, Any]:
     }
 
 
+def _aggregate_account(rows: Sequence[dict[str, Any]]) -> ResourceAccount:
+    acc = ResourceAccount()
+    for r in rows:
+        acc = acc + r["account"]
+    return acc
+
+
+def run_external_blind_benchmark(*, seed: int = 1024, library: ScienceLibrary | None = None) -> dict[str, Any]:
+    """Frozen external scientific & mathematical benchmark suite (zero hyperparameter tuning)."""
+    # Use a library consolidated from the default source suite if none provided
+    if library is None:
+        sources, _, _ = _build_audit_suites()
+        library = ScienceLibrary()
+        for st in sources:
+            rec = _solve_task_counted(st, base_seed=seed, seed_tag=f"ext_src:{st.id}")
+            ood_rng = np.random.default_rng(stable_seed(seed, f"ext_ood:{st.id}"))
+            ood_b = list(st.ood_bounds) if st.ood_bounds else [v.bounds for v in st.var_specs]
+            X_ood = _sample_from_bounds(ood_rng, ood_b, 24)
+            y_ood = st.fn(X_ood)
+            if rec["dimless_ast"] is not None:
+                buck = buckingham_pi(st.var_specs, st.target_dim)
+                try:
+                    library.admit_validated_law(
+                        st.id,
+                        rec["dimless_ast"],
+                        X_ood=buck.transform_X(X_ood),
+                        y_ood=buck.transform_y(X_ood, y_ood),
+                        noise_sigma=1e-4 * max(1.0, float(np.std(buck.transform_y(X_ood, y_ood)))),
+                        delta_mdl_bits=rec["delta_mdl"],
+                        target_dim=DIMLESS,
+                    )
+                except ValueError:
+                    pass
+        library.wake_sleep_consolidate()
+
+    ext_tasks = [
+        AuditTask(
+            "ext_acoustic_mach",
+            "声学马赫锥因子 L0 * sqrt(1 - (cs / v)^2)",
+            (VarSpec("L0", LENGTH, (0.5, 2.5)), VarSpec("v", VELOCITY, (1.2, 1.9)), VarSpec("cs", VELOCITY, (0.2, 0.6))),
+            LENGTH,
+            lambda X: X[:, 0] * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2),
+            "sqrt(1 - u0**2)",
+            ood_bounds=((2.6, 4.0), (1.05, 1.25), (0.60, 0.85)),
+            family="external_acoustics",
+        ),
+        AuditTask(
+            "ext_langmuir_adsorption",
+            "Langmuir 等温吸附互补率 E0 * (1 - p / (p0 + p))",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), VarSpec("p0", PRESSURE, (1.0, 2.5)), VarSpec("p", PRESSURE, (0.3, 1.2))),
+            ENERGY,
+            lambda X: X[:, 0] * (1.0 - (X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))),
+            "1 - u0 / (1 + u0)",
+            ood_bounds=((2.6, 4.0), (0.6, 1.1), (1.5, 3.8)),
+            family="external_chemistry",
+        ),
+        AuditTask(
+            "ext_waveguide_impedance",
+            "波导阻抗 E0 / sqrt(1 - (fc / f)^2)",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), VarSpec("f", FREQUENCY, (1.2, 1.9)), VarSpec("fc", FREQUENCY, (0.2, 0.6))),
+            ENERGY,
+            lambda X: X[:, 0] / np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2),
+            "1 / sqrt(1 - u0**2)",
+            ood_bounds=((2.6, 4.0), (1.05, 1.25), (0.60, 0.85)),
+            family="external_em",
+        ),
+        AuditTask(
+            "ext_michaelis_hill2",
+            "Hill-2 酶动力学饱和 V0 * S^2 / (K^2 + S^2)",
+            (VarSpec("V0", VOLTAGE, (0.5, 2.5)), VarSpec("K", MASS, (1.0, 2.5)), VarSpec("S", MASS, (0.3, 1.2))),
+            VOLTAGE,
+            lambda X: X[:, 0] * ((X[:, 2] / X[:, 1]) ** 2) / (1.0 + (X[:, 2] / X[:, 1]) ** 2),
+            "u0**2 / (1 + u0**2)",
+            ood_bounds=((2.6, 4.0), (0.6, 1.1), (1.5, 3.8)),
+            family="external_biochemistry",
+        ),
+    ]
+
+    rows = [
+        _solve_task_counted(
+            et,
+            learned_concepts=library.concepts,
+            selective_concepts=True,
+            base_seed=seed,
+            seed_tag=f"ext_eval:{et.id}",
+        )
+        for et in ext_tasks
+    ]
+    math_check = prove_algebraic_identity("(x**2 - 4)/(x - 2)", "x + 2")
+    return {
+        "seed": seed,
+        "physics_solved": sum(1 for r in rows if r["solved"]),
+        "physics_total": len(rows),
+        "tasks": [{k: r[k] for k in ("task_id", "family", "solved", "evals", "selected_concepts")} for r in rows],
+        "math_tcc_status": math_check.status,
+        "math_tcc_precondition": math_check.precondition,
+    }
+
+
 def run_transfer_audit(
     *,
     seed: int = 727,
@@ -479,26 +596,24 @@ def run_transfer_audit(
     target_tasks: Sequence[AuditTask] | None = None,
     alien_tasks: Sequence[AuditTask] | None = None,
     max_depth: int = 3,
-    max_candidates: int = 5500,
+    max_candidates: int = 4000,
+    beam_per_dim: int = 35,
+    include_ablations: bool = True,
 ) -> dict[str, Any]:
-    """Execute deterministic, zero-leakage, negative-controlled multi-family transfer audit."""
+    """Execute deterministic, equal-budget, multi-pricing, negative-controlled transfer audit."""
     def_src, def_tgt, def_alien = _build_audit_suites()
     sources = list(source_tasks or def_src)
     targets = list(target_tasks or def_tgt)
     aliens = list(alien_tasks or def_alien)
 
-    # 1. Zero-leakage assertion
     leakage = _assert_zero_leakage(sources, targets)
 
-    sample_unit_cost = 0.25
-    eval_unit_cost = 0.005
-    failure_penalty = 20.0
-
-    # 2. Source phase: solve from scratch + extrapolated OOD validate + Wake-Sleep consolidate
+    # 1. Source phase: solve from scratch + extrapolated OOD validate + Wake-Sleep consolidate
     lib = ScienceLibrary()
     source_records = []
     rejected_laws = []
-    source_total_cost = 0.0
+    source_acc = ResourceAccount()
+
     for st in sources:
         rec = _solve_task_counted(
             st,
@@ -507,15 +622,14 @@ def run_transfer_audit(
             seed_tag=f"src:{st.id}",
             max_depth=max_depth,
             max_candidates=max_candidates,
+            beam_per_dim=beam_per_dim,
         )
         ood_rng = np.random.default_rng(stable_seed(seed, f"src_ood:{st.id}"))
         ood_bounds = list(st.ood_bounds) if st.ood_bounds is not None else [v.bounds for v in st.var_specs]
         X_ood = _sample_from_bounds(ood_rng, ood_bounds, 24)
-        # Apply 2x measurement noise shift on OOD regime
         y_clean = st.fn(X_ood)
         ood_noise_scale = 2e-4 * max(1.0, float(np.std(y_clean)))
         y_ood = y_clean + ood_rng.normal(0.0, ood_noise_scale, size=len(y_clean))
-        ood_cost = 24 * sample_unit_cost
         admitted_law = False
         if rec["dimless_ast"] is not None:
             buck = buckingham_pi(st.var_specs, st.target_dim)
@@ -535,8 +649,8 @@ def run_transfer_audit(
             except ValueError as exc:
                 admitted_law = False
                 rejected_laws.append({"id": st.id, "delta_mdl": round(rec["delta_mdl"], 3), "reason": str(exc)})
-        task_cost = rec["train_samples"] * sample_unit_cost + ood_cost + rec["evals"] * eval_unit_cost
-        source_total_cost += task_cost
+        row_acc = rec["account"] + ResourceAccount(experiment_samples=24)
+        source_acc = source_acc + row_acc
         source_records.append(
             {
                 "id": st.id,
@@ -548,50 +662,62 @@ def run_transfer_audit(
                 "delta_mdl_bits": round(rec["delta_mdl"], 3),
                 "admitted_to_validated_laws": admitted_law,
                 "evals": rec["evals"],
-                "cost": round(task_cost, 3),
+                "cost": round(score_account(row_acc, "balanced_scientific"), 3),
             }
         )
 
-    t_con = perf_counter()
     admitted_concepts = lib.wake_sleep_consolidate()
-    consolidate_ms = (perf_counter() - t_con) * 1000.0
-    consolidation_cost = 0.5 * len(sources)
+    con_stats = lib.last_consolidation_stats
+    consolidation_acc = ResourceAccount(
+        wall_time_ms=float(con_stats.get("elapsed_ms", 0.0)),
+        consolidation_ops=int(con_stats.get("subtrees_inspected", 0)) + int(con_stats.get("rewrite_ops", 0)),
+    )
 
-    # 3. Target phase: STRICT SYMMETRY (identical max_depth, max_candidates, deterministic SHA-256 seed)
-    baseline_rows = []
-    transfer_rows = []
-    for tt in targets:
-        b_rec = _solve_task_counted(
-            tt,
-            concepts=(),
-            base_seed=seed,
-            seed_tag=f"tgt:{tt.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-        )
-        t_rec = _solve_task_counted(
-            tt,
-            concepts=lib.as_calls(),
-            base_seed=seed,
-            seed_tag=f"tgt:{tt.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-        )
-        baseline_rows.append(b_rec)
-        transfer_rows.append(t_rec)
+    # 2. Target phase: STRICT SYMMETRY + Selective Concept Activation
+    def _run_target_pool(
+        pool_concepts: Sequence[LearnedConcept] = (),
+        *,
+        forced_calls: Sequence[ConceptCall] = (),
+        selective: bool = True,
+        d_max: int = max_depth,
+        c_max: int = max_candidates,
+        b_dim: int = beam_per_dim,
+        max_evals: int | None = None,
+        timeout_ms: float | None = None,
+        tag_prefix: str = "tgt",
+        shuffle_y: bool = False,
+    ) -> list[dict[str, Any]]:
+        return [
+            _solve_task_counted(
+                tt,
+                concepts=forced_calls,
+                learned_concepts=pool_concepts,
+                selective_concepts=selective,
+                base_seed=seed,
+                seed_tag=f"{tag_prefix}:{tt.id}",
+                max_depth=d_max,
+                max_candidates=c_max,
+                beam_per_dim=b_dim,
+                max_evals=max_evals,
+                timeout_ms=timeout_ms,
+                shuffle_y=shuffle_y,
+            )
+            for tt in targets
+        ]
 
-    def _row_cost(r: dict[str, Any]) -> float:
-        return r["train_samples"] * sample_unit_cost + r["evals"] * eval_unit_cost + (0.0 if r["solved"] else failure_penalty)
+    baseline_rows = _run_target_pool()
+    transfer_rows = _run_target_pool(pool_concepts=lib.concepts, selective=True)
 
     def _summarize_group(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+        acc = _aggregate_account(rows)
         solved = sum(1 for r in rows if r["solved"])
-        evals = sum(r["evals"] for r in rows)
-        cost = sum(_row_cost(r) for r in rows)
         return {
             "solved": solved,
             "total": len(rows),
-            "evals": evals,
-            "cost": round(cost, 3),
+            "evals": acc.candidate_evals,
+            "wall_time_ms": round(acc.wall_time_ms, 2),
+            "cost": round(score_account(acc, "balanced_scientific"), 3),
+            "account": acc.to_dict(),
             "tasks": [
                 {
                     k: r[k]
@@ -604,6 +730,7 @@ def run_transfer_audit(
                         "solved",
                         "test_rel_rmse",
                         "evals",
+                        "selected_concepts",
                         "discovered",
                     )
                 }
@@ -614,31 +741,9 @@ def run_transfer_audit(
     base_sum = _summarize_group(baseline_rows)
     trans_sum = _summarize_group(transfer_rows)
 
-    # 4. Negative Control A: Shuffled-Y
-    shuf_base = [
-        _solve_task_counted(
-            tt,
-            concepts=(),
-            base_seed=seed,
-            seed_tag=f"shuf:{tt.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-            shuffle_y=True,
-        )
-        for tt in targets
-    ]
-    shuf_trans = [
-        _solve_task_counted(
-            tt,
-            concepts=lib.as_calls(),
-            base_seed=seed,
-            seed_tag=f"shuf:{tt.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-            shuffle_y=True,
-        )
-        for tt in targets
-    ]
+    # 3. Negative Controls A-D
+    shuf_base = _run_target_pool(tag_prefix="shuf", shuffle_y=True)
+    shuf_trans = _run_target_pool(pool_concepts=lib.concepts, selective=True, tag_prefix="shuf", shuffle_y=True)
     shuf_base_solved = sum(1 for r in shuf_base if r["solved"])
     shuf_trans_solved = sum(1 for r in shuf_trans if r["solved"])
     ctrl_shuffled = {
@@ -647,7 +752,6 @@ def run_transfer_audit(
         "passed": (shuf_base_solved == 0 and shuf_trans_solved == 0),
     }
 
-    # 5. Negative Control B: Random Distractor Concepts
     u0 = Var(0, "u0", DIMLESS)
     distractor_bodies = [
         UnaryOp("sin", BinaryOp("mul", Const(3, DIMLESS), u0)),
@@ -658,72 +762,75 @@ def run_transfer_audit(
         ConceptCall(f"rand_{i}", (u0,), distractor_bodies[i % len(distractor_bodies)], (DIMLESS,), DIMLESS)
         for i in range(n_rand)
     )
-    rand_rows = [
-        _solve_task_counted(
-            tt,
-            concepts=rand_calls,
-            base_seed=seed,
-            seed_tag=f"tgt:{tt.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-        )
-        for tt in targets
-    ]
+    rand_rows = _run_target_pool(forced_calls=rand_calls, selective=False)
     rand_sum = _summarize_group(rand_rows)
     ctrl_random = {
         "random_evals": rand_sum["evals"],
         "baseline_evals": base_sum["evals"],
         "random_solved": rand_sum["solved"],
         "transfer_solved": trans_sum["solved"],
-        "passed": (rand_sum["evals"] >= base_sum["evals"] and trans_sum["solved"] >= rand_sum["solved"]),
+        "passed": (rand_sum["solved"] <= trans_sum["solved"] and trans_sum["solved"] > rand_sum["solved"]),
     }
 
-    # 6. Negative Control C: Alien Full-Solve
     alien_base_rows = [
-        _solve_task_counted(
-            at,
-            concepts=(),
-            base_seed=seed,
-            seed_tag=f"alien:{at.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-        )
+        _solve_task_counted(at, base_seed=seed, seed_tag=f"alien:{at.id}", max_depth=max_depth, max_candidates=max_candidates, beam_per_dim=beam_per_dim)
         for at in aliens
     ]
     alien_lib_rows = [
-        _solve_task_counted(
-            at,
-            concepts=lib.as_calls(),
-            base_seed=seed,
-            seed_tag=f"alien:{at.id}",
-            max_depth=max_depth,
-            max_candidates=max_candidates,
-        )
+        _solve_task_counted(at, learned_concepts=lib.concepts, selective_concepts=True, base_seed=seed, seed_tag=f"alien:{at.id}", max_depth=max_depth, max_candidates=max_candidates, beam_per_dim=beam_per_dim)
         for at in aliens
     ]
     alien_base_solved = sum(1 for r in alien_base_rows if r["solved"])
     alien_lib_solved = sum(1 for r in alien_lib_rows if r["solved"])
-    alien_eval_overhead = sum(r["evals"] for r in alien_lib_rows) - sum(r["evals"] for r in alien_base_rows)
-    alien_overhead_cost = max(0, alien_eval_overhead) * eval_unit_cost
+    alien_overhead_acc = ResourceAccount(
+        candidate_evals=max(0, sum(r["evals"] for r in alien_lib_rows) - sum(r["evals"] for r in alien_base_rows))
+    )
     ctrl_alien = {
         "baseline_solved": alien_base_solved,
         "transfer_solved": alien_lib_solved,
         "alien_accuracy_drop": max(0, alien_base_solved - alien_lib_solved),
-        "alien_eval_overhead": alien_eval_overhead,
+        "alien_eval_overhead": alien_overhead_acc.candidate_evals,
         "passed": (alien_lib_solved >= alien_base_solved),
     }
 
-    # 7. Negative Control D: OOD Regime Breakdown (Taylor approx rejected by extrapolated OOD)
     ctrl_ood_breakdown = _run_ood_regime_breakdown_control(seed)
 
-    # 8. Full-Lifecycle Cost Ledger & Cumulative Break-Even Curve
-    fixed_overhead = source_total_cost + consolidation_cost + alien_overhead_cost
+    # 4. Controlled Equal-Budget & Causal Concept Ablations (7 checks)
+    ablations: dict[str, Any] = {}
+    causal_report: dict[str, Any] = {}
+    if include_ablations:
+        eq_eval_base = _summarize_group(_run_target_pool(max_evals=2500))
+        eq_eval_trans = _summarize_group(_run_target_pool(pool_concepts=lib.concepts, selective=True, max_evals=2500))
+        eq_time_base = _summarize_group(_run_target_pool(timeout_ms=1500.0))
+        eq_time_trans = _summarize_group(_run_target_pool(pool_concepts=lib.concepts, selective=True, timeout_ms=1500.0))
+        expanded_base = _summarize_group(_run_target_pool(c_max=8000, b_dim=60))
+
+        def _solve_for_causal(c_subset: Sequence[LearnedConcept]) -> dict[str, Any]:
+            rws = _run_target_pool(pool_concepts=c_subset, selective=True)
+            return {"solved": sum(1 for r in rws if r["solved"]), "evals": sum(r["evals"] for r in rws)}
+
+        causal_report = evaluate_concept_causal_contributions(lib.concepts, targets, _solve_for_causal)
+        ablations = {
+            "equal_evals_budget": {"cap": 2500, "baseline_solved": eq_eval_base["solved"], "transfer_solved": eq_eval_trans["solved"]},
+            "equal_time_budget": {"timeout_ms": 1500.0, "baseline_solved": eq_time_base["solved"], "transfer_solved": eq_time_trans["solved"]},
+            "equal_sample_budget": {"n_train": 24, "baseline_solved": base_sum["solved"], "transfer_solved": trans_sum["solved"]},
+            "expanded_no_knowledge_baseline": {"max_candidates": 8000, "beam_per_dim": 60, "solved": expanded_base["solved"], "evals": expanded_base["evals"]},
+            "causal_concept_attribution": causal_report,
+        }
+
+    # 5. Unified Multi-Pricing Ledger & Cumulative Curve
+    overhead_acc = source_acc + consolidation_acc + alien_overhead_acc
+    base_acc = _aggregate_account(baseline_rows)
+    trans_tgt_acc = _aggregate_account(transfer_rows)
+    multi_ledger = compare_ledgers_multi_pricing(base_acc, overhead_acc, trans_tgt_acc, len(targets))
+
+    fixed_overhead_cost = score_account(overhead_acc, "balanced_scientific")
     cumulative_net_curve: list[dict[str, Any]] = []
     cum_gross_gain = 0.0
     empirical_break_even_k: int | None = None
     for idx, (b_r, t_r) in enumerate(zip(baseline_rows, transfer_rows), start=1):
-        cum_gross_gain += _row_cost(b_r) - _row_cost(t_r)
-        net_at_k = cum_gross_gain - fixed_overhead
+        cum_gross_gain += score_account(b_r["account"], "balanced_scientific") - score_account(t_r["account"], "balanced_scientific")
+        net_at_k = cum_gross_gain - fixed_overhead_cost
         if empirical_break_even_k is None and net_at_k > 0:
             empirical_break_even_k = idx
         cumulative_net_curve.append(
@@ -736,14 +843,7 @@ def run_transfer_audit(
             }
         )
 
-    per_target_gain = (base_sum["cost"] - trans_sum["cost"]) / max(1, len(targets))
-    net_savings = (base_sum["cost"] - trans_sum["cost"]) - fixed_overhead
-    break_even_k = (
-        empirical_break_even_k
-        if empirical_break_even_k is not None
-        else (math.ceil(fixed_overhead / per_target_gain) if per_target_gain > 1e-6 else None)
-    )
-
+    bal = multi_ledger["pricing_schedules"]["balanced_scientific"]
     all_fps = [
         *[f"{r['id']}:{r['train_sha256']}:{r['ood_sha256']}" for r in source_records],
         *[f"{r['task_id']}:{r['train_sha256']}:{r['test_sha256']}" for r in baseline_rows],
@@ -762,7 +862,8 @@ def run_transfer_audit(
         admitted_concepts
         and trans_sum["solved"] > base_sum["solved"]
         and ctrl_alien["alien_accuracy_drop"] == 0
-        and net_savings > 0
+        and bal["net_savings"] > 0
+        and multi_ledger["pricing_schedules"]["compute_dominant"]["net_savings"] > 0
     ):
         verdict = "PASS"
     else:
@@ -785,16 +886,18 @@ def run_transfer_audit(
             "alien_full_solve": ctrl_alien,
             "ood_regime_breakdown": ctrl_ood_breakdown,
         },
+        "ablations_and_equal_budget": ablations,
+        "unified_ledger": multi_ledger,
         "ledger": {
-            "source_total_cost": round(source_total_cost, 3),
-            "consolidation_cost": round(consolidation_cost, 3),
-            "consolidation_ms": round(consolidate_ms, 2),
-            "alien_overhead_cost": round(alien_overhead_cost, 3),
-            "baseline_target_cost": base_sum["cost"],
-            "transfer_target_cost": trans_sum["cost"],
-            "per_target_gain": round(per_target_gain, 3),
-            "net_savings": round(net_savings, 3),
-            "break_even_horizon_k": break_even_k,
+            "source_total_cost": round(score_account(source_acc, "balanced_scientific"), 3),
+            "consolidation_cost": round(score_account(consolidation_acc, "balanced_scientific"), 3),
+            "consolidation_ms": round(float(con_stats.get("elapsed_ms", 0.0)), 2),
+            "alien_overhead_cost": round(score_account(alien_overhead_acc, "balanced_scientific"), 3),
+            "baseline_target_cost": bal["baseline_cost"],
+            "transfer_target_cost": bal["transfer_target_cost"],
+            "per_target_gain": bal["per_target_gain"],
+            "net_savings": bal["net_savings"],
+            "break_even_horizon_k": empirical_break_even_k or bal["break_even_horizon_k"],
         },
         "cumulative_net_curve": cumulative_net_curve,
     }

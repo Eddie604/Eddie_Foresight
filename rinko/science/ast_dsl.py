@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 import math
+from time import perf_counter
 from typing import Any, Callable, Sequence
 
 import numpy as np
@@ -409,6 +410,29 @@ def has_var(expr: Expr) -> bool:
     return False
 
 
+def used_var_indices(expr: Expr) -> tuple[int, ...]:
+    """Return sorted unique Var.index values referenced after unfolding ConceptCalls."""
+    found: set[int] = set()
+
+    def _walk(node: Expr) -> None:
+        if isinstance(node, Var):
+            found.add(node.index)
+        elif isinstance(node, UnaryOp):
+            _walk(node.child)
+        elif isinstance(node, BinaryOp):
+            _walk(node.left)
+            _walk(node.right)
+        elif isinstance(node, Pow):
+            _walk(node.base)
+        elif isinstance(node, (Diff, Shift)):
+            _walk(node.expr)
+        elif isinstance(node, ConceptCall):
+            _walk(substitute_concept(node))
+
+    _walk(expr)
+    return tuple(sorted(found))
+
+
 def ast_depth(expr: Expr) -> int:
     if isinstance(expr, (Var, Const)):
         return 0
@@ -623,6 +647,54 @@ class TypedEnumerator:
         q = tuple(int(round(float(v) / (self.tol * scale))) for v in vec)
         return (dim, q)
 
+    def _eval_node_incremental(
+        self, expr: Expr, X: np.ndarray, vec_cache: dict[int, np.ndarray]
+    ) -> np.ndarray:
+        if isinstance(expr, Var):
+            return X[:, expr.index]
+        if isinstance(expr, Const):
+            val = math.pi if expr.symbol == "pi" else float(expr.value)
+            return np.full(X.shape[0], val, dtype=float)
+        if isinstance(expr, UnaryOp):
+            v = vec_cache.get(id(expr.child))
+            if v is None:
+                return eval_expr(expr, X)
+            if expr.op == "neg":
+                return -v
+            if expr.op == "inv":
+                return np.where(np.abs(v) > 1e-15, 1.0 / np.where(np.abs(v) > 1e-15, v, 1.0), np.nan)
+            if expr.op == "sq":
+                return v * v
+            if expr.op == "sqrt":
+                return np.where(v >= 0.0, np.sqrt(np.maximum(v, 0.0)), np.nan)
+            if expr.op == "sin":
+                return np.sin(v)
+            if expr.op == "cos":
+                return np.cos(v)
+            if expr.op == "exp":
+                return np.exp(np.clip(v, -60.0, 60.0))
+            if expr.op == "log":
+                return np.where(v > 1e-15, np.log(np.maximum(v, 1e-15)), np.nan)
+        if isinstance(expr, BinaryOp):
+            lv = vec_cache.get(id(expr.left))
+            rv = vec_cache.get(id(expr.right))
+            if lv is None or rv is None:
+                return eval_expr(expr, X)
+            if expr.op == "add":
+                return lv + rv
+            if expr.op == "sub":
+                return lv - rv
+            if expr.op == "mul":
+                return lv * rv
+            if expr.op == "div":
+                return np.where(np.abs(rv) > 1e-15, lv / np.where(np.abs(rv) > 1e-15, rv, 1.0), np.nan)
+        if isinstance(expr, ConceptCall):
+            arg_vecs = [vec_cache.get(id(a)) for a in expr.args]
+            if all(av is not None for av in arg_vecs):
+                arg_mat = np.column_stack(arg_vecs)  # type: ignore[arg-type]
+                return eval_expr(expr.body, arg_mat)
+        return eval_expr(expr, X)
+
     def enumerate(
         self,
         X_obs: np.ndarray,
@@ -630,27 +702,44 @@ class TypedEnumerator:
         target_dim: Dimension | None = None,
         max_depth: int = 3,
         max_candidates: int = 1200,
-    ) -> tuple[list[Expr], EnumerationStats]:
+        max_evals: int | None = None,
+        timeout_ms: float | None = None,
+        stop_callback: Callable[[Expr, np.ndarray, int], bool] | None = None,
+        return_vectors: bool = False,
+    ) -> tuple[list[Expr], EnumerationStats] | tuple[list[Expr], EnumerationStats, dict[int, np.ndarray]]:
+        t_start = perf_counter()
         X = np.asarray(X_obs, dtype=float)
         if X.ndim == 1:
             X = X[None, :]
         seen_fp: dict[tuple[Dimension, tuple[int, ...]], float] = {}
         buckets: dict[int, dict[Dimension, list[Expr]]] = {}
         all_kept: list[Expr] = []
+        all_alive: list[Expr] = []
+        vec_cache: dict[int, np.ndarray] = {}
 
         raw_considered = 0
         type_rejected = 0
         evaluated_count = 0
         obs_pruned = 0
+        stop_requested = False
 
         vocab = len(self.var_dims) + len(self.constants) + len(self.unary_ops) + len(self.binary_ops)
 
+        def budget_exhausted() -> bool:
+            if stop_requested or len(all_kept) >= max_candidates:
+                return True
+            if max_evals is not None and evaluated_count >= max_evals:
+                return True
+            if timeout_ms is not None and (perf_counter() - t_start) * 1000.0 >= timeout_ms:
+                return True
+            return False
+
         def try_admit(expr: Expr, depth: int) -> bool:
-            nonlocal evaluated_count, obs_pruned
-            if len(all_kept) >= max_candidates:
+            nonlocal evaluated_count, obs_pruned, stop_requested
+            if budget_exhausted():
                 return False
             dim = infer_dim(expr)
-            vec = eval_expr(expr, X)
+            vec = self._eval_node_incremental(expr, X, vec_cache)
             evaluated_count += 1
             fp = self._fingerprint(vec, dim)
             if fp is None:
@@ -662,8 +751,13 @@ class TypedEnumerator:
                 obs_pruned += 1
                 return False
             seen_fp[fp] = dl
+            all_alive.append(expr)
+            vec_cache[id(expr)] = vec
             buckets.setdefault(depth, {}).setdefault(dim, []).append(expr)
             all_kept.append(expr)
+            if stop_callback is not None and (target_dim is None or dim == target_dim):
+                if stop_callback(expr, vec, evaluated_count):
+                    stop_requested = True
             return True
 
         # Depth 0: Variables and Constants
@@ -675,7 +769,7 @@ class TypedEnumerator:
             try_admit(Const(c, DIMLESS), 0)
 
         for depth in range(1, max_depth + 1):
-            if len(all_kept) >= max_candidates:
+            if budget_exhausted():
                 break
             prev_nodes: list[tuple[Dimension, Expr]] = [
                 (d, e)
@@ -691,13 +785,15 @@ class TypedEnumerator:
 
             # Concepts applied to compatible nodes first so learned abstractions accelerate search
             for c in self.concepts:
-                if len(all_kept) >= max_candidates:
+                if budget_exhausted():
                     break
                 if depth == max_depth and target_dim is not None and c.out_dim != target_dim:
                     continue
                 arity = len(c.arg_dims)
                 if arity == 1:
                     for d, e in left_nodes:
+                        if budget_exhausted():
+                            break
                         raw_considered += 1
                         if not has_var(e):
                             type_rejected += 1
@@ -717,8 +813,10 @@ class TypedEnumerator:
                             type_rejected += 1
                 elif arity == 2:
                     for dl, le in left_nodes[:30]:
+                        if budget_exhausted():
+                            break
                         for dr, re in prev_nodes[:30]:
-                            if len(all_kept) >= max_candidates:
+                            if budget_exhausted():
                                 break
                             raw_considered += 1
                             if not (has_var(le) and has_var(re)):
@@ -744,8 +842,10 @@ class TypedEnumerator:
 
             # Unary ops on depth - 1 nodes
             for d, child in left_nodes:
+                if budget_exhausted():
+                    break
                 for op in self.unary_ops:
-                    if len(all_kept) >= max_candidates:
+                    if budget_exhausted():
                         break
                     raw_considered += 1
                     if op in ("sin", "cos", "exp", "log") and not d.is_dimensionless:
@@ -779,13 +879,13 @@ class TypedEnumerator:
                 for e in lst
             ]
             for dl, le in left_nodes:
-                if len(all_kept) >= max_candidates:
+                if budget_exhausted():
                     break
                 for dr, re in prev_nodes:
-                    if len(all_kept) >= max_candidates:
+                    if budget_exhausted():
                         break
                     for op in self.binary_ops:
-                        if len(all_kept) >= max_candidates:
+                        if budget_exhausted():
                             break
                         raw_considered += 1
                         if op in ("add", "sub") and dl != dr:
@@ -802,10 +902,10 @@ class TypedEnumerator:
                             type_rejected += 1
                 # Also try non-commutative (re, le) where re is strictly shallower than depth - 1
                 for dr, re in prev_strict:
-                    if len(all_kept) >= max_candidates:
+                    if budget_exhausted():
                         break
                     for op in ("sub", "div"):
-                        if op not in self.binary_ops or len(all_kept) >= max_candidates:
+                        if op not in self.binary_ops or budget_exhausted():
                             continue
                         raw_considered += 1
                         if op == "sub" and dl != dr:
@@ -836,10 +936,15 @@ class TypedEnumerator:
                                 e, vocab_size=vocab, library_size=len(self.concepts)
                             )
                         )
-                        buckets[depth][d_key] = (
-                            prim_exprs[: self.beam_per_dim]
-                            + concept_exprs[: max(12, self.beam_per_dim // 2)]
-                        )
+                        if not concept_exprs:
+                            buckets[depth][d_key] = prim_exprs[: self.beam_per_dim]
+                        else:
+                            c_quota = min(len(concept_exprs), max(8, self.beam_per_dim // 2))
+                            p_quota = self.beam_per_dim - c_quota
+                            kept_p = prim_exprs[:p_quota]
+                            rem = self.beam_per_dim - len(kept_p)
+                            kept_c = concept_exprs[:rem]
+                            buckets[depth][d_key] = (kept_c + kept_p)[: self.beam_per_dim]
 
         if target_dim is not None:
             filtered = [e for e in all_kept if infer_dim(e) == target_dim]
@@ -853,4 +958,6 @@ class TypedEnumerator:
             obs_pruned=obs_pruned,
             unique_kept=len(filtered),
         )
+        if return_vectors:
+            return filtered, stats, {id(e): vec_cache[id(e)] for e in filtered}
         return filtered, stats

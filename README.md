@@ -65,11 +65,18 @@ python package.py
 python dist/Rinko.pyz --ui
 ```
 
-## 前端开发与测试
+## 前端开发与分层测试
 
 ```sh
-# 运行全部核心算法与 Web 服务自动化测试
-python -B -m unittest -v test_rinko test_web_ui
+# 1. 快速回归与工程/红队校验（约 30 秒）
+python -B -m unittest -v test_rinko test_discovery test_web_ui test_adversarial_audit
+
+# 2. 科学计算核心回归（M1-M4 + API）
+python -B -m unittest -v test_science
+
+# 3. 独立科研验收与多结构族盲测（含 7 组受控消融、多种子与外部盲测）
+python -B -m unittest -v test_scientific_acceptance
+python -B -m studies.science_audit
 
 # 如需修改前端源码（位于 frontend/），构建输出至 rinko/web/
 npm --prefix frontend install
