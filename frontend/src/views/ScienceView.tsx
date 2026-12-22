@@ -56,6 +56,7 @@ export const ScienceView: React.FC = () => {
   const [mathOutput, setMathOutput] = useState<Record<string, any> | null>(null);
   const [libraryState, setLibraryState] = useState<Record<string, any> | null>(null);
   const [transferOutput, setTransferOutput] = useState<Record<string, any> | null>(null);
+  const [evolutionOutput, setEvolutionOutput] = useState<Record<string, any> | null>(null);
 
   const loadLibrary = async () => {
     try {
@@ -102,6 +103,8 @@ export const ScienceView: React.FC = () => {
       if (!resp.ok) throw new Error(data.error || '请求失败');
       if (mode === 'blind_transfer') {
         setTransferOutput(data.result);
+      } else if (mode === 'evolution_eval') {
+        setEvolutionOutput(data.result);
       } else {
         setPhysicsOutput(data);
       }
@@ -651,7 +654,19 @@ export const ScienceView: React.FC = () => {
                       style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}
                     >
                       <span>{ob.name || ob.goal}</span>
-                      <span className="text-[var(--viz-ok)]">{ob.result}</span>
+                      <span
+                        style={{
+                          color:
+                            ob.status === 'PROVED_TRUE'
+                              ? 'var(--viz-ok)'
+                              : ob.status === 'DOMAIN_EMPTY' || ob.status === 'PROVED_FALSE'
+                                ? 'var(--viz-err)'
+                                : 'var(--accent)',
+                        }}
+                      >
+                        {ob.status ? `[${ob.status}] ` : ''}
+                        {ob.result}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -707,6 +722,16 @@ export const ScienceView: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  disabled={busy}
+                  onClick={() => runTheorize('evolution_eval')}
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] hover:bg-[var(--bg-hover)]"
+                  style={{ border: '1px solid var(--border-subtle)' }}
+                >
+                  <Activity size={13.5} className="text-[var(--viz-ok)]" />
+                  纵向智能演化评测
+                </button>
+                <button
+                  type="button"
                   onClick={exportLibrary}
                   className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] hover:bg-[var(--bg-hover)]"
                   style={{ border: '1px solid var(--border-subtle)' }}
@@ -757,7 +782,7 @@ export const ScienceView: React.FC = () => {
 
               <div className="space-y-2">
                 <div className="text-[12.5px] font-medium text-[var(--text-secondary)]">
-                  演绎定理 ({libraryState?.verified_theorems?.length ?? 0}) · OOD 验证定律 ({libraryState?.validated_laws?.length ?? 0}) · 沙盒猜想 ({libraryState?.ephemeral_conjectures?.length ?? 0})
+                  演绎定理 ({libraryState?.verified_theorems?.length ?? 0}) · OOD 验证定律 ({libraryState?.validated_laws?.length ?? 0}) · 待验证隔离区 ({libraryState?.pending_verification?.length ?? 0}) · 沙盒猜想 ({libraryState?.ephemeral_conjectures?.length ?? 0})
                 </div>
                 {[...(libraryState?.verified_theorems ?? []), ...(libraryState?.validated_laws ?? [])].slice(-6).map((th: any, i: number) => (
                   <div
@@ -806,10 +831,45 @@ export const ScienceView: React.FC = () => {
                   <div>{transferOutput.ledger?.net_savings} (K*={transferOutput.ledger?.break_even_horizon_k ?? '∞'})</div>
                 </div>
                 <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-[var(--text-muted)]">负对照 (乱序/随机/陌生域)</div>
+                  <div className="text-[var(--text-muted)]">四重负对照 (乱序/随机/陌生域/OOD崩溃)</div>
                   <div className="text-[var(--viz-ok)]">
-                    {transferOutput.controls?.shuffled_y?.passed ? '✓' : '✗'} / {transferOutput.controls?.random_concepts?.passed ? '✓' : '✗'} / {transferOutput.controls?.alien_full_solve?.passed ? '✓' : '✗'}
+                    {transferOutput.controls?.shuffled_y?.passed ? '✓' : '✗'} / {transferOutput.controls?.random_concepts?.passed ? '✓' : '✗'} / {transferOutput.controls?.alien_full_solve?.passed ? '✓' : '✗'} / {transferOutput.controls?.ood_regime_breakdown?.passed ? '✓' : '✗'}
                   </div>
+                </div>
+              </div>
+              {transferOutput.reproducibility_digest && (
+                <div className="font-mono text-[11.5px] text-[var(--text-muted)]">
+                  跨进程确定性指纹: {transferOutput.reproducibility_digest}
+                </div>
+              )}
+            </section>
+          )}
+
+          {evolutionOutput && (
+            <section
+              className="rounded-[var(--radius-lg)] p-5 space-y-3"
+              style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-[15px] font-medium text-[var(--text-primary)]">
+                  纵向持续创造能力与防伪演化评测
+                </div>
+                <span className="font-mono text-[12px] text-[var(--viz-ok)]">
+                  误入库率: {evolutionOutput.metrics?.false_knowledge_admission_rate} · 跨族复合率: {evolutionOutput.metrics?.cross_family_composition_rate}
+                </span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 font-mono text-[12.5px]">
+                <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-[var(--text-muted)]">首次陌生结构均耗</div>
+                  <div>{evolutionOutput.metrics?.first_encounter_novel_cost}</div>
+                </div>
+                <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-[var(--text-muted)]">累计复用净收益</div>
+                  <div>{evolutionOutput.metrics?.cumulative_reuse_net_gain}</div>
+                </div>
+                <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-[var(--text-muted)]">同族适应成本比</div>
+                  <div>{evolutionOutput.metrics?.within_family_adaptation_ratio}</div>
                 </div>
               </div>
             </section>

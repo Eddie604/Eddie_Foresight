@@ -4,24 +4,30 @@ from __future__ import annotations
 
 import inspect
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 
+import numpy as np
 import sympy as sp
 
 from rinko import Rinko
 from rinko.core import Rinko as CoreRinko
 from rinko.science import ScienceLibrary
-from rinko.science.ast_dsl import BinaryOp, Const, TypedEnumerator, Var
+from rinko.science.ast_dsl import BinaryOp, Const, TypedEnumerator, UnaryOp, Var
+from rinko.science.curiosity import CuriosityEngine, EvolutionEvaluator
 from rinko.science.math_engine import (
     Certificate,
     conjecture_recurrence,
     discover_and_prove_sequence,
     prove_algebraic_identity,
+    prove_cassini_z3,
 )
 from rinko.science.units import DIMLESS, LENGTH, MASS, VarSpec
 from rinko.server import server
@@ -228,6 +234,188 @@ class TestAdversarialAudit(unittest.TestCase):
         self.assertIn("theorize", Rinko.__dict__)
         self.assertNotIn("theorize", CoreRinko.__dict__)
         check_delivery()
+
+    # ------------------------------------------------------------------
+    # Second Independent Technical Audit Red-Team Tests
+    # ------------------------------------------------------------------
+
+    def test_p0_1_computed_negative_and_symbolic_exponent_tccs(self):
+        c_neg = prove_algebraic_identity("x**(1-2) * x", "1")
+        self.assertEqual(c_neg.status, "PROVED_CONDITIONAL_DOMAIN")
+        self.assertEqual(c_neg.obligation_status, "PROVED_TRUE")
+        self.assertIn("x != 0", c_neg.precondition or "")
+        self.assertTrue(any(s.get("x") == 0 for s in c_neg.singularities))
+
+        c_zero = prove_algebraic_identity("x**(1-1)", "1")
+        self.assertEqual(c_zero.status, "PROVED_CONDITIONAL_DOMAIN")
+        self.assertIn("x != 0", c_zero.precondition or "")
+
+        c_sym = prove_algebraic_identity("x**y * x**(-y)", "1")
+        self.assertEqual(c_sym.status, "PROVED_CONDITIONAL_DOMAIN")
+        self.assertIn("x > 0", c_sym.precondition or "")
+
+    def test_p0_1_transcendental_empty_domain_and_unknown_never_proved(self):
+        for lhs, rhs in (
+            ("sqrt(-exp(x))", "sqrt(-exp(x))"),
+            ("log(-exp(x))", "log(-exp(x))"),
+            ("sqrt(sin(x) - 2)", "sqrt(sin(x) - 2)"),
+        ):
+            with self.subTest(lhs=lhs):
+                cert = prove_algebraic_identity(lhs, rhs)
+                self.assertFalse(cert.is_proved)
+                self.assertEqual(cert.status, "REFUTED")
+                self.assertEqual(cert.obligation_status, "DOMAIN_EMPTY")
+
+        # Hard invariant: SOLVER_UNKNOWN or UNVERIFIED obligations can NEVER produce PROVED_*
+        with self.assertRaises(ValueError):
+            Certificate(
+                status="PROVED_UNCONDITIONAL",
+                statement="bad",
+                formula="x = x",
+                engine="test",
+                obligation_status="SOLVER_UNKNOWN",
+                obligations=({"name": "ob", "goal": "g", "status": "SOLVER_UNKNOWN", "result": "unknown"},),
+            )
+
+    def test_p0_2_certificate_proposition_binding_blocks_forgery(self):
+        lib = ScienceLibrary()
+        cassini = prove_cassini_z3()
+        self.assertTrue(cassini.is_proved)
+        with self.assertRaises(ValueError):
+            lib.admit_verified_theorem("forged_x", Var(0, "x", DIMLESS), cassini)
+
+        # Syntactic reflexivity (f(x) == f(x)) cannot be laundered into verified_theorems
+        refl = prove_algebraic_identity("x + 1", "x + 1")
+        with self.assertRaises(ValueError):
+            lib.admit_verified_theorem("refl", BinaryOp("add", Var(0, "x", DIMLESS), Const(1, DIMLESS)), refl)
+
+        # Genuine matching theorem IS admitted
+        good_cert = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")
+        u_expr = BinaryOp(
+            "div",
+            BinaryOp("sub", BinaryOp("mul", Var(0, "x", DIMLESS), Var(0, "x", DIMLESS)), Const(1, DIMLESS)),
+            BinaryOp("sub", Var(0, "x", DIMLESS), Const(1, DIMLESS)),
+        )
+        entry = lib.admit_verified_theorem("rem_sing", u_expr, good_cert)
+        self.assertEqual(entry["status"], "PROVED_CONDITIONAL_DOMAIN")
+        self.assertEqual(len(lib.verified_theorems), 1)
+
+    def test_p0_3_import_missing_status_or_proof_quarantined(self):
+        lib = ScienceLibrary()
+        good_cert = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")
+        u_expr = BinaryOp(
+            "div",
+            BinaryOp("sub", BinaryOp("mul", Var(0, "x", DIMLESS), Var(0, "x", DIMLESS)), Const(1, DIMLESS)),
+            BinaryOp("sub", Var(0, "x", DIMLESS), Const(1, DIMLESS)),
+        )
+        lib.admit_verified_theorem("rem_sing", u_expr, good_cert)
+
+        # 1. Delete status -> must quarantine into pending_verification, NEVER PROVED_UNCONDITIONAL
+        d1 = lib.to_dict()
+        del d1["verified_theorems"][0]["status"]
+        lib1 = ScienceLibrary.from_dict(d1)
+        self.assertEqual(len(lib1.verified_theorems), 0)
+        self.assertEqual(len(lib1.pending_verification), 1)
+        self.assertEqual(lib1.pending_verification[0]["status"], "UNVERIFIED")
+
+        # 2. Delete proof_record -> must quarantine into pending_verification
+        d2 = lib.to_dict()
+        del d2["verified_theorems"][0]["proof_record"]
+        lib2 = ScienceLibrary.from_dict(d2)
+        self.assertEqual(len(lib2.verified_theorems), 0)
+        self.assertEqual(len(lib2.pending_verification), 1)
+        self.assertEqual(lib2.pending_verification[0]["status"], "UNVERIFIED")
+
+    def test_p0_4_nan_inf_degenerate_ood_rejected(self):
+        lib = ScienceLibrary()
+        x_var = Var(0, "u0", DIMLESS)
+        X_ok = np.linspace(0.2, 2.0, 8)[:, None]
+        y_ok = X_ok[:, 0]
+
+        for kwargs in (
+            {"X_ood": X_ok, "y_ood": np.full(8, np.nan), "noise_sigma": 1e-3, "delta_mdl_bits": 7.0},
+            {"X_ood": np.full((8, 1), np.inf), "y_ood": y_ok, "noise_sigma": 1e-3, "delta_mdl_bits": 7.0},
+            {"X_ood": X_ok, "y_ood": y_ok, "noise_sigma": float("nan"), "delta_mdl_bits": 7.0},
+            {"X_ood": X_ok, "y_ood": y_ok, "noise_sigma": 1e-3, "delta_mdl_bits": float("nan")},
+            {"X_ood": np.ones((8, 1)), "y_ood": np.ones(8), "noise_sigma": 1e-3, "delta_mdl_bits": 7.0},
+        ):
+            with self.subTest(kwargs=list(kwargs.keys())):
+                with self.assertRaises(ValueError):
+                    lib.admit_validated_law("bad_ood", x_var, target_dim=DIMLESS, **kwargs)
+        self.assertEqual(len(lib.validated_laws), 0)
+
+    def test_p0_5_extrapolated_ood_rejects_taylor_and_no_mdl_floor(self):
+        from rinko.science.audit import _run_ood_regime_breakdown_control
+
+        ctrl = _run_ood_regime_breakdown_control(727)
+        self.assertTrue(ctrl["passed"])
+        self.assertTrue(ctrl["extrapolated_ood_rejected"])
+
+        audit_src = Path("rinko/science/audit.py").read_text(encoding="utf-8")
+        self.assertNotIn("max(6.5", audit_src)
+        self.assertNotIn("hash(", audit_src)
+
+    def test_cross_process_hashseed_reproducibility(self):
+        env1 = dict(os.environ, PYTHONHASHSEED="1")
+        env2 = dict(os.environ, PYTHONHASHSEED="987654")
+        out1 = subprocess.check_output(
+            [sys.executable, "-B", "-m", "studies.science_audit"],
+            env=env1,
+            text=True,
+        )
+        out2 = subprocess.check_output(
+            [sys.executable, "-B", "-m", "studies.science_audit"],
+            env=env2,
+            text=True,
+        )
+        r1 = json.loads(out1)
+        r2 = json.loads(out2)
+        self.assertEqual(r1["reproducibility_digest"], r2["reproducibility_digest"])
+        l1 = {k: v for k, v in r1["ledger"].items() if k != "consolidation_ms"}
+        l2 = {k: v for k, v in r2["ledger"].items() if k != "consolidation_ms"}
+        self.assertEqual(l1, l2)
+        self.assertEqual(
+            [t["seed_used"] for t in r1["transfer"]["tasks"]],
+            [t["seed_used"] for t in r2["transfer"]["tasks"]],
+        )
+
+    def test_dependency_invalidation_cascade_and_evolution(self):
+        lib = ScienceLibrary()
+        u0 = Var(0, "u0", DIMLESS)
+        X = np.linspace(0.2, 2.0, 10)[:, None]
+        lib.admit_validated_law(
+            "law_a",
+            u0,
+            X_ood=X,
+            y_ood=X[:, 0],
+            noise_sigma=1e-3,
+            delta_mdl_bits=10.0,
+            target_dim=DIMLESS,
+        )
+        lib.admit_validated_law(
+            "law_b",
+            BinaryOp("mul", Const(2, DIMLESS), u0),
+            X_ood=X,
+            y_ood=2.0 * X[:, 0],
+            noise_sigma=1e-3,
+            delta_mdl_bits=10.0,
+            target_dim=DIMLESS,
+            depends_on=("law:law_a",),
+        )
+        res = lib.invalidate_knowledge("law_a", reason="refuted_by_audit")
+        self.assertEqual(res["removed_laws"], 1)
+        self.assertEqual(res["quarantined_dependents"], 1)
+        self.assertEqual(len(lib.validated_laws), 0)
+        self.assertEqual(len(lib.pending_verification), 1)
+        self.assertEqual(lib.pending_verification[0]["status"], "NEEDS_REVERIFICATION")
+
+        curiosity = CuriosityEngine()
+        agenda = curiosity.propose_agenda(lib)
+        self.assertTrue(any(q.kind == "DEPENDENCY_REVERIFICATION" for q in agenda))
+
+        evo = EvolutionEvaluator().run_longitudinal_evaluation(seed=727)
+        self.assertEqual(evo["metrics"]["false_knowledge_admission_rate"], 0.0)
+        self.assertGreaterEqual(evo["metrics"]["cascade_quarantine_latency_steps"], 1)
 
 
 if __name__ == "__main__":

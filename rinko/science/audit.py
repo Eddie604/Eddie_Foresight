@@ -1,8 +1,9 @@
-"""Clean-slate, zero-leakage, negative-controlled full-cost transfer audit."""
+"""Clean-slate, deterministic, zero-leakage, negative-controlled multi-family transfer & OOD audit."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import math
 from time import perf_counter
 from typing import Any, Callable, Sequence
@@ -10,28 +11,48 @@ from typing import Any, Callable, Sequence
 import numpy as np
 import sympy as sp
 
-from .ast_dsl import BinaryOp, ConceptCall, Const, Expr, TypedEnumerator, UnaryOp, Var, eval_expr, infer_dim, to_sympy
+from .ast_dsl import BinaryOp, ConceptCall, Const, Expr, TypedEnumerator, UnaryOp, Var, eval_expr
 from .library import ScienceLibrary
 from .physics import discover_pareto_symbolic
-from .proposer import parse_safe_expr
 from .units import (
     ACCELERATION,
+    CHARGE,
+    COULOMB_K,
     DIMLESS,
     ENERGY,
+    FORCE,
     FREQUENCY,
     LENGTH,
     MASS,
     PRESSURE,
+    RESISTANCE,
     SPEED_C,
     SPRING_K,
     TEMP,
     TIME,
     VELOCITY,
+    VOLTAGE,
     VOLUME,
     Dimension,
     VarSpec,
     buckingham_pi,
 )
+
+
+def stable_seed(base_seed: int, tag: str) -> int:
+    """Process-independent deterministic 32-bit seed derived via SHA-256 (immune to PYTHONHASHSEED)."""
+    digest = hashlib.sha256(f"{int(base_seed)}:{tag}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big")
+
+
+def dataset_fingerprint(X: np.ndarray, y: np.ndarray) -> str:
+    """Deterministic SHA-256 fingerprint of sampled (X, y) arrays."""
+    Xa = np.round(np.asarray(X, dtype=np.float64), 10)
+    ya = np.round(np.asarray(y, dtype=np.float64), 10)
+    h = hashlib.sha256()
+    h.update(Xa.tobytes())
+    h.update(ya.tobytes())
+    return h.hexdigest()[:16]
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +63,8 @@ class AuditTask:
     target_dim: Dimension
     fn: Callable[[np.ndarray], np.ndarray]
     dimless_sympy: str
-    ast_builder: Callable[[], Expr] | None = None
+    ood_bounds: tuple[tuple[float, float], ...] | None = None
+    family: str = "general"
 
 
 def _canon_sympy_str(expr_str: str) -> str:
@@ -54,7 +76,6 @@ def _assert_zero_leakage(source_tasks: Sequence[AuditTask], target_tasks: Sequen
     t_canons = {_canon_sympy_str(t.dimless_sympy) for t in target_tasks}
     overlap = s_canons.intersection(t_canons)
 
-    # Also verify no target formula appears as a strict/improper subexpression of any source formula
     subtree_hit = False
     for st in source_tasks:
         s_sp = sp.simplify(sp.sympify(st.dimless_sympy))
@@ -73,22 +94,38 @@ def _assert_zero_leakage(source_tasks: Sequence[AuditTask], target_tasks: Sequen
     }
 
 
+def _sample_from_bounds(
+    rng: np.random.Generator,
+    bounds_list: Sequence[tuple[float, float]],
+    n_samples: int,
+) -> np.ndarray:
+    return np.column_stack([rng.uniform(lo, hi, size=n_samples) for lo, hi in bounds_list])
+
+
 def _solve_task_counted(
     task: AuditTask,
     *,
     concepts: Sequence[ConceptCall],
-    rng: np.random.Generator,
+    base_seed: int,
+    seed_tag: str,
     max_depth: int = 3,
     max_candidates: int = 4000,
     shuffle_y: bool = False,
 ) -> dict[str, Any]:
+    task_seed = stable_seed(base_seed, seed_tag)
+    rng = np.random.default_rng(task_seed)
+
     n_train = 24
     n_test = 24
-    X_train = np.column_stack([rng.uniform(v.bounds[0], v.bounds[1], size=n_train) for v in task.var_specs])
+    train_bounds = [v.bounds for v in task.var_specs]
+    test_bounds = list(task.ood_bounds) if task.ood_bounds is not None else train_bounds
+
+    X_train = _sample_from_bounds(rng, train_bounds, n_train)
     y_train = task.fn(X_train)
     if shuffle_y:
         y_train = rng.permutation(y_train)
-    X_test = np.column_stack([rng.uniform(v.bounds[0], v.bounds[1], size=n_test) for v in task.var_specs])
+
+    X_test = _sample_from_bounds(rng, test_bounds, n_test)
     y_test = task.fn(X_test)
 
     t0 = perf_counter()
@@ -107,7 +144,6 @@ def _solve_task_counted(
     elapsed_ms = (perf_counter() - t0) * 1000.0
     evals_used = int((res.extra or {}).get("enumerator_evals", 0))
 
-    # Evaluate discovered formula strictly on unseen (X_test, y_test)
     rel_rmse = float("inf")
     if res.status == "DISCOVERED" and res.ast_expr is not None:
         pred_test = eval_expr(res.ast_expr, X_test)
@@ -118,6 +154,10 @@ def _solve_task_counted(
     solved = bool(np.isfinite(rel_rmse) and rel_rmse < 1e-3)
     return {
         "task_id": task.id,
+        "family": task.family,
+        "seed_used": task_seed,
+        "train_sha256": dataset_fingerprint(X_train, y_train),
+        "test_sha256": dataset_fingerprint(X_test, y_test),
         "solved": solved,
         "test_rel_rmse": round(rel_rmse, 6) if np.isfinite(rel_rmse) else None,
         "evals": evals_used,
@@ -126,77 +166,216 @@ def _solve_task_counted(
         "discovered": res.sympy_expr if res.status == "DISCOVERED" else None,
         "parsed_expr": res.ast_expr,
         "dimless_ast": res.dimless_ast,
-        "delta_mdl": (
-            max(0.0, sorted(p.mdl_score for p in res.pareto_frontier)[1] - sorted(p.mdl_score for p in res.pareto_frontier)[0])
-            if len(res.pareto_frontier) >= 2
-            else 8.0
-        ),
+        "delta_mdl": float(res.delta_mdl_bits),
     }
 
 
 def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditTask]]:
-    v_spec = VarSpec("v", VELOCITY, (0.15, 0.70))
-    c_spec = VarSpec("c", SPEED_C, (1.05, 1.80))
+    # Family A: Lorentz/wave metric (1 - u^2), train on moderate v/c, extrapolate OOD to high v/c
+    v_train = VarSpec("v", VELOCITY, (0.15, 0.55))
+    c_train = VarSpec("c", SPEED_C, (1.15, 1.85))
+    v_ood = (0.58, 0.85)
+    c_ood = (1.02, 1.25)
+
+    # Family B: Harmonic / saturation composition u / (1 + u), train on moderate ratios, extrapolate OOD
+    r1_train = VarSpec("R1", RESISTANCE, (1.0, 3.0))
+    r2_train = VarSpec("R2", RESISTANCE, (0.25, 1.20))
+    r1_ood = (0.6, 1.2)
+    r2_ood = (1.6, 4.2)
+
+    m1_train = VarSpec("m1", MASS, (1.0, 3.0))
+    m2_train = VarSpec("m2", MASS, (0.25, 1.20))
+    m1_ood = (0.6, 1.2)
+    m2_ood = (1.6, 4.2)
 
     sources = [
+        # Family A (3 sources)
         AuditTask(
             "src_lorentz_poly",
             "洛伦兹度规缩并 E0 * (1 - (v/c)^2)",
-            (VarSpec("E0", ENERGY, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), c_train, v_train),
             ENERGY,
             lambda X: X[:, 0] * (1.0 - (X[:, 2] / X[:, 1]) ** 2),
             "1 - u0**2",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
         ),
         AuditTask(
             "src_length_contraction",
             "洛伦兹长度收缩 L0 * sqrt(1 - (v/c)^2)",
-            (VarSpec("L0", LENGTH, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("L0", LENGTH, (0.5, 2.5)), c_train, v_train),
             LENGTH,
             lambda X: X[:, 0] * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2),
             "sqrt(1 - u0**2)",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
         ),
         AuditTask(
             "src_inv_metric",
             "逆度规因子 f0 / (1 - (v/c)^2)",
-            (VarSpec("f0", FREQUENCY, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("f0", FREQUENCY, (0.5, 2.5)), c_train, v_train),
             FREQUENCY,
             lambda X: X[:, 0] / (1.0 - (X[:, 2] / X[:, 1]) ** 2),
             "1 / (1 - u0**2)",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
+        ),
+        # Family B (3 sources): u0 = R2/R1 or m2/m1 -> u0 / (1 + u0)
+        AuditTask(
+            "src_voltage_divider",
+            "分压传输比 V0 * R2 / (R1 + R2)",
+            (VarSpec("V0", VOLTAGE, (0.5, 2.5)), r1_train, r2_train),
+            VOLTAGE,
+            lambda X: X[:, 0] * (X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1])),
+            "u0 / (1 + u0)",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "src_divider_sq",
+            "分压功率耦合 E0 * (R2 / (R1 + R2))^2",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), r1_train, r2_train),
+            ENERGY,
+            lambda X: X[:, 0] * ((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))) ** 2,
+            "(u0 / (1 + u0))**2",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "src_reduced_mass_scale",
+            "折合惯量耦合 E0 * (1 + m2 / (m1 + m2))",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), m1_train, m2_train),
+            ENERGY,
+            lambda X: X[:, 0] * (1.0 + (X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))),
+            "1 + u0 / (1 + u0)",
+            ood_bounds=((2.6, 4.5), m1_ood, m2_ood),
+            family="harmonic_saturation",
         ),
     ]
 
     targets = [
+        # Family A targets (5)
         AuditTask(
             "tgt_time_dilation",
             "时间膨胀 t0 / sqrt(1 - (v/c)^2)",
-            (VarSpec("t0", TIME, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("t0", TIME, (0.5, 2.5)), c_train, v_train),
             TIME,
             lambda X: X[:, 0] / np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2),
             "1 / sqrt(1 - u0**2)",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
         ),
         AuditTask(
             "tgt_waveguide_shift",
             "波导群速度偏移 c * (1 - sqrt(1 - (fc/f)^2))",
-            (c_spec, VarSpec("f", FREQUENCY, (1.05, 1.80)), VarSpec("fc", FREQUENCY, (0.15, 0.70))),
+            (c_train, VarSpec("f", FREQUENCY, (1.15, 1.85)), VarSpec("fc", FREQUENCY, (0.15, 0.55))),
             VELOCITY,
             lambda X: X[:, 0] * (1.0 - np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2)),
             "1 - sqrt(1 - u0**2)",
+            ood_bounds=(c_ood, (1.02, 1.25), (0.58, 0.85)),
+            family="lorentz_metric",
         ),
         AuditTask(
             "tgt_rel_factor_prod",
             "相对论耦合因子 E0 * (v/c) * sqrt(1 - (v/c)^2)",
-            (VarSpec("E0", ENERGY, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), c_train, v_train),
             ENERGY,
             lambda X: X[:, 0] * (X[:, 2] / X[:, 1]) * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2),
             "u0 * sqrt(1 - u0**2)",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
         ),
         AuditTask(
             "tgt_sq_inv_metric",
             "高阶度规耦合 E0 * (v/c) / (1 - (v/c)^2)^2",
-            (VarSpec("E0", ENERGY, (0.5, 3.0)), c_spec, v_spec),
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), c_train, v_train),
             ENERGY,
             lambda X: X[:, 0] * (X[:, 2] / X[:, 1]) / ((1.0 - (X[:, 2] / X[:, 1]) ** 2) ** 2),
             "u0 / (1 - u0**2)**2",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
+        ),
+        AuditTask(
+            "tgt_rel_kinetic_factor",
+            "相对论动能因子 E0 * (1 / sqrt(1 - (v/c)^2) - 1)",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), c_train, v_train),
+            ENERGY,
+            lambda X: X[:, 0] * (1.0 / np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2) - 1.0),
+            "1 / sqrt(1 - u0**2) - 1",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="lorentz_metric",
+        ),
+        # Family B targets (5)
+        AuditTask(
+            "tgt_harmonic_sqrt_prod",
+            "饱和平方根耦合 E0 * (R2/R1) * sqrt(R2 / (R1 + R2))",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), r1_train, r2_train),
+            ENERGY,
+            lambda X: X[:, 0] * (X[:, 2] / X[:, 1]) * np.sqrt((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))),
+            "u0 * sqrt(u0 / (1 + u0))",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "tgt_hill_attenuator",
+            "级联衰减因子 V0 / (1 + sqrt(R2 / (R1 + R2)))",
+            (VarSpec("V0", VOLTAGE, (0.5, 2.5)), r1_train, r2_train),
+            VOLTAGE,
+            lambda X: X[:, 0] / (1.0 + np.sqrt((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1])))),
+            "1 / (1 + sqrt(u0 / (1 + u0)))",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "tgt_harmonic_complement_sqrt",
+            "补余饱和平方根 L0 * (1 - sqrt(m2 / (m1 + m2)))",
+            (VarSpec("L0", LENGTH, (0.5, 2.5)), m1_train, m2_train),
+            LENGTH,
+            lambda X: X[:, 0] * (1.0 - np.sqrt((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1])))),
+            "1 - sqrt(u0 / (1 + u0))",
+            ood_bounds=((2.6, 4.5), m1_ood, m2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "tgt_harmonic_inv_sqrt",
+            "逆饱和平方根耦合 f0 / sqrt(R2 / (R1 + R2))",
+            (VarSpec("f0", FREQUENCY, (0.5, 2.5)), r1_train, r2_train),
+            FREQUENCY,
+            lambda X: X[:, 0] / np.sqrt((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))),
+            "1 / sqrt(u0 / (1 + u0))",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        AuditTask(
+            "tgt_harmonic_var_prod",
+            "双边饱和方差 E0 * (R2/(R1+R2)) * (1 - R2/(R1+R2))",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), r1_train, r2_train),
+            ENERGY,
+            lambda X: X[:, 0] * ((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))) * (1.0 - (X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))),
+            "(u0 / (1 + u0)) * (1 - u0 / (1 + u0))",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="harmonic_saturation",
+        ),
+        # Cross-family compositional targets (2)
+        AuditTask(
+            "tgt_comp_lorentz_of_harmonic",
+            "跨结构复合 E0 * sqrt(1 - (R2 / (R1 + R2))^2)",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), r1_train, r2_train),
+            ENERGY,
+            lambda X: X[:, 0] * np.sqrt(1.0 - ((X[:, 2] / X[:, 1]) / (1.0 + (X[:, 2] / X[:, 1]))) ** 2),
+            "sqrt(1 - (u0 / (1 + u0))**2)",
+            ood_bounds=((2.6, 4.5), r1_ood, r2_ood),
+            family="cross_family_composition",
+        ),
+        AuditTask(
+            "tgt_comp_harmonic_of_lorentz",
+            "跨结构复合 E0 * sqrt(1-(v/c)^2) / (1 + sqrt(1-(v/c)^2))",
+            (VarSpec("E0", ENERGY, (0.5, 2.5)), c_train, v_train),
+            ENERGY,
+            lambda X: X[:, 0] * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2) / (1.0 + np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2)),
+            "sqrt(1 - u0**2) / (1 + sqrt(1 - u0**2))",
+            ood_bounds=((2.6, 4.5), c_ood, v_ood),
+            family="cross_family_composition",
         ),
     ]
 
@@ -204,29 +383,93 @@ def _build_audit_suites() -> tuple[list[AuditTask], list[AuditTask], list[AuditT
         AuditTask(
             "alien_hooke",
             "胡克弹性势能 0.5 * k * x^2",
-            (VarSpec("k", SPRING_K, (0.5, 4.0)), VarSpec("x", LENGTH, (0.5, 4.0))),
+            (VarSpec("k", SPRING_K, (0.5, 3.0)), VarSpec("x", LENGTH, (0.5, 3.0))),
             ENERGY,
             lambda X: 0.5 * X[:, 0] * (X[:, 1] ** 2),
             "0.5",
+            ood_bounds=((3.5, 6.0), (3.5, 6.0)),
+            family="alien_mechanics",
         ),
         AuditTask(
             "alien_ideal_gas",
             "理想气体压强 N * k_B * T / V",
-            (VarSpec("N", DIMLESS, (1.0, 5.0)), VarSpec("k_B", ENERGY / TEMP, (0.5, 2.0)), VarSpec("T", TEMP, (1.0, 4.0)), VarSpec("V", VOLUME, (0.5, 3.0))),
+            (VarSpec("N", DIMLESS, (1.0, 4.0)), VarSpec("k_B", ENERGY / TEMP, (0.5, 1.5)), VarSpec("T", TEMP, (1.0, 3.0)), VarSpec("V", VOLUME, (0.8, 2.5))),
             PRESSURE,
             lambda X: X[:, 0] * X[:, 1] * X[:, 2] / X[:, 3],
             "1",
+            ood_bounds=((4.5, 8.0), (1.6, 3.0), (3.5, 6.0), (2.6, 5.0)),
+            family="alien_thermo",
         ),
         AuditTask(
             "alien_pendulum",
             "单摆周期 2*pi*sqrt(L/g)",
-            (VarSpec("m", MASS, (0.5, 3.0)), VarSpec("L", LENGTH, (0.5, 4.0)), VarSpec("g", ACCELERATION, (5.0, 15.0))),
+            (VarSpec("m", MASS, (0.5, 2.5)), VarSpec("L", LENGTH, (0.5, 3.0)), VarSpec("g", ACCELERATION, (5.0, 12.0))),
             TIME,
             lambda X: 2.0 * math.pi * np.sqrt(X[:, 1] / X[:, 2]),
             "2*pi",
+            ood_bounds=((2.8, 5.0), (3.5, 7.0), (13.0, 22.0)),
+            family="alien_mechanics",
+        ),
+        AuditTask(
+            "alien_coulomb",
+            "库仑静电力 k_e * q1 * q2 / r^2",
+            (VarSpec("k_e", COULOMB_K, (1.0, 3.0)), VarSpec("q1", CHARGE, (0.5, 2.0)), VarSpec("q2", CHARGE, (0.5, 2.0)), VarSpec("r", LENGTH, (1.0, 3.0))),
+            FORCE,
+            lambda X: X[:, 0] * X[:, 1] * X[:, 2] / (X[:, 3] ** 2),
+            "1",
+            ood_bounds=((3.5, 6.0), (2.5, 5.0), (2.5, 5.0), (3.5, 7.0)),
+            family="alien_em",
         ),
     ]
     return sources, targets, aliens
+
+
+def _run_ood_regime_breakdown_control(seed: int) -> dict[str, Any]:
+    """Negative Control D: Verify low-velocity Taylor law passes IID holdout yet FAILS extrapolated OOD."""
+    rng = np.random.default_rng(stable_seed(seed, "ctrl_ood_breakdown"))
+    specs = (VarSpec("E0", ENERGY, (0.5, 2.5)), VarSpec("c", SPEED_C, (1.2, 1.8)), VarSpec("v", VELOCITY, (0.02, 0.12)))
+
+    # True relativistic E0 * sqrt(1 - (v/c)^2); candidate Taylor approx E0 * (1 - 0.5*(v/c)^2)
+    def true_fn(X: np.ndarray) -> np.ndarray:
+        return X[:, 0] * np.sqrt(1.0 - (X[:, 2] / X[:, 1]) ** 2)
+
+    u0 = Var(0, "u0", DIMLESS)
+    taylor_dimless = BinaryOp("sub", Const(1, DIMLESS), BinaryOp("mul", Const(0.5, DIMLESS), UnaryOp("sq", u0)))
+    buck = buckingham_pi(specs, ENERGY)
+
+    X_iid = _sample_from_bounds(rng, [v.bounds for v in specs], 24)
+    y_iid = true_fn(X_iid)
+    Pi_iid = buck.transform_X(X_iid)
+    yt_iid = buck.transform_y(X_iid, y_iid)
+    pred_iid = eval_expr(taylor_dimless, Pi_iid)
+    mse_iid = float(np.mean((yt_iid - pred_iid) ** 2))
+
+    # Extrapolated high-velocity OOD: v/c in [0.55, 0.85]
+    X_extrap = _sample_from_bounds(rng, [(2.5, 4.5), (1.02, 1.25), (0.65, 0.86)], 24)
+    y_extrap = true_fn(X_extrap)
+    Pi_extrap = buck.transform_X(X_extrap)
+    yt_extrap = buck.transform_y(X_extrap, y_extrap)
+
+    lib_test = ScienceLibrary()
+    rejected_extrap = False
+    try:
+        lib_test.admit_validated_law(
+            "taylor_approx",
+            taylor_dimless,
+            X_ood=Pi_extrap,
+            y_ood=yt_extrap,
+            noise_sigma=1e-3,
+            delta_mdl_bits=10.0,
+            target_dim=DIMLESS,
+        )
+    except ValueError:
+        rejected_extrap = True
+
+    return {
+        "iid_mse": round(mse_iid, 9),
+        "extrapolated_ood_rejected": rejected_extrap,
+        "passed": bool(mse_iid < 1e-4 and rejected_extrap and len(lib_test.validated_laws) == 0),
+    }
 
 
 def run_transfer_audit(
@@ -238,7 +481,7 @@ def run_transfer_audit(
     max_depth: int = 3,
     max_candidates: int = 4000,
 ) -> dict[str, Any]:
-    """Execute symmetric, zero-leakage, negative-controlled full-cost transfer audit."""
+    """Execute deterministic, zero-leakage, negative-controlled multi-family transfer audit."""
     def_src, def_tgt, def_alien = _build_audit_suites()
     sources = list(source_tasks or def_src)
     targets = list(target_tasks or def_tgt)
@@ -247,20 +490,31 @@ def run_transfer_audit(
     # 1. Zero-leakage assertion
     leakage = _assert_zero_leakage(sources, targets)
 
-    rng = np.random.default_rng(seed)
     sample_unit_cost = 0.25
     eval_unit_cost = 0.005
     failure_penalty = 20.0
 
-    # 2. Source phase: solve from scratch + OOD validate + Wake-Sleep consolidate
+    # 2. Source phase: solve from scratch + extrapolated OOD validate + Wake-Sleep consolidate
     lib = ScienceLibrary()
     source_records = []
+    rejected_laws = []
     source_total_cost = 0.0
     for st in sources:
-        rec = _solve_task_counted(st, concepts=(), rng=rng, max_depth=max_depth, max_candidates=max_candidates)
-        # OOD holdout validation (24 fresh samples)
-        X_ood = np.column_stack([rng.uniform(v.bounds[0], v.bounds[1], size=24) for v in st.var_specs])
-        y_ood = st.fn(X_ood)
+        rec = _solve_task_counted(
+            st,
+            concepts=(),
+            base_seed=seed,
+            seed_tag=f"src:{st.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
+        ood_rng = np.random.default_rng(stable_seed(seed, f"src_ood:{st.id}"))
+        ood_bounds = list(st.ood_bounds) if st.ood_bounds is not None else [v.bounds for v in st.var_specs]
+        X_ood = _sample_from_bounds(ood_rng, ood_bounds, 24)
+        # Apply 2x measurement noise shift on OOD regime
+        y_clean = st.fn(X_ood)
+        ood_noise_scale = 2e-4 * max(1.0, float(np.std(y_clean)))
+        y_ood = y_clean + ood_rng.normal(0.0, ood_noise_scale, size=len(y_clean))
         ood_cost = 24 * sample_unit_cost
         admitted_law = False
         if rec["dimless_ast"] is not None:
@@ -273,19 +527,25 @@ def run_transfer_audit(
                     rec["dimless_ast"],
                     X_ood=Pi_ood,
                     y_ood=y_tilde_ood,
-                    noise_sigma=1e-4 * max(1.0, float(np.std(y_tilde_ood))),
-                    delta_mdl_bits=max(6.5, rec["delta_mdl"]),
+                    noise_sigma=max(1e-4, 2e-4 * max(1.0, float(np.std(y_tilde_ood)))),
+                    delta_mdl_bits=rec["delta_mdl"],
                     target_dim=DIMLESS,
                 )
                 admitted_law = True
-            except ValueError:
+            except ValueError as exc:
                 admitted_law = False
+                rejected_laws.append({"id": st.id, "delta_mdl": round(rec["delta_mdl"], 3), "reason": str(exc)})
         task_cost = rec["train_samples"] * sample_unit_cost + ood_cost + rec["evals"] * eval_unit_cost
         source_total_cost += task_cost
         source_records.append(
             {
                 "id": st.id,
+                "family": st.family,
+                "seed_used": rec["seed_used"],
+                "train_sha256": rec["train_sha256"],
+                "ood_sha256": dataset_fingerprint(X_ood, y_ood),
                 "solved": rec["solved"],
+                "delta_mdl_bits": round(rec["delta_mdl"], 3),
                 "admitted_to_validated_laws": admitted_law,
                 "evals": rec["evals"],
                 "cost": round(task_cost, 3),
@@ -295,30 +555,58 @@ def run_transfer_audit(
     t_con = perf_counter()
     admitted_concepts = lib.wake_sleep_consolidate()
     consolidate_ms = (perf_counter() - t_con) * 1000.0
-    consolidation_cost = 0.5 * len(sources)  # measured consolidation overhead
+    consolidation_cost = 0.5 * len(sources)
 
-    # 3. Target phase: STRICT SYMMETRY (identical max_depth, max_candidates, no stop_on_y)
+    # 3. Target phase: STRICT SYMMETRY (identical max_depth, max_candidates, deterministic SHA-256 seed)
     baseline_rows = []
     transfer_rows = []
     for tt in targets:
-        b_rec = _solve_task_counted(tt, concepts=(), rng=np.random.default_rng(seed + hash(tt.id) % 1000), max_depth=max_depth, max_candidates=max_candidates)
-        t_rec = _solve_task_counted(tt, concepts=lib.as_calls(), rng=np.random.default_rng(seed + hash(tt.id) % 1000), max_depth=max_depth, max_candidates=max_candidates)
+        b_rec = _solve_task_counted(
+            tt,
+            concepts=(),
+            base_seed=seed,
+            seed_tag=f"tgt:{tt.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
+        t_rec = _solve_task_counted(
+            tt,
+            concepts=lib.as_calls(),
+            base_seed=seed,
+            seed_tag=f"tgt:{tt.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
         baseline_rows.append(b_rec)
         transfer_rows.append(t_rec)
+
+    def _row_cost(r: dict[str, Any]) -> float:
+        return r["train_samples"] * sample_unit_cost + r["evals"] * eval_unit_cost + (0.0 if r["solved"] else failure_penalty)
 
     def _summarize_group(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         solved = sum(1 for r in rows if r["solved"])
         evals = sum(r["evals"] for r in rows)
-        samples = sum(r["train_samples"] for r in rows)
-        penalties = sum(0.0 if r["solved"] else failure_penalty for r in rows)
-        cost = samples * sample_unit_cost + evals * eval_unit_cost + penalties
+        cost = sum(_row_cost(r) for r in rows)
         return {
             "solved": solved,
             "total": len(rows),
             "evals": evals,
             "cost": round(cost, 3),
             "tasks": [
-                {k: r[k] for k in ("task_id", "solved", "test_rel_rmse", "evals", "discovered")}
+                {
+                    k: r[k]
+                    for k in (
+                        "task_id",
+                        "family",
+                        "seed_used",
+                        "train_sha256",
+                        "test_sha256",
+                        "solved",
+                        "test_rel_rmse",
+                        "evals",
+                        "discovered",
+                    )
+                }
                 for r in rows
             ],
         }
@@ -326,9 +614,31 @@ def run_transfer_audit(
     base_sum = _summarize_group(baseline_rows)
     trans_sum = _summarize_group(transfer_rows)
 
-    # 4. Negative Control A: Shuffled-Y (must solve 0 targets in both baseline & transfer)
-    shuf_base = [_solve_task_counted(tt, concepts=(), rng=np.random.default_rng(seed + 11), max_depth=max_depth, max_candidates=max_candidates, shuffle_y=True) for tt in targets]
-    shuf_trans = [_solve_task_counted(tt, concepts=lib.as_calls(), rng=np.random.default_rng(seed + 11), max_depth=max_depth, max_candidates=max_candidates, shuffle_y=True) for tt in targets]
+    # 4. Negative Control A: Shuffled-Y
+    shuf_base = [
+        _solve_task_counted(
+            tt,
+            concepts=(),
+            base_seed=seed,
+            seed_tag=f"shuf:{tt.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+            shuffle_y=True,
+        )
+        for tt in targets
+    ]
+    shuf_trans = [
+        _solve_task_counted(
+            tt,
+            concepts=lib.as_calls(),
+            base_seed=seed,
+            seed_tag=f"shuf:{tt.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+            shuffle_y=True,
+        )
+        for tt in targets
+    ]
     shuf_base_solved = sum(1 for r in shuf_base if r["solved"])
     shuf_trans_solved = sum(1 for r in shuf_trans if r["solved"])
     ctrl_shuffled = {
@@ -337,7 +647,7 @@ def run_transfer_audit(
         "passed": (shuf_base_solved == 0 and shuf_trans_solved == 0),
     }
 
-    # 5. Negative Control B: Random Distractor Concepts (same count & arity, useless formulas)
+    # 5. Negative Control B: Random Distractor Concepts
     u0 = Var(0, "u0", DIMLESS)
     distractor_bodies = [
         UnaryOp("sin", BinaryOp("mul", Const(3, DIMLESS), u0)),
@@ -348,7 +658,17 @@ def run_transfer_audit(
         ConceptCall(f"rand_{i}", (u0,), distractor_bodies[i % len(distractor_bodies)], (DIMLESS,), DIMLESS)
         for i in range(n_rand)
     )
-    rand_rows = [_solve_task_counted(tt, concepts=rand_calls, rng=np.random.default_rng(seed + hash(tt.id) % 1000), max_depth=max_depth, max_candidates=max_candidates) for tt in targets]
+    rand_rows = [
+        _solve_task_counted(
+            tt,
+            concepts=rand_calls,
+            base_seed=seed,
+            seed_tag=f"tgt:{tt.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
+        for tt in targets
+    ]
     rand_sum = _summarize_group(rand_rows)
     ctrl_random = {
         "random_evals": rand_sum["evals"],
@@ -358,9 +678,29 @@ def run_transfer_audit(
         "passed": (rand_sum["evals"] >= base_sum["evals"] and trans_sum["solved"] >= rand_sum["solved"]),
     }
 
-    # 6. Negative Control C: Alien Full-Solve (Hooke, Ideal Gas, Pendulum)
-    alien_base_rows = [_solve_task_counted(at, concepts=(), rng=np.random.default_rng(seed + 99 + idx), max_depth=max_depth, max_candidates=max_candidates) for idx, at in enumerate(aliens)]
-    alien_lib_rows = [_solve_task_counted(at, concepts=lib.as_calls(), rng=np.random.default_rng(seed + 99 + idx), max_depth=max_depth, max_candidates=max_candidates) for idx, at in enumerate(aliens)]
+    # 6. Negative Control C: Alien Full-Solve
+    alien_base_rows = [
+        _solve_task_counted(
+            at,
+            concepts=(),
+            base_seed=seed,
+            seed_tag=f"alien:{at.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
+        for at in aliens
+    ]
+    alien_lib_rows = [
+        _solve_task_counted(
+            at,
+            concepts=lib.as_calls(),
+            base_seed=seed,
+            seed_tag=f"alien:{at.id}",
+            max_depth=max_depth,
+            max_candidates=max_candidates,
+        )
+        for at in aliens
+    ]
     alien_base_solved = sum(1 for r in alien_base_rows if r["solved"])
     alien_lib_solved = sum(1 for r in alien_lib_rows if r["solved"])
     alien_eval_overhead = sum(r["evals"] for r in alien_lib_rows) - sum(r["evals"] for r in alien_base_rows)
@@ -373,15 +713,49 @@ def run_transfer_audit(
         "passed": (alien_lib_solved >= alien_base_solved),
     }
 
-    # 7. Full-Lifecycle Cost Ledger & Break-Even Horizon K*
+    # 7. Negative Control D: OOD Regime Breakdown (Taylor approx rejected by extrapolated OOD)
+    ctrl_ood_breakdown = _run_ood_regime_breakdown_control(seed)
+
+    # 8. Full-Lifecycle Cost Ledger & Cumulative Break-Even Curve
     fixed_overhead = source_total_cost + consolidation_cost + alien_overhead_cost
+    cumulative_net_curve: list[dict[str, Any]] = []
+    cum_gross_gain = 0.0
+    empirical_break_even_k: int | None = None
+    for idx, (b_r, t_r) in enumerate(zip(baseline_rows, transfer_rows), start=1):
+        cum_gross_gain += _row_cost(b_r) - _row_cost(t_r)
+        net_at_k = cum_gross_gain - fixed_overhead
+        if empirical_break_even_k is None and net_at_k > 0:
+            empirical_break_even_k = idx
+        cumulative_net_curve.append(
+            {
+                "k_targets": idx,
+                "task_id": b_r["task_id"],
+                "family": b_r["family"],
+                "cumulative_gross_gain": round(cum_gross_gain, 3),
+                "net_savings": round(net_at_k, 3),
+            }
+        )
+
     per_target_gain = (base_sum["cost"] - trans_sum["cost"]) / max(1, len(targets))
     net_savings = (base_sum["cost"] - trans_sum["cost"]) - fixed_overhead
     break_even_k = (
-        math.ceil(fixed_overhead / per_target_gain) if per_target_gain > 1e-6 else None
+        empirical_break_even_k
+        if empirical_break_even_k is not None
+        else (math.ceil(fixed_overhead / per_target_gain) if per_target_gain > 1e-6 else None)
     )
 
-    all_controls_ok = ctrl_shuffled["passed"] and ctrl_random["passed"] and ctrl_alien["passed"]
+    all_fps = [
+        *[f"{r['id']}:{r['train_sha256']}:{r['ood_sha256']}" for r in source_records],
+        *[f"{r['task_id']}:{r['train_sha256']}:{r['test_sha256']}" for r in baseline_rows],
+    ]
+    repro_digest = hashlib.sha256("|".join(all_fps).encode("utf-8")).hexdigest()[:24]
+
+    all_controls_ok = (
+        ctrl_shuffled["passed"]
+        and ctrl_random["passed"]
+        and ctrl_alien["passed"]
+        and ctrl_ood_breakdown["passed"]
+    )
     if not all_controls_ok:
         verdict = "INVALID"
     elif (
@@ -396,8 +770,12 @@ def run_transfer_audit(
 
     return {
         "verdict": verdict,
+        "seed": seed,
+        "reproducibility_digest": repro_digest,
         "leakage_check": leakage,
         "admitted_concepts": [c.to_dict() for c in admitted_concepts],
+        "rejected_concepts": list(lib.rejected_concepts_log),
+        "rejected_laws": rejected_laws,
         "source_tasks": source_records,
         "baseline": base_sum,
         "transfer": trans_sum,
@@ -405,6 +783,7 @@ def run_transfer_audit(
             "shuffled_y": ctrl_shuffled,
             "random_concepts": ctrl_random,
             "alien_full_solve": ctrl_alien,
+            "ood_regime_breakdown": ctrl_ood_breakdown,
         },
         "ledger": {
             "source_total_cost": round(source_total_cost, 3),
@@ -417,4 +796,5 @@ def run_transfer_audit(
             "net_savings": round(net_savings, 3),
             "break_even_horizon_k": break_even_k,
         },
+        "cumulative_net_curve": cumulative_net_curve,
     }

@@ -12,6 +12,7 @@ import unittest
 import urllib.request
 
 import numpy as np
+import sympy as sp
 
 from rinko import Rinko
 from rinko.science import (
@@ -187,18 +188,22 @@ class TestM3PhysicsAndVoI(unittest.TestCase):
 
 class TestM4LibraryAndAPI(unittest.TestCase):
     def test_wake_sleep_mdl_admission_and_persistence(self):
-        from rinko.science.math_engine import Certificate
+        from rinko.science.ast_dsl import to_sympy
+        from rinko.science.math_engine import prove_algebraic_identity
 
         lib = ScienceLibrary()
         u0 = Var(0, "u0", DIMLESS)
         u1 = Var(1, "u1", DIMLESS)
         core = UnaryOp("inv", UnaryOp("sqrt", BinaryOp("sub", Const(1, DIMLESS), UnaryOp("sq", BinaryOp("div", u0, u1)))))
-        cert_a = Certificate(status="PROVED_CONDITIONAL_DOMAIN", statement="A", formula="A", engine="z3-tcc", precondition="u1 != 0")
-        cert_b = Certificate(status="PROVED_CONDITIONAL_DOMAIN", statement="B", formula="B", engine="z3-tcc", precondition="u1 != 0")
-        cert_c = Certificate(status="PROVED_CONDITIONAL_DOMAIN", statement="C", formula="C", engine="z3-tcc", precondition="u1 != 0")
-        lib.admit_verified_theorem("task_a", BinaryOp("mul", Var(2, "a", DIMLESS), core), cert_a)
-        lib.admit_verified_theorem("task_b", BinaryOp("mul", Var(2, "b", DIMLESS), core), cert_b)
-        lib.admit_verified_theorem("task_c", BinaryOp("sub", core, Const(1, DIMLESS)), cert_c)
+        ex_a = BinaryOp("mul", Var(2, "a", DIMLESS), core)
+        ex_b = BinaryOp("mul", Var(2, "b", DIMLESS), core)
+        ex_c = BinaryOp("sub", core, Const(1, DIMLESS))
+        cert_a = prove_algebraic_identity(to_sympy(ex_a), sp.sympify("a / sqrt((u1 - u0) * (u1 + u0) / u1**2)"))
+        cert_b = prove_algebraic_identity(to_sympy(ex_b), sp.sympify("b / sqrt((u1 - u0) * (u1 + u0) / u1**2)"))
+        cert_c = prove_algebraic_identity(to_sympy(ex_c), sp.sympify("1 / sqrt((u1 - u0) * (u1 + u0) / u1**2) - 1"))
+        lib.admit_verified_theorem("task_a", ex_a, cert_a)
+        lib.admit_verified_theorem("task_b", ex_b, cert_b)
+        lib.admit_verified_theorem("task_c", ex_c, cert_c)
         admitted = lib.wake_sleep_consolidate()
         self.assertTrue(len(admitted) >= 1)
         self.assertGreater(admitted[0].net_gain_bits, 0.0)

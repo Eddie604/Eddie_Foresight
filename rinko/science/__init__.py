@@ -8,6 +8,7 @@ from typing import Any, Callable, Sequence
 import numpy as np
 
 from .ast_dsl import Expr, eval_expr, expr_to_str
+from .curiosity import CuriosityEngine, EvolutionEvaluator, ResearchQuestion
 from .experiment import (
     ActiveExperimenter,
     CandidateTheory,
@@ -59,6 +60,8 @@ class ScienceEngine:
         )
         self.continual = ContinualPhysicist()
         self.proposer = EnumerativeProposer()
+        self.curiosity = CuriosityEngine()
+        self.evolution = EvolutionEvaluator()
 
     def _persist(self) -> None:
         if self.library_path is not None:
@@ -92,10 +95,6 @@ class ScienceEngine:
             if record_to_library and X_ood is not None and y_ood is not None:
                 ex = parse_safe_expr(res.sympy_expr, var_specs)
                 if ex is not None:
-                    delta_mdl = 8.0
-                    if len(res.pareto_frontier) >= 2:
-                        scores = sorted(p.mdl_score for p in res.pareto_frontier)
-                        delta_mdl = max(0.0, scores[1] - scores[0])
                     try:
                         self.library.admit_validated_law(
                             task_name,
@@ -103,7 +102,7 @@ class ScienceEngine:
                             X_ood=X_ood,
                             y_ood=y_ood,
                             noise_sigma=res.noise_sigma_est,
-                            delta_mdl_bits=delta_mdl,
+                            delta_mdl_bits=res.delta_mdl_bits,
                             target_dim=target_dim,
                         )
                         self._persist()
@@ -138,6 +137,19 @@ class ScienceEngine:
         admitted = self.library.wake_sleep_consolidate()
         self._persist()
         return [c.to_dict() for c in admitted]
+
+    def invalidate_knowledge(
+        self, target: str, *, reason: str = "counterexample", witness: Any = None
+    ) -> dict[str, int]:
+        res = self.library.invalidate_knowledge(target, reason=reason, witness=witness)
+        self._persist()
+        return res
+
+    def propose_questions(self) -> list[dict[str, Any]]:
+        return [q.to_dict() for q in self.curiosity.propose_agenda(self.library)]
+
+    def evaluate_evolution(self, *, seed: int = 727) -> dict[str, Any]:
+        return self.evolution.run_longitudinal_evaluation(seed=seed)
 
     def dump(self) -> str:
         return self.library.dump()
@@ -175,4 +187,7 @@ __all__ = [
     "sample_benchmark_data",
     "EnumerativeProposer",
     "OllamaProposer",
+    "CuriosityEngine",
+    "EvolutionEvaluator",
+    "ResearchQuestion",
 ]

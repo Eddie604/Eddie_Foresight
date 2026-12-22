@@ -94,6 +94,7 @@ class PhysicsDiscoveryResult:
     extra: dict[str, Any] | None = None
     ast_expr: Expr | None = None
     dimless_ast: Expr | None = None
+    delta_mdl_bits: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +106,7 @@ class PhysicsDiscoveryResult:
             "r2": round(float(self.r2), 6),
             "mdl_score": round(float(self.mdl_score), 3),
             "dl": round(float(self.dl), 3),
+            "delta_mdl_bits": round(float(self.delta_mdl_bits), 3),
             "noise_sigma_est": float(self.noise_sigma_est),
             "buckingham": self.buckingham.to_dict() if self.buckingham else None,
             "witness": self.witness.to_dict() if self.witness else None,
@@ -251,6 +253,8 @@ def discover_power_law(
     y_tilde = buck.transform_y(X_arr, y_arr)
     scale_vec = buck.scale_factor(X_arr)
     y_var = max(1e-12, float(np.var(y_arr)))
+    y_null = np.full_like(y_arr, float(np.mean(y_arr)))
+    null_score = mdl_score(y_arr, y_null, dl_bits=2.0, sigma2_noise=sigma2)
 
     # Case 1: Zero dimensionless Pi coordinates -> y_tilde is constant!
     if buck.n_pi == 0:
@@ -286,6 +290,7 @@ def discover_power_law(
                 buckingham=buck,
                 ast_expr=expr,
                 dimless_ast=Const(c_frac_use if c_frac_use is not None else c_use, DIMLESS),
+                delta_mdl_bits=max(0.0, (null_score - score) / math.log(2.0)),
             )
 
     # Case 2: Log-linear rational power law on positive Pi & y_tilde
@@ -349,6 +354,7 @@ def discover_power_law(
                     noise_sigma_est=sigma,
                     buckingham=buck,
                     ast_expr=expr,
+                    delta_mdl_bits=max(0.0, (null_score - score) / math.log(2.0)),
                 )
 
     return PhysicsDiscoveryResult(
@@ -574,6 +580,12 @@ def discover_pareto_symbolic(
 
     winner = min(candidates_eval, key=lambda it: it[4])
     w_expr, w_dimless, w_dl, w_mse, w_score, w_r2 = winner
+    y_null = np.full_like(y_arr, float(np.mean(y_arr)))
+    null_score = mdl_score(y_arr, y_null, dl_bits=2.0, sigma2_noise=sigma2)
+    simpler_scores = [it[4] for it in candidates_eval if it[2] < w_dl - 1e-6]
+    best_simpler_score = min([*simpler_scores, null_score])
+    delta_mdl_bits = max(0.0, (best_simpler_score - w_score) / math.log(2.0))
+
     if fast.status == "DISCOVERED" and fast.mdl_score <= w_score:
         return PhysicsDiscoveryResult(
             status="DISCOVERED",
@@ -590,6 +602,7 @@ def discover_pareto_symbolic(
             extra={"enumerator_evals": enum_evals},
             ast_expr=fast.ast_expr,
             dimless_ast=fast.dimless_ast,
+            delta_mdl_bits=fast.delta_mdl_bits,
         )
 
     return PhysicsDiscoveryResult(
@@ -607,6 +620,7 @@ def discover_pareto_symbolic(
         extra={"enumerator_evals": enum_evals},
         ast_expr=w_expr,
         dimless_ast=w_dimless,
+        delta_mdl_bits=delta_mdl_bits,
     )
 
 

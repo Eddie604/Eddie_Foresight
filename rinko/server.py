@@ -375,6 +375,10 @@ class ScienceLab:
                 out = {"mode": mode, "result": run_earth_to_mars_demo(seed=seed)}
             elif mode == "blind_transfer":
                 out = {"mode": mode, "result": run_blind_transfer_study(seed=seed)}
+            elif mode == "evolution_eval":
+                out = {"mode": mode, "result": self.engine.evaluate_evolution(seed=seed)}
+            elif mode == "curiosity_agenda":
+                out = {"mode": mode, "result": {"questions": self.engine.propose_questions()}}
             elif mode == "custom":
                 var_specs = [VarSpec.from_dict(v) for v in d["var_specs"]]
                 target_dim = Dimension.parse(d.get("target_dim", "1"))

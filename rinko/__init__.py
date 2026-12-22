@@ -30,3 +30,9 @@ class Rinko(_CoreRinko):
 
     def restore_science(self, text: str) -> None:
         self.science.restore(text)
+
+    def propose_questions(self) -> list[dict]:
+        return self.science.propose_questions()
+
+    def evaluate_evolution(self, *, seed: int = 727) -> dict:
+        return self.science.evaluate_evolution(seed=seed)
