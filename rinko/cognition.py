@@ -28,7 +28,10 @@ SIM = {
 
 
 class ResearchDesk:
-    def __init__(self, path=None):
+    def __init__(self, path=None, *, planner="off"):
+        from .local_language import select
+
+        self.planner = select(planner)
         self.lock = threading.Lock()
         self.path = Path(path) if path else None
         self.bank = {}
@@ -57,11 +60,15 @@ class ResearchDesk:
             raise ValueError("无效的会话记录。")
         with self.lock:
             start = perf_counter()
-            answer = self._ask(unicodedata.normalize("NFKC", message), history)
+            from .inquiry import respond
+
+            answer = respond(
+                self, unicodedata.normalize("NFKC", message).replace("−", "-"), history
+            )
             answer["metrics"]["elapsed_ms"] = round((perf_counter() - start) * 1000, 2)
             return answer
 
-    def _ask(self, m, history):
+    def _legacy(self, m, history):
         prev = next(
             (i["text"] for i in reversed(history) if i.get("role") == "user"), ""
         )

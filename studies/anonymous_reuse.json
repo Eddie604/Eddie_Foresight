@@ -1,0 +1,118 @@
+{
+  "平方后取正弦": {
+    "donor": "sq sin",
+    "status": "empirical",
+    "donor_ms": 485.5097999679856,
+    "search": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 18,
+      "ms": 11.903500009793788,
+      "rmse": 2.8873722905456853,
+      "exact": false
+    },
+    "cold": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 20,
+      "ms": 21.270900033414364,
+      "rmse": 2.8873722905456884,
+      "exact": false
+    },
+    "warm": {
+      "code": "sq sin",
+      "source": "memory",
+      "tried": 21,
+      "ms": 31.79239999735728,
+      "rmse": 9.742167503148516e-16,
+      "exact": true
+    }
+  },
+  "平移的倒数": {
+    "donor": "inc inv",
+    "status": "empirical",
+    "donor_ms": 94.3699000054039,
+    "search": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 18,
+      "ms": 10.265499993693084,
+      "rmse": 0.029540890299644476,
+      "exact": false
+    },
+    "cold": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 20,
+      "ms": 12.840000039432198,
+      "rmse": 0.02954089029964333,
+      "exact": false
+    },
+    "warm": {
+      "code": "inc inv",
+      "source": "memory",
+      "tried": 21,
+      "ms": 28.186499956063926,
+      "rmse": 1.0444360777476668e-15,
+      "exact": true
+    }
+  },
+  "加一再开方": {
+    "donor": "inc sqrt",
+    "status": "empirical",
+    "donor_ms": 91.29870001925156,
+    "search": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 20,
+      "ms": 11.291100003290921,
+      "rmse": 0.0038049288499261537,
+      "exact": false
+    },
+    "cold": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 22,
+      "ms": 14.03649995336309,
+      "rmse": 0.003804928849921314,
+      "exact": false
+    },
+    "warm": {
+      "code": "inc sqrt",
+      "source": "memory",
+      "tried": 23,
+      "ms": 27.5382999680005,
+      "rmse": 2.8522145930998398e-15,
+      "exact": true
+    }
+  },
+  "四次方": {
+    "donor": "sq sq",
+    "status": "empirical",
+    "donor_ms": 58.094399981200695,
+    "search": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 18,
+      "ms": 8.61999997869134,
+      "rmse": 2.062819196287949,
+      "exact": false
+    },
+    "cold": {
+      "code": "poly3",
+      "source": "search",
+      "tried": 20,
+      "ms": 16.782399965450168,
+      "rmse": 2.0628191962879368,
+      "exact": false
+    },
+    "warm": {
+      "code": "sq sq",
+      "source": "memory",
+      "tried": 21,
+      "ms": 26.667999976780266,
+      "rmse": 2.924589606228337e-14,
+      "exact": true
+    }
+  }
+}

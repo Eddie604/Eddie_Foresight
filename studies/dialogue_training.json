@@ -1,0 +1,32 @@
+{
+  "seed": 20791,
+  "training_examples": 8500,
+  "steps": 700,
+  "batch": 96,
+  "parameters": 104659,
+  "checkpoint_bytes": 401706,
+  "training_seconds": 6.3747311000479385,
+  "training_cpu": 6.0,
+  "scope": "Synthetic bilingual templates. Novel phrasings for base actions. Cue, numeric and retry generation shared. No external or user data.",
+  "full": {
+    "n": 1400,
+    "action_ok": 1079,
+    "programs": 704,
+    "program_top1": 330,
+    "program_top3": 453,
+    "rejected_still_first": 0,
+    "rejected_in_top3": 2,
+    "rejections": 13
+  },
+  "no_history": {
+    "n": 1400,
+    "action_ok": 869,
+    "programs": 704,
+    "program_top1": 159,
+    "program_top3": 318,
+    "rejected_still_first": 1,
+    "rejected_in_top3": 3,
+    "rejections": 13
+  },
+  "evaluation_seconds": 4.313186399987899
+}

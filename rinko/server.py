@@ -5,7 +5,10 @@ from importlib.resources import files
 from threading import Lock, Timer
 from collections import OrderedDict
 from pathlib import Path
-import secrets, json, webbrowser, copy
+import secrets
+import json
+import webbrowser
+import copy
 from . import Rinko
 from .core import MODELS, TASKS, native
 from .snapshots import bank
@@ -110,13 +113,13 @@ class Lab:
         if (
             name not in MODELS
             or task not in TASKS
-            or type(seed) != int
+            or type(seed) is not int
             or not 0 <= seed < 2**31
-            or type(path) != int
+            or type(path) is not int
             or path not in range(3)
-            or type(generation) != int
+            or type(generation) is not int
             or generation not in range(17)
-            or type(prior) != bool
+            or type(prior) is not bool
         ):
             raise ValueError("请检查配置")
         if name != "transplant":
@@ -458,19 +461,19 @@ class ScienceLab:
             return self.engine.dump().encode("utf-8")
 
 
-def server(port=0, science_library_path=".rinko_science_library.json"):
+def server(port=0, science_library_path=".rinko_science_library.json", *, planner="off"):
     http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     from .cognition import ResearchDesk
 
     path = Path(science_library_path).with_suffix(".cognition.local.json") if science_library_path else None
-    http.desk = ResearchDesk(path)
+    http.desk = ResearchDesk(path, planner=planner)
     http.lab = Lab()
     http.science_lab = ScienceLab(library_path=science_library_path)
     return http
 
 
 def serve(port=0, open_browser=True):
-    with server(port) as http:
+    with server(port, planner="auto") as http:
         url = f"http://127.0.0.1:{http.server_port}/"
         print("Rinko | " + url + " | Ctrl+C to stop", flush=True)
         if open_browser:
