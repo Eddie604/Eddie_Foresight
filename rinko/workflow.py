@@ -1,7 +1,7 @@
 """Plan from the current goal and execute against the exact objects of a prior turn."""
 
 from .cost import timed
-from . import validation, stress
+from . import validation, stress, research_cycle
 import numpy as np
 from . import goal_model, projection, shared_dynamics
 from .records import fingerprint
@@ -72,6 +72,10 @@ def execute(table, state, intent, message):
     errors = {}
     checks = ev["checks"]
     lines = []
+    if intent.get("autonomous"):
+        lines.append(
+            f"根据已有记录，先做压力测试和历史对照，再冻结未来 {h} 步预测并设计补测。"
+        )
     steps = []
     t, x = projection.coordinates(table, state)
     names = state["names"]
@@ -167,6 +171,7 @@ def execute(table, state, intent, message):
                 )
                 state["horizon"] = h
                 state["pending"] = {source_key: f}
+                state.pop("experiment", None)
                 source = (
                     "连续模型" if revised else "修复离散式" if repaired else "原公式"
                 )
@@ -225,6 +230,10 @@ def execute(table, state, intent, message):
                 ev["stress"] = audit
                 checks[name] = bool(audit["tests"])
                 lines.append(audit["summary"])
+                if audit["candidate"] is None:
+                    state.pop("repaired", None)
+                    if state.get("preferred") == "repaired":
+                        state["preferred"] = "neither"
                 if audit["candidate"] is not None:
                     state["repaired"] = audit["candidate"]
                     if "forecast" in ev:
@@ -238,8 +247,14 @@ def execute(table, state, intent, message):
                         )
             elif name == "construct":
                 if "continuous" not in state:
+                    state["search_prior"] = intent.get("search_prior", {})
                     state["continuous"] = timed(
-                        "construction", shared_dynamics.discover, t, x, names
+                        "construction",
+                        shared_dynamics.discover,
+                        t,
+                        x,
+                        names,
+                        hints=state["search_prior"].get("hints", []),
                     )
                 c = state["continuous"]
                 ev["continuous"] = c
@@ -271,6 +286,7 @@ def execute(table, state, intent, message):
                 if "alternative" not in ev:
                     raise ValueError("缺少对照模型。")
                 ev["experiment"] = discriminate(state, t, x, h)
+                state["experiment"] = ev["experiment"]
                 lines.append(ev["experiment"]["summary"])
                 checks[name] = True
             elif name == "compare":
@@ -375,6 +391,33 @@ def commit(desk, table, state, result, parent=None):
 
 def follow(desk, previous, message, intent):
     table, state, parent = previous
+    if state["temporal"] and research_cycle.CONTINUE.fullmatch(message.strip()):
+        pause = research_cycle.next_step(state, intent, len(table.data))
+        if pause:
+            return commit(desk, table, state, pause, parent)
+    old_id = None
+    if intent.get("rebuild"):
+        from .research_table import study
+
+        old_id = state["model_id"]
+        refit = study(table, "根据新实测为每个变量重新建立动力学方程")
+        if not refit["evidence"].get("models"):
+            return commit(desk, table, state, refit, parent)
+        candidate = capture(table, refit)
+        if (
+            candidate["temporal"]
+            and candidate["names"] == state["names"]
+            and all(name in candidate["programs"] for name in candidate["names"])
+        ):
+            candidate.update(
+                trace=state["trace"],
+                dataset=state["dataset"],
+                last_validation=state["last_validation"],
+            )
+            state = candidate
+        else:
+            old_id = None
+            intent["rebuild"] = False
     if not intent["actions"]:
         return None
     if not state["temporal"]:
@@ -397,7 +440,19 @@ def follow(desk, previous, message, intent):
         intent.update(version=preferred, actions=["forecast"])
     elif set(intent["actions"]) not in ({"forecast"}, {"paired"}, {"stress"}):
         goal_model.extend(intent, desk.planner, message, state)
+    if "construct" in intent["actions"] or "compare" in intent["actions"]:
+        intent["search_prior"] = state.get("search_prior") or research_cycle.priors(
+            desk.bank, intent
+        )
     result = execute(table, state, intent, message)
+    if old_id:
+        result["answer"] = (
+            "上一批实测中所有已评分方案的归一化误差都超过 0.2。已加入新观测重新拟合，旧版仍可复查。\n"
+            + result["answer"]
+        )
+        result["evidence"]["plan"].insert(0, "rebuild")
+        result["evidence"]["previous_model_id"] = old_id
+        result["steps"].insert(0, "依据新反例重新拟合")
     return commit(desk, table, state, result, parent)
 
 
@@ -421,6 +476,11 @@ def validation_reply(validation, state, n):
             "本段实测归一化误差较低的是"
             + labels[validation["best"]]
             + "，下一轮可指定使用推荐模型。"
+        )
+    credit = validation.get("operator_feedback")
+    if credit:
+        lines.append(
+            f"根据这段实测，为 {credit['op']} 记录搜索优先级反馈 {credit['reward']:+.3g}。未来仍需独立选模。"
         )
     lines.append("已把实测追加到观测末端，保留原有参数。")
     return dict(

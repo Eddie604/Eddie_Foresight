@@ -138,7 +138,7 @@ def _header(line):
         return parts
 
 
-def parse(text):
+def parse(text, *, minimum_rows=3):
     text = text.strip().lstrip("\ufeff")
     if not re.search(r"\d", text):
         return
@@ -193,7 +193,7 @@ def parse(text):
             ):
                 bad.append(i)
     goal = "\n".join(prose)
-    if len(rows) >= 3 or (len(rows) >= 2 and bad):
+    if len(rows) >= minimum_rows or (len(rows) >= 2 and bad):
         if (
             header
             and len(header) != len(rows[0])

@@ -225,8 +225,9 @@ def study(table, request="", memory=()):
         lines.append("其他变量的逐项结果见过程与证据。")
     worst = max(
         models,
-        key=lambda name: models[name]["rmse"]
-        / max(models[name]["baseline_rmse"], 1e-15),
+        key=lambda name: (
+            models[name]["rmse"] / max(models[name]["baseline_rmse"], 1e-15)
+        ),
     )
     point = models[worst]["worst"]
     if models[worst]["rmse"] > 1.0e-6 * max(np.std(data[:, names.index(worst)]), 1e-12):
@@ -311,6 +312,13 @@ def _joint_study(desk, table, goal, result):
         )
     else:
         lines.append("候选未达到增益门槛，保留基础表示。")
+    if model["rule"] and model.get("challenge"):
+        probe = model["challenge"]
+        lines.append(
+            "若仪器允许，建议测量 "
+            + "，".join(f"{name}={value:.10g}" for name, value in zip(x, probe["x"]))
+            + "。回复「补测共享对象」并附上同表头的新数据，可以直接复核和撤回。"
+        )
     result["answer"] += "\n" + "\n".join(lines)
 
 
@@ -318,11 +326,26 @@ def route_data(desk, message, history):
     from .observations import parse, legacy_pairs, INTEGER_TASK
     from . import workflow, goal_model, projection
 
+    previous = desk.notebook.previous(history)
+    from .active_dialogue import route
+    active = route(desk, previous, message)
+    if active is not None:
+        return active
+    if previous and "investigation" in previous[1]:
+        previous = None
+    review = bool(
+        previous
+        and previous[1].get("joint")
+        and re.match(
+            r"^(?:请)?(?:补测|实测|复核|验证)(?:上次的|刚才的)?共享(?:对象|量|结构)",
+            message.strip(),
+        )
+    )
     try:
         raw = message
         if history and "\n" not in raw:
             raw = goal_model.without_grid(raw)
-        table = timed("parse", parse, raw)
+        table = timed("parse", parse, raw, **({"minimum_rows": 1} if review else {}))
     except ValueError as exc:
         return dict(
             answer=str(exc),
@@ -331,10 +354,27 @@ def route_data(desk, message, history):
             steps=["检查观测记录的列数和值域"],
             metrics={},
         )
-    if table is not None and legacy_pairs(table) and len(message) < 5000:
+    if not review and table is not None and legacy_pairs(table) and len(message) < 5000:
         return None
     request = ""
-    previous = desk.notebook.previous(history)
+    if review and table is None:
+        return workflow.commit(
+            desk,
+            previous[0],
+            previous[1],
+            dict(
+                kind="research",
+                answer="请在「补测共享对象」下一行提供原表头，再提供至少一行新观测。",
+                evidence=dict(plan=["align"], checks={"columns": False}),
+                steps=["核对补测表格"],
+                metrics={},
+            ),
+            previous[2],
+        )
+    if review and table is not None:
+        from .research_cycle import review_table
+
+        return review_table(desk, previous, table)
     fresh = table is not None
     if table is None:
         if previous:
@@ -407,6 +447,9 @@ def route_data(desk, message, history):
             from .observations import Observations
 
             if set(old.names) == set(table.names):
+                from .research_cycle import update
+
+                update(desk, state, validation)
                 base = copy.deepcopy(state)
                 ordered = table.data[:, [table.names.index(k) for k in old.names]]
                 joined = Observations(
@@ -448,11 +491,20 @@ def route_data(desk, message, history):
     state = workflow.capture(
         table, result, previous[1] if previous and not fresh else None
     )
+    if "induction" in ev:
+        state["joint"] = ev["induction"]
     parent = previous[2] if previous and not fresh else None
     if fresh or request:
         if state["temporal"]:
             intent = goal_model.requirements(request or table.goal)
             if intent["quantities"] and "forecast" in intent["actions"]:
+                if {"construct", "compare"}.intersection(intent["actions"]):
+                    from .research_cycle import priors
+
+                    goal_model.extend(
+                        intent, desk.planner, request or table.goal, state
+                    )
+                    intent["search_prior"] = priors(desk.bank, intent)
                 projected = workflow.execute(
                     table, state, intent, request or table.goal
                 )

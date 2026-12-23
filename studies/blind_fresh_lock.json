@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic first run. An independent evaluator defined the tests with knowledge of the task, public APIs and exclusions. The evaluator did not inspect learner internals. The model developer received the harness digest before freezing the four learner files. The harness and outcomes were disclosed after freeze. No third-party or timestamped attestation.",
+  "sha256_lf": {
+    "studies/blind_fresh.py": "3d89f71ee1d30a323e869491703d912b21989018e09082650748039de4253355",
+    "rinko/response_rules.py": "6ad988d1455dcd9912d8ec00ce0e0469fe37dbba9212d1b5a6a6a2bb2a6ef3b3",
+    "rinko/concepts.py": "1f8996a3a183d0c7e8f6b9c911b34ae43ba84f2b11170b3bbb17a097925998d0",
+    "rinko/shared_dynamics.py": "7ace4b8f497ff1908af0dfa0312ae1e14802950c8c03da8a70eeac58dec6f99f",
+    "rinko/modal.py": "35e8aa4146f9577eb533c44f0562938a94dc8f46a9a9fe92a4e0b4d3c1ba99ca",
+    "studies/blind_fresh_first.json": "41e03b867dd9e7178e58aa408a7cdfbc0090c0efcd7315ee1674e93a33ab5b92"
+  },
+  "archive_sha256": "d5dc24e652c0c1875100e22c822ed97c59c0db36f7b9cf47b54555f945f6fa11",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "replay": "OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m studies.blind_fresh --archive ../upload/Eddie_Foresight-Rinko.zip --output ../blind_replay.json",
+  "verification": "The first replay produced byte-identical JSON in this environment. The archive executes via an isolated Python process. For later code changes use a fresh output path and report results separately.",
+  "metric": "Per output, divide RMSE by the population standard deviation of that target on its own test split. Take the quadratic mean of these ratios. Pass if strictly below 0.05. Short or invalid forecasts count as infinity for medians and as failures.",
+  "limitations": [
+    "Eight families per domain, three draws per family. Draws within a family share the equation. Physics uses noiseless simulated positions.",
+    "Math seed 96671 has correlated training coordinates. Its inside test uses the full original square, which includes off-support points. Seed 320237 adds bounded uniform observation noise. Evaluation is against clean values.",
+    "All methods see the same original samples. Additional labels for noisy tasks use independent noise draws. Random augmentation pools the same number of extra labels as the active model queried and refits passively. This compares full procedures.",
+    "The additive reference is the returned passive baseline. It is not guaranteed to span the additive control. Prediction alone does not establish recovery of a mechanism."
+  ]
+}

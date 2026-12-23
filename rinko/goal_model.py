@@ -244,6 +244,7 @@ def requirements(message, last_horizon=None):
 def extend(plan, model, message, previous):
     """The local model suggests tool dependencies, never numbers or executable code."""
     from .local_language import AVAILABLE, _request
+    from .research_cycle import OPERATORS
     from http.client import HTTPException
     import json
 
@@ -254,9 +255,14 @@ def extend(plan, model, message, previous):
         properties={
             "tools": dict(
                 type="array", items=dict(type="string", enum=list(LABELS)), maxItems=6
-            )
+            ),
+            "operators": dict(
+                type="array",
+                items=dict(type="string", enum=list(OPERATORS)),
+                maxItems=2,
+            ),
         },
-        required=["tools"],
+        required=["tools", "operators"],
     )
     try:
         result = timed(
@@ -272,12 +278,16 @@ def extend(plan, model, message, previous):
                 messages=[
                     dict(
                         role="system",
-                        content="为研究请求选择操作，允许多选。forecast 联合外推，stability 奇异性检查，construct 构造变量与连续方程，compare 对照回测，inspect 查看证据，refit 重新拟合，other 其他。",
+                        content="为研究请求选择操作，允许多选。forecast 联合外推，stability 奇异性检查，construct 构造变量与连续方程，compare 对照回测，inspect 查看证据，refit 重新拟合，other 其他。根据用户描述和历史反馈，为共享投影提出至多两种值得细搜的一元变换 operators。没有依据时返回空列表。",
                     ),
                     dict(
                         role="user",
                         content="已有对象 "
                         + str(previous["names"])
+                        + "。前次实测对照 "
+                        + str(previous.get("last_validation", {}).get("scores", {}))[
+                            :420
+                        ]
                         + "。"
                         + message[:720],
                     ),
@@ -296,7 +306,12 @@ def extend(plan, model, message, previous):
                 "prompt_eval_duration",
             )
         }
-        proposed = json.loads(result["message"]["content"])["tools"]
+        payload = json.loads(result["message"]["content"])
+        proposed = payload["tools"]
+        operators = payload.get("operators", [])
+        if not isinstance(operators, list):
+            raise ValueError
+        operators = list(dict.fromkeys(k for k in operators if k in OPERATORS))[:2]
         if not isinstance(proposed, list):
             raise ValueError
         accepted = [
@@ -308,7 +323,9 @@ def extend(plan, model, message, previous):
             and not ("forecast" in plan["blocked"] and k in ("stability", "compare"))
             and not ("construct" in plan["blocked"] and k == "compare")
         ]
-        plan["language_tools"] = dict(proposed=proposed, accepted=accepted, model=model)
+        plan["language_tools"] = dict(
+            proposed=proposed, accepted=accepted, operators=operators, model=model
+        )
         plan["actions"] = sorted(set(plan["actions"] + accepted))
     except (OSError, HTTPException, ValueError, KeyError, TypeError):
         plan["language_tools"] = dict(

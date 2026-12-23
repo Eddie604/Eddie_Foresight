@@ -1,0 +1,2331 @@
+{
+  "nulls": [
+    {
+      "engine": "ask",
+      "seed": 0,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.0871786123048055,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 0,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0172379156727809,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 1,
+      "claimed": false,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9964376888157725,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 1,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0428255904153212,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 2,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.0217456696535663,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 2,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9939585629367693,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 3,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.0861838977291345,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 3,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0011663720854864,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 4,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 0.9948437570487718,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 4,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9972227735349727,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 5,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.068921668933597,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 5,
+      "claimed": true,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.1404067151032136,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 6,
+      "claimed": false,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.01050160203215,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 6,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0077956201623894,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 7,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 0.9898500514163819,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 7,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0223138934607179,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 8,
+      "claimed": false,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9928015186699517,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 8,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9945180345280376,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 9,
+      "claimed": false,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9997680189687727,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 9,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0458076292314606,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 10,
+      "claimed": false,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.026171869379441,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 10,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 0.9872180494068757,
+      "accept": false
+    },
+    {
+      "engine": "ask",
+      "seed": 11,
+      "claimed": false,
+      "constant": false,
+      "noise_ratio": 0.25,
+      "ratio": 1.0021608032964033,
+      "accept": false
+    },
+    {
+      "engine": "theorize",
+      "seed": 11,
+      "claimed": true,
+      "constant": true,
+      "noise_ratio": 0.25,
+      "ratio": 1.0227065586397692,
+      "accept": false
+    }
+  ],
+  "choices": [
+    {
+      "name": "kinetic",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.682799752009624e-31,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "kinetic",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.0757935381756196e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "kinetic",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.0759054980059604e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "inverse_square",
+      "noise": 0,
+      "inside": 1.3013614296635212e-16,
+      "outside": 9.163381212544999e-17,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.1721231546496557,
+          "accept": true
+        },
+        {
+          "ratio": 1.6888495410761215e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "inverse_square",
+      "noise": 0.001,
+      "inside": 1.3013614296635212e-16,
+      "outside": 9.163381212544999e-17,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.17210766511076875,
+          "accept": true
+        },
+        {
+          "ratio": 1.6888596087139484e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "inverse_square",
+      "noise": 0.01,
+      "inside": 1.3013614296635212e-16,
+      "outside": 9.163381212544999e-17,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.17197844567280782,
+          "accept": true
+        },
+        {
+          "ratio": 1.688949734882934e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "period",
+      "noise": 0,
+      "inside": 0.0013440696731525004,
+      "outside": 0.0008093367121918493,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0016785899843015887,
+          "accept": true
+        },
+        {
+          "ratio": 1.7883396705367273e-06,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "period",
+      "noise": 0.001,
+      "inside": 0.0013440696731525004,
+      "outside": 0.0008093367121918493,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0016865056627650644,
+          "accept": true
+        },
+        {
+          "ratio": 1.7883718287624793e-06,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "period",
+      "noise": 0.01,
+      "inside": 0.0013440696731525004,
+      "outside": 0.0008093367121918493,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0017724753353142398,
+          "accept": true
+        },
+        {
+          "ratio": 1.7886600106263871e-06,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "centripetal",
+      "noise": 0,
+      "inside": 1.3389925699654744e-16,
+      "outside": 1.2624478578004749e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.026779475753257686,
+          "accept": true
+        },
+        {
+          "ratio": 1.7512969235336365e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "centripetal",
+      "noise": 0.001,
+      "inside": 1.3389925699654744e-16,
+      "outside": 1.2624478578004749e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.026798922167716593,
+          "accept": true
+        },
+        {
+          "ratio": 1.7512478479470757e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "centripetal",
+      "noise": 0.01,
+      "inside": 1.3389925699654744e-16,
+      "outside": 1.2624478578004749e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.026980606955587037,
+          "accept": true
+        },
+        {
+          "ratio": 1.7508049594449684e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "ideal_gas",
+      "noise": 0,
+      "inside": 1.260739597843272e-16,
+      "outside": 1.3550069874056972e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0680514660872779,
+          "accept": true
+        },
+        {
+          "ratio": 1.5891094039760676e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "ideal_gas",
+      "noise": 0.001,
+      "inside": 1.260739597843272e-16,
+      "outside": 1.3550069874056972e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.06803683692566695,
+          "accept": true
+        },
+        {
+          "ratio": 1.5891106999100363e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "ideal_gas",
+      "noise": 0.01,
+      "inside": 1.260739597843272e-16,
+      "outside": 1.3550069874056972e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.06790772890648364,
+          "accept": true
+        },
+        {
+          "ratio": 1.5891222567258374e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "RC",
+      "noise": 0,
+      "inside": 0.0001262196409131618,
+      "outside": 0.22229914628683195,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.5891016137600514e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.000934485474610222,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "RC",
+      "noise": 0.001,
+      "inside": 0.0005015441228356555,
+      "outside": 0.17360939544679224,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.509044677546261e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0009342351773508981,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "RC",
+      "noise": 0.01,
+      "inside": 0.004656766669965256,
+      "outside": 0.9101270298830639,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.1626622536612375e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.0009356049330806284,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "parallel_R",
+      "noise": 0,
+      "inside": 0.033517229904662105,
+      "outside": 0.16222668536795956,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0011023677591477387,
+          "accept": true
+        },
+        {
+          "ratio": 0.02866073955500307,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "parallel_R",
+      "noise": 0.001,
+      "inside": 0.033537145015705504,
+      "outside": 0.16380081652198383,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0011036071342747696,
+          "accept": true
+        },
+        {
+          "ratio": 0.02865889544892049,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "parallel_R",
+      "noise": 0.01,
+      "inside": 0.03410168898574021,
+      "outside": 0.17906831555771513,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0011404087079276732,
+          "accept": true
+        },
+        {
+          "ratio": 0.02864216700921361,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "lens",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.005212314812358034,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "lens",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.005205003094033568,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "lens",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00514781565794295,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "drag",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0068735685575432946,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "drag",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.006876083222142419,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "drag",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.006960347270714733,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "displacement",
+      "noise": 0,
+      "inside": 0.03800069307112977,
+      "outside": 0.11912040056543793,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.001443218112111453,
+          "accept": true
+        },
+        {
+          "ratio": 0.01052975009345289,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "displacement",
+      "noise": 0.001,
+      "inside": 0.03801177123390131,
+      "outside": 0.11926641355831852,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0014440570838392675,
+          "accept": true
+        },
+        {
+          "ratio": 0.010529730988567052,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "displacement",
+      "noise": 0.01,
+      "inside": 0.03246530784163564,
+      "outside": 0.1212085290737119,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0010533678300806092,
+          "accept": true
+        },
+        {
+          "ratio": 0.010529557700356974,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "photoelectric",
+      "noise": 0,
+      "inside": 1.0990943148236023e-15,
+      "outside": 1.6518346040448346e-15,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.1804646753475064e-30,
+          "accept": true
+        },
+        {
+          "ratio": 0.0007991462141235904,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "photoelectric",
+      "noise": 0.001,
+      "inside": 0.000556057146238873,
+      "outside": 0.07071949614693665,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.021518553349954e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0007993126040216944,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "photoelectric",
+      "noise": 0.01,
+      "inside": 0.005560571462017523,
+      "outside": 0.7071949614698468,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.021727501566927e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.0008008299898633877,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "de_Broglie",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.3854293709451039e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "de_Broglie",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.279286988260938e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "de_Broglie",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.5866251480938776e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "box_energy",
+      "noise": 0,
+      "inside": 1.2823849100077511e-16,
+      "outside": 1.054280073727083e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.03880027488686307,
+          "accept": true
+        },
+        {
+          "ratio": 1.558390014475e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "box_energy",
+      "noise": 0.001,
+      "inside": 1.2823849100077511e-16,
+      "outside": 1.054280073727083e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.038812273429516,
+          "accept": true
+        },
+        {
+          "ratio": 1.5583723892469605e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "box_energy",
+      "noise": 0.01,
+      "inside": 1.2823849100077511e-16,
+      "outside": 1.054280073727083e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.03892529851227633,
+          "accept": true
+        },
+        {
+          "ratio": 1.5582136945147477e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Compton_shift",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.1100014571215448e-31,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Compton_shift",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 5.1589619479592703e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Compton_shift",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 5.1590455092553845e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Malus",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.0377509819014436e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Malus",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.416913890285702e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Malus",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 9.335627657013065e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "time_dilation",
+      "noise": 0,
+      "inside": 0.0006302190272940944,
+      "outside": 0.27550478743969525,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.8649727197207526e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.014764256034807778,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "time_dilation",
+      "noise": 0.001,
+      "inside": 0.0008276804425714302,
+      "outside": 0.26485186492828855,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 6.666023345182915e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.014769442661755472,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "time_dilation",
+      "noise": 0.01,
+      "inside": 0.005659632990012334,
+      "outside": 0.1732541805247903,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.1154400645044146e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.014819066661572277,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "relativistic_energy",
+      "noise": 0,
+      "inside": 0.013552853681937998,
+      "outside": 0.19892227468881202,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00018311744496565525,
+          "accept": true
+        },
+        {
+          "ratio": 0.023893687734144308,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "relativistic_energy",
+      "noise": 0.001,
+      "inside": 0.013565037524829397,
+      "outside": 0.19997693957679089,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00018344969183044956,
+          "accept": true
+        },
+        {
+          "ratio": 0.02390088078960854,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "relativistic_energy",
+      "noise": 0.01,
+      "inside": 0.013937863756205909,
+      "outside": 0.21004326488970604,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00019369907524707496,
+          "accept": true
+        },
+        {
+          "ratio": 0.023967748459030793,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "radioactivity",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.893938842051472e-09,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "radioactivity",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 5.161300235031659e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "radioactivity",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.3002839246778026e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Planck_shape",
+      "noise": 0,
+      "inside": 0.001302655962074764,
+      "outside": 10.17647756963062,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.6952503968531588e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.12965436823837834,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Planck_shape",
+      "noise": 0.001,
+      "inside": 0.0013505004206825525,
+      "outside": 10.172089513009263,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.8220607917445448e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.12965455719492458,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Planck_shape",
+      "noise": 0.01,
+      "inside": 0.00397153947965107,
+      "outside": 10.132711499846998,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.575731963414578e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.1296563497165825,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Fermi",
+      "noise": 0,
+      "inside": 0.0005547796025271261,
+      "outside": 0.04116014921065116,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.013459339184548e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.00843737872570973,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Fermi",
+      "noise": 0.001,
+      "inside": 0.0005685531252086958,
+      "outside": 0.03998325704248034,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.1649196988639694e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.008437136811360033,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Fermi",
+      "noise": 0.01,
+      "inside": 0.002478041980852691,
+      "outside": 0.030100089765369164,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 6.011791727999323e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.008435092642691995,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "two_level",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00021376361170377968,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "two_level",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00021226950472410538,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "two_level",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00020678205665691855,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "tunnel",
+      "noise": 0,
+      "inside": 0.03322066510336734,
+      "outside": 0.21681591704960876,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0010804233089171807,
+          "accept": true
+        },
+        {
+          "ratio": 0.07005752366182694,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "tunnel",
+      "noise": 0.001,
+      "inside": 0.033261348277147405,
+      "outside": 0.2181529622527065,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.001083081553765833,
+          "accept": true
+        },
+        {
+          "ratio": 0.07006666512354849,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "tunnel",
+      "noise": 0.01,
+      "inside": 0.03382032608658773,
+      "outside": 0.23200261797045796,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.001119887635109987,
+          "accept": true
+        },
+        {
+          "ratio": 0.07014940433862231,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Stefan",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 6.034835000209637e-32,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Stefan",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.1419030799443184e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Stefan",
+      "noise": 0.01,
+      "inside": 1.5689396875859922e-16,
+      "outside": 2.1520878513467426e-16,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.1418565693407683e-05,
+          "accept": true
+        },
+        {
+          "ratio": 2.4603648806294824e-32,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Beer_Lambert",
+      "noise": 0,
+      "inside": 0.02856244242023835,
+      "outside": 0.5553342514664233,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0008062482436965197,
+          "accept": true
+        },
+        {
+          "ratio": 0.07322511829286793,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Beer_Lambert",
+      "noise": 0.001,
+      "inside": 0.028568301669160606,
+      "outside": 0.5567140482978736,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0008065586781041677,
+          "accept": true
+        },
+        {
+          "ratio": 0.07321537552673434,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Beer_Lambert",
+      "noise": 0.01,
+      "inside": 0.028717228942850746,
+      "outside": 0.5691627771404547,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0008148034920070292,
+          "accept": true
+        },
+        {
+          "ratio": 0.07312899335958147,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Michaelis",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.819817328126746e-09,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Michaelis",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.0685707754838937e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Michaelis",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.067493923262236e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Arrhenius",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.128714895097339e-09,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Arrhenius",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.7914349834272896e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Arrhenius",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.15097031942084e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Hill",
+      "noise": 0,
+      "inside": 0.0014090478147664775,
+      "outside": 3.5768953822063043,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.965101419623719e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.005933430464426747,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Hill",
+      "noise": 0.001,
+      "inside": 0.0012812071311062438,
+      "outside": 3.3895564462613543,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.6246931378875436e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.005932703191414119,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "Hill",
+      "noise": 0.01,
+      "inside": 0.0021923508356597745,
+      "outside": 1.7054946271663884,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.757130338675944e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.005926498988051638,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "sine_difference",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.08327241338231972,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "sine_difference",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0832885900532427,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "sine_difference",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0834391631148279,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "sinc2",
+      "noise": 0,
+      "inside": 0.0015707812787418328,
+      "outside": 7.051885402903457,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.4673205887886404e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.03605379153856361,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "sinc2",
+      "noise": 0.001,
+      "inside": 0.0016356220671049284,
+      "outside": 7.078259439595652,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.675221597197497e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.03605379547379563,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "sinc2",
+      "noise": 0.01,
+      "inside": 0.002797553992979869,
+      "outside": 7.084088052536993,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 7.826140488456598e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.036053957894537796,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "absolute",
+      "noise": 0,
+      "inside": 0.28976642551689863,
+      "outside": 0.8048795642656151,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.08396412359875917,
+          "accept": true
+        },
+        {
+          "ratio": 0.2809958850517534,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "absolute",
+      "noise": 0.001,
+      "inside": 0.28978070512601484,
+      "outside": 0.804725276550479,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.08397240180843353,
+          "accept": true
+        },
+        {
+          "ratio": 0.28099733402265775,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "absolute",
+      "noise": 0.01,
+      "inside": 0.2899159208090495,
+      "outside": 0.8033442647589472,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.08405080809448896,
+          "accept": true
+        },
+        {
+          "ratio": 0.28101039055471116,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "mix",
+      "noise": 0,
+      "inside": 1.4955967140623508e-16,
+      "outside": 1.231895941522061e-16,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 2.1375585306345175e-32,
+          "accept": true
+        },
+        {
+          "ratio": 0.3713151565607752,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "mix",
+      "noise": 0.001,
+      "inside": 0.00011276527742811837,
+      "outside": 0.00014898517021225474,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.215140716601039e-08,
+          "accept": true
+        },
+        {
+          "ratio": 0.3713038513635202,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "mix",
+      "noise": 0.01,
+      "inside": 0.0011276527742806756,
+      "outside": 0.001489851702121714,
+      "choice": "ask",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.2148072675505862e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.3712019611753563,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "gaussian",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0002999029439597376,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "gaussian",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.00030023925518714225,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "gaussian",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0003213965589998425,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Lorentzian",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0010439842648403367,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Lorentzian",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0010382230443006341,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "Lorentzian",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 0.0009952309466598722,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "phase_modulated",
+      "noise": 0,
+      "inside": 0.4760969485819366,
+      "outside": 2.253692732527943,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.2266142876107683,
+          "accept": false
+        },
+        {
+          "ratio": 0.2748024605781261,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "phase_modulated",
+      "noise": 0.001,
+      "inside": 0.4760723186533283,
+      "outside": 2.2533114368799354,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.22659011097945167,
+          "accept": false
+        },
+        {
+          "ratio": 0.274802717543556,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "phase_modulated",
+      "noise": 0.01,
+      "inside": 0.47585616063249886,
+      "outside": 2.2498997441246864,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.22637760608794336,
+          "accept": false
+        },
+        {
+          "ratio": 0.2748049127014811,
+          "accept": false
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "additive",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.872773954625508e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "additive",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 4.974427485612654e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "additive",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 3.5870118998249264e-05,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "logarithm",
+      "noise": 0,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.7933085998447687e-11,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "logarithm",
+      "noise": 0.001,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 1.056388819076875e-07,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "logarithm",
+      "noise": 0.01,
+      "inside": 0.0,
+      "outside": 0.0,
+      "choice": "theorize",
+      "accepted": true,
+      "ratios": [
+        {
+          "ratio": 5.081232221973262e-06,
+          "accept": true
+        },
+        {
+          "ratio": 0.0,
+          "accept": true
+        }
+      ],
+      "strict": true
+    },
+    {
+      "name": "damped_wave",
+      "noise": 0,
+      "inside": 0.06926611619463967,
+      "outside": 1.8746446045041125,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.004794349560691492,
+          "accept": true
+        },
+        {
+          "ratio": 0.01576858194354842,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "damped_wave",
+      "noise": 0.001,
+      "inside": 0.0692797529422001,
+      "outside": 1.874692052694449,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.0047962455074417225,
+          "accept": true
+        },
+        {
+          "ratio": 0.01576998372404821,
+          "accept": true
+        }
+      ],
+      "strict": false
+    },
+    {
+      "name": "damped_wave",
+      "noise": 0.01,
+      "inside": 0.06943062983833977,
+      "outside": 1.8751219843652622,
+      "choice": "ask",
+      "accepted": false,
+      "ratios": [
+        {
+          "ratio": 0.004817230497065945,
+          "accept": true
+        },
+        {
+          "ratio": 0.015782956300469733,
+          "accept": true
+        }
+      ],
+      "strict": false
+    }
+  ]
+}

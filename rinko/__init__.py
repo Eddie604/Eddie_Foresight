@@ -23,6 +23,13 @@ class Rinko(_CoreRinko):
             self._desk = ResearchDesk()
         return self._desk.ask(message, history)
 
+    def investigate_response(self, x, y, **options):
+        """Plan or execute bounded experiments. A supplied oracle measures one point."""
+        if not hasattr(self, "_desk"):
+            from .cognition import ResearchDesk
+            self._desk = ResearchDesk()
+        return self._desk.investigate(x, y, **options)
+
     def induce(self,x,y,**options):
         """Fit multiple responses, optionally using explicit bounded experiments."""
         if not hasattr(self,"_desk"):

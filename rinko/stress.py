@@ -1,19 +1,15 @@
 """Counterexamples for frozen joint update programs, with a separate rollback gate."""
 
 from copy import deepcopy
+
 import numpy as np
 
 from .discovery_table import _fit
 from .rollout import _term, predict
+from .singularity import describe, inspect_divisions
+from .singularity import walk as _walk
 
 _FAILURES = (ArithmeticError, ValueError, np.linalg.LinAlgError)
-
-
-def _walk(expr):
-    yield expr
-    for child in expr[1:]:
-        if isinstance(child, list):
-            yield from _walk(child)
 
 
 def _suspects(programs):
@@ -37,7 +33,7 @@ def _suspects(programs):
     return sorted(found)
 
 
-def _probes(programs, t, x):
+def _probes(programs, t, x, limits):
     pair = x[-2:].copy()
     dt = float(t[-1] - t[-2])
     scale = np.maximum(x.std(0), np.maximum(abs(pair[-1]) * 0.1, 1e-10))
@@ -54,10 +50,27 @@ def _probes(programs, t, x):
     # slopes. A secant solves affine denominators exactly, e.g. 1/(v+1).
     vector = np.r_[pair[1], (pair[1] - pair[0]) / dt]
     seen = set()
+    for case in limits["cases"]:
+        i, root = case["input_index"], case["root"]
+        if (i, root) in seen:
+            continue
+        seen.add((i, root))
+        # Vary one input independently, preserving the other inferred slopes.
+        for delta in (
+            0.0,
+            case["left"][-1]["offset"] * 0.01,
+            case["right"][-1]["offset"] * 0.01,
+        ):
+            u = vector.copy()
+            u[i] = root + delta
+            pos, vel = np.split(u, 2)
+            p = np.stack((pos - dt * vel, pos))
+            if np.isfinite(p).all():
+                yield f"boundary[{i}]={u[i]:.16g}", p
     for program in programs.values():
         for term in program["terms"]:
             for node in _walk(term["expr"]):
-                if node[0] not in ("div", "sqrt"):
+                if node[0] != "sqrt":
                     continue
                 bound = node[-1]
                 for leaf in _walk(bound):
@@ -103,7 +116,7 @@ def _stress(programs, names, tests, dt, h):
                 last=result["rows"][-1] if result["rows"] else None,
             )
         )
-    if traces[0]["last"] is not None and traces[1]["last"] is not None:
+    if all(row["status"] == "complete" for row in traces[:2]):
         delta = np.linalg.norm(tests[0][1] - tests[1][1])
         if delta > 0:
             traces[1]["final_amplification"] = float(
@@ -194,7 +207,12 @@ def audit(programs, t, x, names, h):
     end = n - n // 5
     scale = np.maximum(x[:k].std(0), np.maximum(abs(x[:k].mean(0)) * 1.0e-10, 1.0e-12))
     # Holdout is never used to design stress probes, generate variants or rank them.
-    probes = list(_probes(programs, t[:k], x[:k]))
+    limits = inspect_divisions(programs, t[:k], x[:k])
+    probes = list(_probes(programs, t[:k], x[:k], limits))
+    # Longer excursions at ordinary initial values check cumulative instability.
+    # Preserve the original requested horizon and record longer runs separately.
+    extended = bool(limits["divisions_examined"]) and h < 128
+    long_runs = {}
     dt = float(t[k - 1] - t[k - 2])
     bad = _suspects(programs)
     variants = {"original": programs, "refit": programs}
@@ -229,6 +247,9 @@ def audit(programs, t, x, names, h):
             row = _grade(p, names, t, x, k, end, scale)
             runs = _stress(p, names, probes, dt, h)
             row["stress_failures"] = _bad(runs)
+            if extended:
+                long_runs[key] = _stress(p, names, probes[:3], dt, 128)
+                row["extended_failures"] = _bad(long_runs[key])
             validation[key] = row
             valid[key] = p
             traces[key] = runs
@@ -240,6 +261,10 @@ def audit(programs, t, x, names, h):
         for key, v in validation.items()
         if key not in ("original", "refit")
         and _better(v, ref)
+        and all(
+            v.get("extended_failures", 0) <= validation[r].get("extended_failures", 3)
+            for r in ("refit", "original")
+        )
         and v["stress_failures"] <= ref.get("stress_failures", len(probes))
     ]
     winner = (
@@ -301,7 +326,26 @@ def audit(programs, t, x, names, h):
         comparison += (
             f"候选在相同压力测试中出现 {validation[winner]['stress_failures']} 组异常。"
         )
+    extra = ""
+    if extended:
+        extra = f"延长至 128 步的三组初态中有 {_bad(long_runs['original'])} 组异常。"
+    pole = next(
+        (case for case in limits["cases"] if case["rhs_behavior"] == "pole_like"), None
+    )
+    if pole:
+        key = f"delete:{pole['name']}:{pole['index']}"
+        if key in validation and key != winner:
+            trial = validation[key]
+            if "score" in trial and "score" in ref:
+                extra += (
+                    f"删去疑似极点所在项并重拟合后，中段归一化误差为 {trial['score']:.6g}，"
+                    f"原结构重拟合为 {ref['score']:.6g}。该删项方案未入选。"
+                )
+            else:
+                extra += "删项与原结构重拟合未能在中段同时完成，无法比较误差。"
     return dict(
+        limits=limits,
+        extended_tests=long_runs,
         status=status,
         candidate=candidate,
         tests=original,
@@ -320,6 +364,8 @@ def audit(programs, t, x, names, h):
             caveat="合成初态只检查数值行为。历史结构曾接触旧样本，末段仅隔离本次修改选择，不能替代未来盲测。",
         ),
         summary=f"原式从 {len(original)} 组初态分别推演 {h} 步，{failures} 组出现数值中断或分母接近零。"
+        + describe(limits)
+        + extra
         + comparison
         + message,
     )

@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凛子 · 逐题实验台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#152f37;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1140px;margin:auto;padding:36px 24px}header{border-bottom:1px solid #b6c7c9;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;letter-spacing:.12em;padding-bottom:12px}h1{font-size:clamp(24px,4vw,40px);margin:22px 0 2px;letter-spacing:-.04em}h2{font-size:21px;margin:12px 0}p{margin:6px 0 17px;color:#45626a}small{color:#50707a}nav,.filters{display:flex;gap:8px;flex-wrap:wrap}nav{margin:24px 0 16px}button,select{border:1px solid #bacccd;border-radius:7px;background:white;color:#163740;padding:10px 16px;font:inherit}button{cursor:pointer}button.on{background:#153e49;color:#fff;border-color:#153e49}select{padding:6px 9px;max-width:100%}.filters{align-items:center;margin-bottom:16px}.filters label{font-size:13px;display:grid;gap:4px}.panel{background:#fff;border:1px solid #d5dfda;border-radius:14px;padding:20px;margin-bottom:17px}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;margin:14px 0}b{font-size:23px;line-height:1.4;display:block;font-variant-numeric:tabular-nums}.ok{color:#007561}.bad{color:#b23f24}#graph svg{display:block;width:100%;height:auto}#graph{margin:10px 0}#equation{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0;background:#edf4f4;border-radius:8px;padding:14px;font:14px/1.8 ui-monospace,monospace}a{color:#00665b}#hint{font-size:14px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}tr{border-bottom:1px solid #e4ebea}th,td{padding:9px}td:first-child,th:first-child{text-align:left}tr.selected{background:#e3f2ed}tbody tr{cursor:pointer}tbody tr:hover{background:#eef6f2}.scroll{overflow:auto;max-height:475px}th{position:sticky;top:0;background:white}svg text{fill:#587178;font:13px system-ui}footer{color:#50636c;font-size:13px}.key{color:#007561}.pred{color:#c2502a} @media(max-width:660px){main{padding:18px 10px}.panel{padding:13px}button{font-size:14px;padding:9px}.filters label:first-child{width:100%}header{font-size:10px}b{font-size:20px}}
+</style>
+<main><header><strong>RINKO　/　FORESIGHT</strong><span>af6ceef　·　2026.12.23</span></header>
+<h1>凛子找到了方程吗？</h1>
+<p>选一道题，查看凛子写出的公式，再用没见过的数据检查。红色误差超过本轮 0.05 的参考线。曲线只画第一通道，误差按全部通道计算。</p>
+<nav id="nav"></nav>
+<div class="panel"><div class="filters" id="filters"></div><h2 id="title"></h2><div id="metrics"></div><div id="graph"></div><div id="hint"></div><div id="equation"></div></div>
+<div class="panel"><h2>同一条件下的全部结果</h2><small>点击任意行切换题目。停算和阶数不符均保留。</small><div class="scroll"><table id="tab"></table></div></div>
+<footer>这是冻结版本的离线结果浏览器。所有毫秒数均为原始实测。切换选项只读取记录，不重新训练。更密采样、变参数、负对照、浏览器用时和完整训练记录见随附报告及复现包。</footer></main>
+<script>
+const data=__DATA__;
+const $=s=>document.getElementById(s), labels={ode:'连续动力学',maps:'离散混沌映射',static:'静态公式',real:'公开实验数据'};
+const title={Lorenz63:'洛伦兹系统',Rossler:'Rössler 系统',Chen:'陈氏系统',Thomas:'Thomas 系统',Van_der_Pol:'范德波尔振子',Duffing:'达芬振子',Lotka_Volterra:'捕食与被捕食',Brusselator:'布鲁塞尔振子',FitzHugh_Nagumo:'神经兴奋模型',Stuart_Landau:'斯图尔特–朗道振子',SIR:'分室模型',Kepler:'开普勒轨道',Logistic_ODE:'逻辑斯蒂增长',Pendulum:'单摆 · 只给角度',Hidden_VdP:'范德波尔 · 隐藏速度',Hidden_Duffing:'达芬 · 隐藏速度',Coupled_angles:'非线性耦合摆',Linear_control:'线性对照',Misra1a:'单分子吸附',Chwirut2:'超声标定',FIRAS:'宇宙微波背景 · 重建谱',Roszman1:'碘原子量子亏损',Thurber:'半导体电子迁移率',Eckerle4:'干涉透射率',Bennett5:'超导磁化',Hahn1:'铜的热膨胀',Kirby2:'扫描电镜线宽',photoelectric:'光电效应',Compton_shift:'康普顿位移',Malus:'马吕斯定律',radioactivity:'指数衰变',de_Broglie:'德布罗意波长',Planck_shape:'普朗克谱形',time_dilation:'相对论时间膨胀',Fermi:'费米分布',sine_difference:'正弦差值',kinetic:'动能',inverse_square:'平方反比',ideal_gas:'理想气体',period:'周期',centripetal:'向心加速度',parallel_R:'并联电阻',lens:'薄透镜倒焦距',drag:'平方阻力',displacement:'匀加速位移',box_energy:'一维势阱能级尺度',relativistic_energy:'相对论能量',two_level:'双能级振荡',tunnel:'隧穿近似',Stefan:'热辐射四次律',Beer_Lambert:'吸收衰减',Michaelis:'米氏响应',Arrhenius:'阿伦尼乌斯',Hill:'希尔响应',sinc2:'单缝衍射',absolute:'绝对差',mix:'乘加混合',gaussian:'高斯',Lorentzian:'洛伦兹线形',phase_modulated:'相位调制',additive:'三角叠加',logarithm:'对数',damped_wave:'衰减波',Logistic_map:'逻辑斯蒂映射',Henon:'Hénon 映射',Tent:'帐篷映射',Sine_map:'正弦映射',Lozi:'Lozi 映射',Ikeda:'池田映射'};
+let mode='ode',item='Lorenz63',noise=0,trial=0,region=1,engine='theorize',split='gaps';
+const fmt=v=>v==null?'未完成':v==0?'0':Math.abs(v)<.0001||Math.abs(v)>10000?v.toExponential(3):Number(v.toPrecision(5))+'';
+const err=v=>'<span class="'+(v!=null&&v<=.05?'ok':'bad')+'">'+fmt(v)+'</span>';
+function select(name,options,value,callback){
+ let label=document.createElement('label');label.textContent=name;let sel=document.createElement('select');
+ for(let [k,v] of options)sel.add(new Option(v,k));sel.value=value;sel.onchange=()=>{callback(sel.value);show()};label.append(sel);$('filters').append(label)
+}
+function plot(points,kind){
+ let values=points.flatMap(p=>p.v),x=values.map(v=>v[0]),y=values.map(v=>v[1]);
+ let x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y),X=v=>87+845*(v-x0)/(x1-x0||1),Y=v=>231-202*(v-y0)/(y1-y0||1);
+ let s='<svg viewBox="0 0 970 270" role="img" aria-label="观测和预测对比图">';
+ for(let i=0;i<5;i++){let yv=y0+(y1-y0)*i/4,xv=x0+(x1-x0)*i/4;s+='<path stroke="#dbe5e3" d="M87 '+Y(yv)+' H932"/><text x="77" y="'+(Y(yv)+4)+'" text-anchor="end">'+Number(yv.toPrecision(3))+'</text><text x="'+X(xv)+'" y="254" text-anchor="middle">'+Number(xv.toPrecision(4))+'</text>'}
+ for(let p of points){if(p.dot)s+=p.v.map(a=>'<circle r="'+p.dot+'" fill="'+p.color+'" cx="'+X(a[0])+'" cy="'+Y(a[1])+'"/>').join('');else s+='<polyline fill="none" stroke="'+p.color+'" stroke-width="2.6" '+(p.dash?'stroke-dasharray="6 4"':'')+' points="'+p.v.map(a=>X(a[0])+','+Y(a[1])).join(' ')+'"/>'}
+ $('graph').innerHTML=kind+s+'</svg>'
+}
+function show(){
+ $('nav').replaceChildren();for(const [k,v] of Object.entries(labels)){let b=document.createElement('button');b.innerText=v;b.className=k===mode?'on':'';b.onclick=()=>{mode=k;item=({ode:'Lorenz63',maps:'Logistic_map',static:'Malus',real:'FIRAS'})[k];show()};$('nav').append(b)}
+ let a=data[mode];$('filters').replaceChildren();select('题目',[...new Set(a.map(r=>r.s))].map(k=>[k,title[k]||k]),item,v=>item=v);
+ if(mode!='real'){select('噪声标准差',[[0,'无噪声'],[.001,'0.1%'],[.01,'1%']],noise,v=>noise=+v);a=a.filter(r=>r.n===noise)}
+ if(mode==='ode'){select('训练初态',[[0,'A'],[1,'B']],trial,v=>trial=+v);select('曲线',[[1,'换初态'],[0,'原轨迹续推']],region,v=>region=+v);a=a.filter(r=>r.t===trial)}
+ if(mode==='real'||mode==='static'){select('入口',[['theorize','科研公式搜索'],['ask','对话']],engine,v=>engine=v);a=a.filter(r=>r.e===engine)}
+ if(mode==='real'){select('独立留出',[['gaps','间隔抽点'],['upper','高输入端']],split,v=>split=v);a=a.filter(r=>r.sp===split)}
+ let r=a.find(v=>v.s===item);$('title').textContent=(title[item]||item)+'   ·   '+item;
+ let h,values,explain,eq=r.eq;$('graph').replaceChildren();
+ if(mode==='ode'||mode==='maps'){
+ let curves=mode==='ode'?r.curves[region]:r.curves;let limit=mode==='maps'?60:200;
+ plot(curves.map((v,i)=>({v:v.slice(0,limit).map((y,j)=>[j+1,y]),color:i?'#d35625':'#007561',dash:i})), '<span class="key">━━ 参考轨迹</span>　<span class="pred">┅┅ 凛子自由推演</span>　<small>横轴为步数，显示前 '+limit+' 步</small>')
+ }
+ if(mode==='ode'){h=['原轨迹 200 步','换初态 200 步','向量场误差','系数检查','拟合 ms'];values=q=>[err(q.a),err(q.b),q.field==null?'阶数不符':err(q.field),q.c==null?'未匹配检验形式':q.c?'通过':'未通过',q.ms.toFixed(1)];explain='采样间隔 '+r.dt+'，目标 '+r.trueorder+' 阶，选出 '+r.order+' 阶。前 401 行用于学习，再独立递推 200 步。原轨迹积分耗时 '+r.sim.toFixed(2)+' ms。向量场在训练状态包围盒内另抽 512 点评分。'}
+ if(mode==='maps'){h=['换初态单步误差','连续达标步数','拟合 ms'];values=q=>[err(q.one),q.h,q.ms.toFixed(2)];explain='给定一步相邻样本，两次拟合之间不共享记忆。单步每次用真实输入。曲线和连续步数采用新初态自由迭代，第一处逐步归一化误差超过 0.1 即停止累计。'}
+ if(mode==='static'){h=['域内误差','外推误差','结构及系数','内部认可','搜索 ms'];values=q=>[err(q.a),err(q.b),q.c?'通过':'未通过',q.ok?'是':'否',q.ms.toFixed(2)];eq='生成式   '+r.eq+'\n参考式   '+r.t;explain='120 行训练，另取 256 个域内点和 256 个域外点。比较展开后的符号项和系数，未识别的代数等价形式也可能计为未通过。所有物理量按约化单位给出。'}
+ if(mode==='real'){
+ h=['留出误差','三次拟合误差','内部认可','搜索 ms'];values=q=>[err(q.a),err(q.base),q.ok?'是':'否',q.ms.toFixed(2)];
+ let obs=data.obs[item],idx=new Set(r.idx);plot([{v:obs.rows.filter((v,i)=>!idx.has(i)),color:'#a5b8ba',dot:3},{v:r.idx.map(i=>obs.rows[i]),color:'#007561',dot:5},{v:r.idx.map((i,j)=>[obs.rows[i][0],r.pred[j]]),color:'#d35625',dot:3.4}],'<small>● 训练</small>　<span class="key">● 留出观测</span>　<span class="pred">● 凛子预测</span>　<small>原数据横纵坐标</small>');
+ explain='留出 '+r.idx.length+' / '+obs.rows.length+' 行。按不同输入值分组，误差用训练响应标准差归一化。'+(item==='FIRAS'?'NASA 产品由 2.725 K 黑体谱与残差相加重建。':'NIST 公开观测。')+' <a target="_blank" rel="noopener" href="'+obs.url+'">原始数据 ↗</a>'}
+ $('metrics').innerHTML=values(r).map((s,i)=>'<div><small>'+h[i]+'</small><b>'+s+'</b></div>').join('');$('equation').textContent=eq;$('hint').innerHTML=explain;
+ $('tab').innerHTML='<thead><tr>'+['系统',...h].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(q=>'<tr class="'+(q.s==item?'selected':'')+'">'+[title[q.s]||q.s,...values(q)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ document.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.onclick=()=>{item=a[i].s;show()}})
+}
+show()
+</script></html>

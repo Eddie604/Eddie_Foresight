@@ -1,0 +1,85 @@
+oblique_square 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 191.045 59083
+[[0.0e+00 1.0e-05 0.0e+00 0.0e+00 0.0e+00]
+ [0.0e+00 9.7e-04 0.0e+00 0.0e+00 0.0e+00]]
+oblique_square 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 187.626 59760
+[[0.00e+00 1.00e-05 0.00e+00 0.00e+00 0.00e+00]
+ [0.00e+00 2.35e-03 0.00e+00 0.00e+00 0.00e+00]]
+oblique_square 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 207.751 59524
+[[0.00227 0.00271 0.00271 0.00263 0.00227]
+ [0.00073 0.0029  0.00248 0.00689 0.00073]]
+gaussian 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 214.086 61327
+[[0.0000e+00 6.0000e-05 1.8000e-04 1.0000e-04 0.0000e+00]
+ [8.0000e-05 1.5079e-01 1.5453e-01 7.6800e-02 8.0000e-05]]
+gaussian 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 72, 'applied': 2, 'templates': 3, 'retired': 1} 210.281 76345
+[[0.00072 0.00302 0.00176 0.00072 0.00072]
+ [0.14741 0.34808 0.22057 0.14741 0.14741]]
+gaussian 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 174.352 59722
+[[0.01063 0.00438 0.00807 0.01594 0.01063]
+ [0.00541 0.02354 0.02309 0.14432 0.00541]]
+mixed_wave 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 24, 'applied': 0, 'templates': 1, 'retired': 0} 217.713 60826
+[[5.000e-05 7.000e-05 2.000e-05 5.000e-05 5.000e-05]
+ [1.443e-02 5.806e-02 8.359e-02 1.443e-02 1.443e-02]]
+mixed_wave 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 72, 'applied': 1, 'templates': 1, 'retired': 0} 199.146 72121
+[[0.0001  0.00087 0.00023 0.0001  0.0001 ]
+ [0.01637 0.05841 0.06474 0.01637 0.01637]]
+mixed_wave 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 48, 'applied': 0, 'templates': 1, 'retired': 1} 184.398 65517
+[[0.00428 0.00447 0.00524 0.00413 0.00428]
+ [0.13871 0.33597 0.3373  0.15235 0.13871]]
+saturated_product 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 29, 'applied': 0, 'templates': 3, 'retired': 0} 184.616 64574
+[[9.590000e-03 1.600000e-03 1.920000e-03 1.730000e-03 9.720000e-03]
+ [9.990000e-02 7.131442e+01 4.579700e+00 1.285900e-01 1.017200e-01]]
+saturated_product 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 42, 'applied': 1, 'templates': 2, 'retired': 1} 189.925 69402
+[[0.0000e+00 4.0000e-05 0.0000e+00 1.2310e-02 0.0000e+00]
+ [3.1000e-04 1.7475e-01 1.2284e+00 9.5903e-01 2.6800e-03]]
+saturated_product 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 22, 'applied': 1, 'templates': 1, 'retired': 0} 203.0 61983
+[[4.15000e-03 6.11000e-03 5.16000e-03 2.43400e-02 4.15000e-03]
+ [1.06166e+00 1.46536e+00 4.28978e+00 1.70001e+00 1.06166e+00]]
+dispersive 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 23, 'applied': 1, 'templates': 2, 'retired': 0} 210.217 69059
+[[2.900e-04 1.600e-04 1.100e-04 2.726e-02 2.900e-04]
+ [9.590e-03 4.277e-02 4.770e-03 3.243e-01 9.590e-03]]
+dispersive 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 42, 'applied': 3, 'templates': 7, 'retired': 1} 214.52 69587
+[[1.4000e-04 1.1000e-04 3.0000e-05 1.8880e-02 8.0000e-05]
+ [1.2820e-02 1.5924e-01 1.5400e-03 1.9147e-01 4.7000e-04]]
+dispersive 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 14, 'applied': 0, 'templates': 1, 'retired': 0} 202.769 62340
+[[0.01114 0.01053 0.00998 0.03305 0.01114]
+ [0.00662 0.01045 0.00928 0.26037 0.00662]]
+threshold 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 24, 'applied': 0, 'templates': 3, 'retired': 0} 186.13 61493
+[[0.04738 0.04434 0.0413  0.04738 0.04738]
+ [0.23975 0.2289  0.23447 0.23975 0.23975]]
+threshold 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 42, 'applied': 0, 'templates': 1, 'retired': 0} 234.755 64724
+[[0.05571 0.10143 0.05114 0.05737 0.07126]
+ [0.17653 0.10122 0.26606 0.17978 0.14252]]
+threshold 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 96, 'applied': 2, 'templates': 4, 'retired': 0} 268.149 78004
+[[0.06416 0.08898 0.0602  0.06405 0.06416]
+ [0.12404 0.26773 0.08317 0.12338 0.12404]]
+additive 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 0, 'generated': 48, 'applied': 2, 'templates': 1, 'retired': 0} 185.922 70337
+[[0.0004  0.00051 0.00055 0.002   0.0004 ]
+ [0.00633 0.0175  0.01738 0.01101 0.00633]]
+additive 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 1, 'generated': 48, 'applied': 1, 'templates': 1, 'retired': 0} 182.971 67890
+[[0.00179 0.00121 0.00239 0.00179 0.00068]
+ [0.01252 0.02978 0.01931 0.01271 0.01048]]
+additive 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 169.502 63131
+[[0.00355 0.00414 0.00399 0.00356 0.00355]
+ [0.01229 0.01632 0.01525 0.01231 0.01229]]
+different_features 54287 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 0, 'applied': 0, 'templates': 0, 'retired': 0} 196.977 63364
+[[0.000e+00 6.000e-05 0.000e+00 1.000e-05 0.000e+00]
+ [3.530e-03 6.280e-02 4.570e-03 1.563e-02 3.530e-03]]
+different_features 96671 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 1, 'generated': 54, 'applied': 0, 'templates': 1, 'retired': 0} 210.783 80984
+[[4.0000e-05 0.0000e+00 0.0000e+00 4.0000e-05 8.0000e-05]
+ [1.4860e-02 5.5000e-03 2.6170e-02 1.4860e-02 1.4559e-01]]
+different_features 320237 {'queries': 40, 'fitted': 88, 'rounds': 5, 'symbolic_channels': 2, 'generated': 6, 'applied': 1, 'templates': 1, 'retired': 0} 177.619 67074
+[[0.00951 0.00376 0.00349 0.00292 0.00951]
+ [0.2011  0.23307 0.22677 0.05681 0.2011 ]]
+[[0.00125416 0.0126687 ]
+ [0.00140201 0.06060403]
+ [0.00184209 0.04545257]
+ [0.00277322 0.1000917 ]
+ [0.00070093 0.01138609]] [[0.00941353 0.09604132]
+ [0.01160695 3.12962074]
+ [0.00826981 0.49553812]
+ [0.01334767 0.19952524]
+ [0.01002088 0.09964658]] [[15 21]
+ [ 0  0]
+ [18 15]
+ [12 14]
+ [17 21]] 19.425602436065674

@@ -8,6 +8,16 @@
 
 ![Rinko 个人智能工作空间首页（极地初雪 · 日间）](docs/screenshots/home-polar-light.png)
 
+## 让凛子规划下一批实验
+
+在首页第一行输入“设计主动实验，预算16次，范围[-1.7,1.7]，误差界0”，下一行起粘贴 [示例表](studies/active_example.csv)。收到测点后，分别输入“实验结果”并附上[第一批](studies/active_batch1.csv)、[第二批](studies/active_batch2.csv)。示例使用全新研究库。可用 Python 接口 `Rinko().investigate_response` 自动连接可查询的模拟器。
+
+[研究与复现报告](docs/ACTIVE_EXPERIMENTS.md)给出三套独立合成盲测、实时反馈对照、失败规则修正和全部反例的位置。[旧流程诊断](docs/ACTIVE_DIAGNOSIS.md)说明旧主动组为何在同样测量次数下只用 32 行估计系数。
+
+## 共享数学对象与新实验
+
+导入 [61 行原始轨迹](studies/public61.csv)，要求“联合外推20步，检查奇点，构造共享变量和连续模型，比较长期预测”，再提交 [20 行后续实测](studies/oscillator_future20.csv)。[本轮研究报告](docs/SHARED_OBJECTS.md)列出已知题回归、48 项独立出题的合成测试、随机采样胜出的反例和复现方法。
+
 ## 直接研究多变量观测
 
 首页可直接粘贴一段自然语言和观测表，或点“添加数据”导入 CSV、TSV、TXT、Markdown 和 JSON。例如「我不知道这是什么物理系统，请找出可能的规律，并用后面的观测验证」。无需指定求解器。凛子会说明识别出的变量与时间假设，比较单步预测、连续推演和基线，支持追问同一份数据。

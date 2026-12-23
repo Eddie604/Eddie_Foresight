@@ -228,6 +228,8 @@ def evolve(
     err = _rmse(predict(frozen, tune), labels)
     result = dict(
         frozen,
+        baseline=frozen,
+        linearizations=0,
         policy=policy,
         decision="baseline",
         trace=[],
@@ -248,6 +250,7 @@ def evolve(
         result["cost"] = dict(
             queries=result["queries"],
             candidates=result["attempts"],
+            linearizations=result["linearizations"],
             elapsed_ms=(perf_counter() - start) * 1000,
             cpu_ms=(process_time() - cpu) * 1000,
             decision_weight=fit_cost * result["attempts"]
@@ -354,6 +357,18 @@ def evolve(
                 _generate([affine], [1.0, 0.5, 2.0, 4.0, 0.25, 8.0]),
                 min(72, max(1, budget // 4)),
             )
+        from .concepts import edits
+
+        dev_x = np.vstack((train, tune))
+        dev_y = np.vstack((targets, labels))
+        if ranked and ranked[0][0] > stop and len(seen) + 24 <= budget:
+            # Refine diverse simple parents before products can displace them.
+            # The original affine slots suffice for a local parameter update.
+            shortlist = [row for row in ranked if row[1][1] == affine]
+            if shortlist:
+                parents = shortlist[:8]
+                result["linearizations"] += len(parents)
+                run("profile_seed", edits(dev_x, dev_y, parents, False), 16)
         if ranked and ranked[0][0] > stop:
             shapes = _rewrite(ranked)
             run(
@@ -361,6 +376,29 @@ def evolve(
                 _generate(shapes, [1.0, 2.0, 0.5, 4.0, 0.25, 8.0]),
                 min(168, budget // 2),
             )
+        # Prefer a simpler explanation at the measured noise floor. A failed
+        # coefficient update opens a new slot instead of enlarging the grid.
+        grow = False
+        for _ in range(10):
+            if not ranked or ranked[0][0] <= stop or len(seen) >= budget:
+                break
+            before = ranked[0][0]
+            # Preserve distinct operator/slot families in the beam.
+            parents = []
+            families = set()
+            for item in ranked:
+                family = item[1][:2]
+                if family not in families:
+                    families.add(family)
+                    parents.append(item)
+                if len(parents) >= 4:
+                    break
+            result["linearizations"] += len(parents)
+            run("grow" if grow else "profile", edits(dev_x, dev_y, parents, grow), 8)
+            stalled = ranked[0][0] >= before * 0.995
+            if grow and stalled:
+                break
+            grow = stalled
         step = 1.0
         while ranked and ranked[0][0] > stop and len(seen) < budget:
             prev = len(seen)
@@ -383,12 +421,21 @@ def evolve(
     alt = _fit(train, targets, rule)
     # Lock the candidate. The last split may veto but cannot choose another.
     checks = [("reserved", x[-k:], y[-k:])]
-    if oracle is not None:
+    if policy == "adaptive":
+        from .concepts import challenge
+
+        domain = box if oracle is not None else (train.min(0), train.max(0))
+        pool = rng.uniform(*domain, size=(120, 2))
+        disagreement, result["challenge"] = challenge(
+            train, targets, ranked, frozen, pool[12:]
+        )
+    elif oracle is not None:
         pool = rng.uniform(*box, size=(120, 2))
         disagreement = np.linalg.norm(
-            predict(alt, pool) - predict(frozen, pool), axis=1
+            predict(alt, pool[12:]) - predict(frozen, pool[12:]), axis=1
         )
-        test = np.vstack((pool[:12], pool[12:][np.argsort(-disagreement[12:])[:8]]))
+    if oracle is not None:
+        test = np.vstack((pool[:12], pool[12:][np.argsort(-disagreement)[:8]]))
         truth = _draw(oracle, test, y.shape[1])
         result["queries"] += len(test)
         receipt.append(dict(role="veto", x=test.tolist(), y=truth.tolist()))
@@ -401,14 +448,30 @@ def evolve(
         + query_cost * result["queries"]
         + 0.003 * sum(map(len, key[1]))
     )
+    vetoes = []
     for label, u, v in checks:
         loss = _rmse(predict(alt, u), v)
         prior = _rmse(predict(frozen, u), v)
         result["validation"][label] = dict(baseline=prior, candidate=loss)
+        if policy == "adaptive":
+            # Check the tail only after freezing. No retry with a runner-up.
+            def tail(m):
+                errors = np.sqrt(np.mean((predict(m, u) - v) ** 2, axis=1))
+                return float(np.mean(np.sort(errors)[-max(1, len(errors) // 4) :]))
+
+            old_tail, new_tail = tail(frozen), tail(alt)
+            result["validation"][label].update(
+                tail_baseline=old_tail, tail_candidate=new_tail
+            )
+            if new_tail > 1.1 * old_tail + 2 * (epsilon or 0.0):
+                vetoes.append(label + "_tail")
         if policy != "always" and (
             loss >= prior * (1 - penalty) or not np.isfinite(loss)
         ):
-            return finish("rolled_back")
+            vetoes.append(label)
+    if vetoes:
+        result["vetoes"] = vetoes
+        return finish("rolled_back")
     result.update(alt)
     result["baseline_coefficients"] = frozen["coefficients"]
     result["generator"] = dict(

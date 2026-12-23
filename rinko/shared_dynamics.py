@@ -8,6 +8,8 @@ from itertools import combinations_with_replacement
 
 import numpy as np
 
+from . import modal
+
 
 def _derivatives(t, z):
     """Differentiate the quartic through each five-point window on its own grid."""
@@ -118,8 +120,12 @@ def _describe(model):
     keys = [f"z{i + 1}" for i in range(len(names))]
     variables = keys + [f"v{i + 1}" for i in range(len(names))]
     terms = ["*".join(variables[j] for j in seq) for seq in model["basis"]]
+    if model["kind"] == "modal":
+        terms = modal.labels(model, keys)
     shared = model["object"]
     shared["expression"] = "u = " + _expr(shared["coefficients"], terms)
+    if model["kind"] == "modal":
+        shared["expression"] = "u = " + terms[-1]
     shared["coordinates"] = {
         k: f"({name}{-b:+.10g})/{sd:.10g}"
         for k, name, b, sd in zip(keys, names, model["location"], model["scale"])
@@ -159,9 +165,14 @@ def _compile(model):
         index[i, : len(seq)] = seq
     a, b, c = index.T
 
-    def rate(y):
+    def products(y):
         vec = np.append(y, 1.0)
-        phi = vec[a] * vec[b] * vec[c]
+        return vec[a] * vec[b] * vec[c]
+
+    features = modal.compiler(model) if model["kind"] == "modal" else products
+
+    def rate(y):
+        phi = features(y)
         u = phi @ coeff
         top = phi @ rest + u * loading
         return top if order == 1 else np.concatenate((y[d:], top))
@@ -187,10 +198,15 @@ def simulate(model, last_two, intervals):
         raise ValueError("需提供上一段及未来各段的正时间间隔。")
     rate = _compile(model)
 
+    spacing = model["sample_interval"] if model["kind"] == "modal" else 1.0
+    if not np.isfinite(spacing) or spacing <= 0:
+        raise ValueError("采样间隔无效。")
+    tolerance = 1e-10 if model["kind"] == "modal" else 0.0
+
     def advance(y, h):
-        if abs(h) > 128:
+        if abs(h) > 128 * spacing:
             raise FloatingPointError("时间间隔超过积分步幅预算")
-        pieces = max(1, int(np.ceil(abs(h))))
+        pieces = max(1, int(np.ceil(abs(h) / spacing - tolerance)))
         h = h / pieces
         for _ in range(pieces):
             a = rate(y)
@@ -377,11 +393,78 @@ def _limits(model, t, x, cut, step_error):
         coefficient_max=np.max(refits, axis=0).tolist() if refits else None,
         blocks=len(refits),
         suggestions=suggestions,
-        representation="一阶或二阶状态、位置与速度最高三次乘积；未搜索任意外力、长时延及非多项式基。",
+        representation="一阶或二阶状态、位置与速度最高三次乘积；未搜索任意外力或长时延。",
     )
 
 
-def discover(t, x, names):
+def _challenge(t, x, names, cut, score, incumbent, hints):
+    """Search only on the fit prefix and challenge the strongest earlier model."""
+    hints = list(
+        dict.fromkeys(h for h in hints if isinstance(h, str) and h in modal.OPS)
+    )
+    audit = dict(
+        retained=False,
+        hints=hints,
+        examined=0,
+        proposals=[],
+        incumbent_rmse=incumbent,
+        reason="样本不足或超出共享投影的搜索预算。",
+    )
+    if not (2 <= len(names) <= 4 and 28 <= cut and len(t) <= 1024):
+        return audit, None
+    if not np.allclose(np.diff(t), (t[-1] - t[0]) / (len(t) - 1), rtol=1e-6, atol=0):
+        audit["reason"] = "非等间隔数据，跳过平滑差分。"
+        return audit, None
+    if incumbent <= 1e-6 or np.any(x[:cut].std(0) < 1e-10):
+        audit["reason"] = "已有误差很小或部分通道几乎不变。"
+        return audit, None
+
+    def check(candidate):
+        trace = simulate(candidate, x[cut - 2 : cut], np.diff(t[cut - 2 :]))
+        return (
+            score(np.asarray(trace["rows"])) if trace["status"] == "complete" else None
+        )
+
+    selected = None
+    audit["reason"] = "没有同时通过自由推演、删除重拟合和原模型对照。"
+    try:
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            specs, audit["examined"] = modal.screen(t[:cut], x[:cut], hints)
+    except (FloatingPointError, np.linalg.LinAlgError):
+        audit["reason"] = "数值异常，保留原模型。"
+        return audit, None
+    for spec in specs:
+        row = dict(**spec, eligible=False)
+        audit["proposals"].append(row)
+        try:
+            with np.errstate(over="raise", invalid="raise", divide="raise"):
+                original = modal.fit(t[:cut], x[:cut], names, spec)
+                removed = modal.fit(t[:cut], x[:cut], names, spec, ablate=True)
+                err, null = check(original), check(removed)
+                row.update(rmse=err, refit_without_ridge_rmse=null)
+                if (
+                    err is None
+                    or null is None
+                    or err + 1e-7
+                    >= min(
+                        0.95 * incumbent, 0.95 * null, 0.95 * score(x[cut - 1]), 0.35
+                    )
+                ):
+                    continue
+                row["eligible"] = True
+                if selected is None or err < selected[0]:
+                    # Only after validation, re-estimate coefficients without
+                    # changing the prefix-selected coordinates or operators.
+                    fitted = modal.fit(t, x, names, spec)
+                    selected = (err, original, fitted)
+        except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
+            row.update(eligible=False, error=str(exc))
+    if selected:
+        audit.update(retained=True, reason="共享投影通过内部对照。")
+    return audit, selected
+
+
+def discover(t, x, names, *, hints=()):
     """Compare executable hypotheses on a chronological inner validation block."""
     t, x = np.asarray(t, float), np.asarray(x, float)
     names = list(names)
@@ -478,8 +561,9 @@ def discover(t, x, names):
         )
     chosen = min(
         valid,
-        key=lambda r: r["rmse"]
-        + 1e-7 * (r["spec"][0] + r["spec"][1] + int(r["spec"][2])),
+        key=lambda r: (
+            r["rmse"] + 1e-7 * (r["spec"][0] + r["spec"][1] + int(r["spec"][2]))
+        ),
     )
     picked = chosen.get("added", [])
     model = _candidate(t, x, names, chosen["spec"], picked)
@@ -489,6 +573,11 @@ def discover(t, x, names):
     shared = model["object"]
     # Test the learned coordinate itself by removing it from the prefix model.
     ablation = _candidate(t[:cut], x[:cut], names, chosen["spec"], picked)
+    audit, replacement = _challenge(t, x, names, cut, score, best, hints)
+    if replacement is not None:
+        best, ablation, model = replacement
+        picked = []
+        shared = model["object"]
     # Distinguish integration error from new physical measurements. Keep the
     # inferred clock, initial state and learned coefficients identical.
     steps = np.diff(t[cut - 2 :])
@@ -534,7 +623,8 @@ def discover(t, x, names):
         trials=trials,
         metric="各变量按拟合前缀标准差归一的自由递推均方根误差，内部选模分数",
     )
-    limits = _limits(model, t, x, cut, step_error)
+    diagnose = modal.limits if replacement is not None else _limits
+    limits = diagnose(model, t, x, cut, step_error)
     limits["budget"] = dict(
         fixed_trials=fixed_count,
         stable_fixed_trials=len(fixed),
@@ -545,10 +635,13 @@ def discover(t, x, names):
     )
     model["diagnostics"].update(
         limits=limits,
+        modal_search=audit,
         residual_search=dict(attempts=attempts, retained=bool(picked), added=picked),
     )
     _describe(model)
     decision = f"保留 {len(picked)} 个残差引导的新项" if picked else "未保留残差扩展"
+    if replacement is not None:
+        decision = "保留联合搜索的共享投影"
     change = limits["coefficient_relative_change"]
     sensitivity = (
         f"分块删除后的系数最大相对变化为 {change:.2%}"

@@ -4,3 +4,4 @@ research/** -text
 *.pyz binary
 *.png binary
 *.npz binary
+studies/independent_active_first/*.csv -text whitespace=cr-at-eol

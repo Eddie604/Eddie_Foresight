@@ -1,0 +1,5570 @@
+[
+  {
+    "id": 0,
+    "arm": "adaptive",
+    "fit_seconds": 0.22353713999996216,
+    "total_seconds": 0.2389207250000709,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 47,
+      "applied": 2,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 0,
+    "arm": "random",
+    "fit_seconds": 0.11712593499987634,
+    "total_seconds": 0.12675544700005048,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 3,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 0,
+    "arm": "coverage",
+    "fit_seconds": 0.09416367499989065,
+    "total_seconds": 0.10316835200001151,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 0,
+    "arm": "fixed",
+    "fit_seconds": 0.13464706600007048,
+    "total_seconds": 0.1436106070000278,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 0,
+    "arm": "legacy",
+    "fit_seconds": 0.021499145999996472,
+    "total_seconds": 0.021615189999920403,
+    "stats": {}
+  },
+  {
+    "id": 1,
+    "arm": "adaptive",
+    "fit_seconds": 0.5153343470001346,
+    "total_seconds": 0.5562207980001403,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 1,
+    "arm": "random",
+    "fit_seconds": 0.4683391409998876,
+    "total_seconds": 0.5135264299999562,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 43,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 1,
+    "arm": "coverage",
+    "fit_seconds": 0.42959650700004204,
+    "total_seconds": 0.4608442969999942,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 28,
+      "applied": 0,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 1,
+    "arm": "fixed",
+    "fit_seconds": 0.5007847520000723,
+    "total_seconds": 0.5335416520001672,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 1,
+    "arm": "legacy",
+    "fit_seconds": 0.09157817699997395,
+    "total_seconds": 0.0922191899999234,
+    "stats": {}
+  },
+  {
+    "id": 2,
+    "arm": "adaptive",
+    "fit_seconds": 0.487677739999981,
+    "total_seconds": 0.5180591929999991,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 2,
+    "arm": "random",
+    "fit_seconds": 0.43512319400019805,
+    "total_seconds": 0.5056753990002107,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 4,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 2,
+    "arm": "coverage",
+    "fit_seconds": 0.4074250909998227,
+    "total_seconds": 0.4402115599998524,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 2,
+    "arm": "fixed",
+    "fit_seconds": 0.5138837360000252,
+    "total_seconds": 0.5484419520000756,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 2,
+    "arm": "legacy",
+    "fit_seconds": 0.05938509799989333,
+    "total_seconds": 0.060483860999966055,
+    "stats": {}
+  },
+  {
+    "id": 3,
+    "arm": "adaptive",
+    "fit_seconds": 0.2277200119999634,
+    "total_seconds": 0.24439356800007772,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 2,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 3,
+    "arm": "random",
+    "fit_seconds": 0.10002004299985856,
+    "total_seconds": 0.11009581199982676,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 3,
+    "arm": "coverage",
+    "fit_seconds": 0.11665203100005783,
+    "total_seconds": 0.12927514400007567,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 3,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 4,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 3,
+    "arm": "fixed",
+    "fit_seconds": 0.21377117099996212,
+    "total_seconds": 0.22462949999999182,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 3,
+    "arm": "legacy",
+    "fit_seconds": 0.02683013899991238,
+    "total_seconds": 0.027005566000070758,
+    "stats": {}
+  },
+  {
+    "id": 4,
+    "arm": "adaptive",
+    "fit_seconds": 0.18215572200006136,
+    "total_seconds": 0.20253730600006747,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 4,
+    "arm": "random",
+    "fit_seconds": 0.12394345899997461,
+    "total_seconds": 0.13611421700011306,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 4,
+    "arm": "coverage",
+    "fit_seconds": 0.10195134099990355,
+    "total_seconds": 0.11137980499984224,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 4,
+    "arm": "fixed",
+    "fit_seconds": 0.12125510400005624,
+    "total_seconds": 0.13290891900010138,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 4,
+    "arm": "legacy",
+    "fit_seconds": 0.022675076000041372,
+    "total_seconds": 0.023001171000032627,
+    "stats": {}
+  },
+  {
+    "id": 5,
+    "arm": "adaptive",
+    "fit_seconds": 0.23063579900008335,
+    "total_seconds": 0.24303462800003217,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 3,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 3,
+      "templates": 3,
+      "retired": 1
+    }
+  },
+  {
+    "id": 5,
+    "arm": "random",
+    "fit_seconds": 0.14574698499995975,
+    "total_seconds": 0.15658654699996077,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 96,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 5,
+    "arm": "coverage",
+    "fit_seconds": 0.1251529839998966,
+    "total_seconds": 0.13568144299983942,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 5,
+    "arm": "fixed",
+    "fit_seconds": 0.13610287000005883,
+    "total_seconds": 0.14779636799994478,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 5,
+    "arm": "legacy",
+    "fit_seconds": 0.02409570600002553,
+    "total_seconds": 0.024211507000018173,
+    "stats": {}
+  },
+  {
+    "id": 6,
+    "arm": "adaptive",
+    "fit_seconds": 0.1840938580000966,
+    "total_seconds": 0.1924088240000401,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 5,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 6,
+    "arm": "random",
+    "fit_seconds": 0.10009617900004741,
+    "total_seconds": 0.11011135900002955,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 6,
+    "arm": "coverage",
+    "fit_seconds": 0.08844034300000203,
+    "total_seconds": 0.0975164510000468,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 6,
+    "arm": "fixed",
+    "fit_seconds": 0.16544292100002167,
+    "total_seconds": 0.18450411000003442,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 6,
+    "arm": "legacy",
+    "fit_seconds": 0.013351568999951269,
+    "total_seconds": 0.01351186199985932,
+    "stats": {}
+  },
+  {
+    "id": 7,
+    "arm": "adaptive",
+    "fit_seconds": 0.17938665799988485,
+    "total_seconds": 0.1917504049999934,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 7,
+    "arm": "random",
+    "fit_seconds": 0.10701157800008332,
+    "total_seconds": 0.11703862400008802,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 7,
+    "arm": "coverage",
+    "fit_seconds": 0.11137267499998416,
+    "total_seconds": 0.12403760400002284,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 7,
+    "arm": "fixed",
+    "fit_seconds": 0.1606930939999529,
+    "total_seconds": 0.17193372299993825,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 7,
+    "arm": "legacy",
+    "fit_seconds": 0.0011497630000576464,
+    "total_seconds": 0.0012156779998804268,
+    "stats": {}
+  },
+  {
+    "id": 8,
+    "arm": "adaptive",
+    "fit_seconds": 0.17556922100015981,
+    "total_seconds": 0.18539750800005095,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 2,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 8,
+    "arm": "random",
+    "fit_seconds": 0.10215872000003401,
+    "total_seconds": 0.1108906009999373,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 4,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 4,
+      "templates": 4,
+      "retired": 0
+    }
+  },
+  {
+    "id": 8,
+    "arm": "coverage",
+    "fit_seconds": 0.11684287699995366,
+    "total_seconds": 0.12758782199989582,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 2,
+      "final_rule_features": 3,
+      "deployed_rule_features": 0,
+      "generated": 87,
+      "applied": 6,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 8,
+    "arm": "fixed",
+    "fit_seconds": 0.12904797200008034,
+    "total_seconds": 0.13813826899991,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 8,
+    "arm": "legacy",
+    "fit_seconds": 0.015245270000150413,
+    "total_seconds": 0.015353897000068173,
+    "stats": {}
+  },
+  {
+    "id": 9,
+    "arm": "adaptive",
+    "fit_seconds": 0.18177078799999435,
+    "total_seconds": 0.19302924800012988,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 2,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 0,
+      "retired": 2
+    }
+  },
+  {
+    "id": 9,
+    "arm": "random",
+    "fit_seconds": 0.0984045679999781,
+    "total_seconds": 0.11047912499998347,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 9,
+    "arm": "coverage",
+    "fit_seconds": 0.12938065200000892,
+    "total_seconds": 0.14309508599990295,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 2,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 61,
+      "applied": 1,
+      "templates": 0,
+      "retired": 2
+    }
+  },
+  {
+    "id": 9,
+    "arm": "fixed",
+    "fit_seconds": 0.141657473000123,
+    "total_seconds": 0.15531686600002104,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 9,
+    "arm": "legacy",
+    "fit_seconds": 0.020211359999848355,
+    "total_seconds": 0.020326115999978356,
+    "stats": {}
+  },
+  {
+    "id": 10,
+    "arm": "adaptive",
+    "fit_seconds": 0.17368163400010417,
+    "total_seconds": 0.18345662299998367,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 3,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 10,
+    "arm": "random",
+    "fit_seconds": 0.09862639800007855,
+    "total_seconds": 0.10779071999991174,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 10,
+    "arm": "coverage",
+    "fit_seconds": 0.1381879419998313,
+    "total_seconds": 0.1484791169998516,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 4,
+      "retired": 1
+    }
+  },
+  {
+    "id": 10,
+    "arm": "fixed",
+    "fit_seconds": 0.13509122899995418,
+    "total_seconds": 0.1459968229999049,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 10,
+    "arm": "legacy",
+    "fit_seconds": 0.017719627999895238,
+    "total_seconds": 0.017843960999925912,
+    "stats": {}
+  },
+  {
+    "id": 11,
+    "arm": "adaptive",
+    "fit_seconds": 0.7701166430001649,
+    "total_seconds": 0.8006432420002056,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 3,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 2,
+      "templates": 0,
+      "retired": 3
+    }
+  },
+  {
+    "id": 11,
+    "arm": "random",
+    "fit_seconds": 0.45248515000002953,
+    "total_seconds": 0.489372000000003,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 11,
+    "arm": "coverage",
+    "fit_seconds": 0.3890703580000263,
+    "total_seconds": 0.42022300700000415,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 11,
+    "arm": "fixed",
+    "fit_seconds": 0.5023748319999868,
+    "total_seconds": 0.5335806090001824,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 11,
+    "arm": "legacy",
+    "fit_seconds": 0.09633568200001719,
+    "total_seconds": 0.09918807999997625,
+    "stats": {}
+  },
+  {
+    "id": 12,
+    "arm": "adaptive",
+    "fit_seconds": 0.6666448140001648,
+    "total_seconds": 0.6969517260001794,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 12,
+    "arm": "random",
+    "fit_seconds": 0.3951505919999363,
+    "total_seconds": 0.42819607699993867,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 12,
+    "arm": "coverage",
+    "fit_seconds": 0.46279701399998885,
+    "total_seconds": 0.4941688559999875,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 3,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 4,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 12,
+    "arm": "fixed",
+    "fit_seconds": 0.510377255000094,
+    "total_seconds": 0.5433211790000314,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 12,
+    "arm": "legacy",
+    "fit_seconds": 0.06200474000002032,
+    "total_seconds": 0.06218478200003119,
+    "stats": {}
+  },
+  {
+    "id": 13,
+    "arm": "adaptive",
+    "fit_seconds": 0.21848681899996336,
+    "total_seconds": 0.2309015549999458,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 7,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 13,
+    "arm": "random",
+    "fit_seconds": 0.12297372699981679,
+    "total_seconds": 0.13395419899984518,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 13,
+    "arm": "coverage",
+    "fit_seconds": 0.10158255700002883,
+    "total_seconds": 0.11245656300002338,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 19,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 13,
+    "arm": "fixed",
+    "fit_seconds": 0.14492932899997868,
+    "total_seconds": 0.15455960000008417,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 13,
+    "arm": "legacy",
+    "fit_seconds": 0.01574564099996678,
+    "total_seconds": 0.015974443999994037,
+    "stats": {}
+  },
+  {
+    "id": 14,
+    "arm": "adaptive",
+    "fit_seconds": 0.1511457810001957,
+    "total_seconds": 0.1628123970001525,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 4,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 14,
+    "arm": "random",
+    "fit_seconds": 0.11665058900007352,
+    "total_seconds": 0.12662697299992942,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 14,
+    "arm": "coverage",
+    "fit_seconds": 0.09344701599979999,
+    "total_seconds": 0.10451436899984401,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 14,
+    "arm": "fixed",
+    "fit_seconds": 0.11774567099996602,
+    "total_seconds": 0.12661440099986976,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 14,
+    "arm": "legacy",
+    "fit_seconds": 0.014319521999823337,
+    "total_seconds": 0.01442308899981981,
+    "stats": {}
+  },
+  {
+    "id": 15,
+    "arm": "adaptive",
+    "fit_seconds": 0.17852526800015767,
+    "total_seconds": 0.1883340809999936,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 15,
+    "arm": "random",
+    "fit_seconds": 0.11408707100008542,
+    "total_seconds": 0.12627664100000402,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 15,
+    "arm": "coverage",
+    "fit_seconds": 0.12266789299997072,
+    "total_seconds": 0.1353316449999511,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 15,
+    "arm": "fixed",
+    "fit_seconds": 0.14541456100005234,
+    "total_seconds": 0.15592645500009894,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 15,
+    "arm": "legacy",
+    "fit_seconds": 0.010357111000075747,
+    "total_seconds": 0.010457794000103604,
+    "stats": {}
+  },
+  {
+    "id": 16,
+    "arm": "adaptive",
+    "fit_seconds": 0.18003186199985066,
+    "total_seconds": 0.18991051099988,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 16,
+    "arm": "random",
+    "fit_seconds": 0.11451050300001953,
+    "total_seconds": 0.1246314469999561,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 32,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 16,
+    "arm": "coverage",
+    "fit_seconds": 0.11770737599999848,
+    "total_seconds": 0.12907831699999406,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 3,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 3,
+      "templates": 2,
+      "retired": 3
+    }
+  },
+  {
+    "id": 16,
+    "arm": "fixed",
+    "fit_seconds": 0.11123976700014282,
+    "total_seconds": 0.11972613300008561,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 16,
+    "arm": "legacy",
+    "fit_seconds": 0.019458888999906776,
+    "total_seconds": 0.019736421999823506,
+    "stats": {}
+  },
+  {
+    "id": 17,
+    "arm": "adaptive",
+    "fit_seconds": 0.170758866000142,
+    "total_seconds": 0.18058996300010222,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 17,
+    "arm": "random",
+    "fit_seconds": 0.11779061399988677,
+    "total_seconds": 0.1294699339998715,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 21,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 17,
+    "arm": "coverage",
+    "fit_seconds": 0.11021001799986152,
+    "total_seconds": 0.12193753099995774,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 12,
+      "applied": 1,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 17,
+    "arm": "fixed",
+    "fit_seconds": 0.1570437000000311,
+    "total_seconds": 0.16915091000009852,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 17,
+    "arm": "legacy",
+    "fit_seconds": 0.015100182000196583,
+    "total_seconds": 0.015214296000067407,
+    "stats": {}
+  },
+  {
+    "id": 18,
+    "arm": "adaptive",
+    "fit_seconds": 0.15230158700001084,
+    "total_seconds": 0.16095129300015287,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 18,
+    "arm": "random",
+    "fit_seconds": 0.10197385900005429,
+    "total_seconds": 0.11183775900008186,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 18,
+    "arm": "coverage",
+    "fit_seconds": 0.09719801699998243,
+    "total_seconds": 0.10658007999995789,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 30,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 18,
+    "arm": "fixed",
+    "fit_seconds": 0.14352298299991162,
+    "total_seconds": 0.1530349130000559,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 18,
+    "arm": "legacy",
+    "fit_seconds": 0.02110716200013485,
+    "total_seconds": 0.02119791800009807,
+    "stats": {}
+  },
+  {
+    "id": 19,
+    "arm": "adaptive",
+    "fit_seconds": 0.17857262400002583,
+    "total_seconds": 0.19028000899993458,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 19,
+    "arm": "random",
+    "fit_seconds": 0.13576407499999732,
+    "total_seconds": 0.14599320300021645,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 39,
+      "applied": 1,
+      "templates": 3,
+      "retired": 1
+    }
+  },
+  {
+    "id": 19,
+    "arm": "coverage",
+    "fit_seconds": 0.1712842179999825,
+    "total_seconds": 0.18681826400006685,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 19,
+    "arm": "fixed",
+    "fit_seconds": 0.21504563500002405,
+    "total_seconds": 0.22995358499997565,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 19,
+    "arm": "legacy",
+    "fit_seconds": 0.03947912100011308,
+    "total_seconds": 0.03958170000009886,
+    "stats": {}
+  },
+  {
+    "id": 20,
+    "arm": "adaptive",
+    "fit_seconds": 0.176112109000087,
+    "total_seconds": 0.18512815200006116,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 20,
+    "arm": "random",
+    "fit_seconds": 0.09033346899991557,
+    "total_seconds": 0.10061743500000375,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 4,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 4,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 20,
+    "arm": "coverage",
+    "fit_seconds": 0.09563035099995432,
+    "total_seconds": 0.10501181500012535,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 20,
+    "arm": "fixed",
+    "fit_seconds": 0.11084787300001153,
+    "total_seconds": 0.11986552200005463,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 20,
+    "arm": "legacy",
+    "fit_seconds": 0.012552844999845547,
+    "total_seconds": 0.01264177899997776,
+    "stats": {}
+  },
+  {
+    "id": 21,
+    "arm": "adaptive",
+    "fit_seconds": 0.41194894899990686,
+    "total_seconds": 0.4294858690000183,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 4,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 0,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 21,
+    "arm": "random",
+    "fit_seconds": 0.20290074000013192,
+    "total_seconds": 0.22398758500003169,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 1,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 21,
+    "arm": "coverage",
+    "fit_seconds": 0.26626289099999667,
+    "total_seconds": 0.2912657610002043,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 3,
+      "retired": 0
+    }
+  },
+  {
+    "id": 21,
+    "arm": "fixed",
+    "fit_seconds": 0.28662281000015355,
+    "total_seconds": 0.3034770110000409,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 21,
+    "arm": "legacy",
+    "fit_seconds": 0.05349121500012188,
+    "total_seconds": 0.053682969999954366,
+    "stats": {}
+  },
+  {
+    "id": 22,
+    "arm": "adaptive",
+    "fit_seconds": 0.4301543980000133,
+    "total_seconds": 0.45567237399995975,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 3,
+      "retired": 0
+    }
+  },
+  {
+    "id": 22,
+    "arm": "random",
+    "fit_seconds": 0.23632515300005252,
+    "total_seconds": 0.2558205509999425,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 22,
+    "arm": "coverage",
+    "fit_seconds": 0.22747734399990804,
+    "total_seconds": 0.24943078299997978,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 22,
+    "arm": "fixed",
+    "fit_seconds": 0.336771416999909,
+    "total_seconds": 0.36307101299985334,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 22,
+    "arm": "legacy",
+    "fit_seconds": 0.04771248600013678,
+    "total_seconds": 0.047840310000083264,
+    "stats": {}
+  },
+  {
+    "id": 23,
+    "arm": "adaptive",
+    "fit_seconds": 0.14602997399993,
+    "total_seconds": 0.15678399600005832,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 23,
+    "arm": "random",
+    "fit_seconds": 0.13583571999993183,
+    "total_seconds": 0.14489409299994804,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 23,
+    "arm": "coverage",
+    "fit_seconds": 0.08729919200004588,
+    "total_seconds": 0.09698247599999377,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 23,
+    "arm": "fixed",
+    "fit_seconds": 0.11715370899992195,
+    "total_seconds": 0.12748531400006868,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 23,
+    "arm": "legacy",
+    "fit_seconds": 0.022211439999864524,
+    "total_seconds": 0.022343203999980688,
+    "stats": {}
+  },
+  {
+    "id": 24,
+    "arm": "adaptive",
+    "fit_seconds": 0.20071505800001432,
+    "total_seconds": 0.21210631799999646,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 45,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 24,
+    "arm": "random",
+    "fit_seconds": 0.130237323999836,
+    "total_seconds": 0.1438601039999412,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 21,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 24,
+    "arm": "coverage",
+    "fit_seconds": 0.12184220900007858,
+    "total_seconds": 0.1325289320000138,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 24,
+    "arm": "fixed",
+    "fit_seconds": 0.1545525000001362,
+    "total_seconds": 0.16661667600010333,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 24,
+    "arm": "legacy",
+    "fit_seconds": 0.02055027999995218,
+    "total_seconds": 0.02067242099997202,
+    "stats": {}
+  },
+  {
+    "id": 25,
+    "arm": "adaptive",
+    "fit_seconds": 0.1632867890000398,
+    "total_seconds": 0.17644139499998346,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 25,
+    "arm": "random",
+    "fit_seconds": 0.09795405599993501,
+    "total_seconds": 0.10726457999999184,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 25,
+    "arm": "coverage",
+    "fit_seconds": 0.08797307800000453,
+    "total_seconds": 0.0967653220000102,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 25,
+    "arm": "fixed",
+    "fit_seconds": 0.15837124799986668,
+    "total_seconds": 0.17096915299998727,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 25,
+    "arm": "legacy",
+    "fit_seconds": 0.04059010700007093,
+    "total_seconds": 0.040722324000171284,
+    "stats": {}
+  },
+  {
+    "id": 26,
+    "arm": "adaptive",
+    "fit_seconds": 0.18710132199998952,
+    "total_seconds": 0.19797580800013748,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 34,
+      "applied": 3,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 26,
+    "arm": "random",
+    "fit_seconds": 0.11510813600011716,
+    "total_seconds": 0.1264743520000593,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 7,
+      "applied": 1,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 26,
+    "arm": "coverage",
+    "fit_seconds": 0.13444698599982985,
+    "total_seconds": 0.14873669500002507,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 26,
+    "arm": "fixed",
+    "fit_seconds": 0.14604594499996892,
+    "total_seconds": 0.15904758600004243,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 26,
+    "arm": "legacy",
+    "fit_seconds": 0.027105446999939886,
+    "total_seconds": 0.02737637099994572,
+    "stats": {}
+  },
+  {
+    "id": 27,
+    "arm": "adaptive",
+    "fit_seconds": 0.38617199200007235,
+    "total_seconds": 0.4095226269998875,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 27,
+    "arm": "random",
+    "fit_seconds": 0.263377920000039,
+    "total_seconds": 0.28993914100010443,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 27,
+    "arm": "coverage",
+    "fit_seconds": 0.2255107380001391,
+    "total_seconds": 0.24867790700000114,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 27,
+    "arm": "fixed",
+    "fit_seconds": 0.281816605999893,
+    "total_seconds": 0.3012100799999189,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 27,
+    "arm": "legacy",
+    "fit_seconds": 0.03404577200012682,
+    "total_seconds": 0.034170052000035867,
+    "stats": {}
+  },
+  {
+    "id": 28,
+    "arm": "adaptive",
+    "fit_seconds": 0.4857556309998472,
+    "total_seconds": 0.5158345679999456,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 2,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 28,
+    "arm": "random",
+    "fit_seconds": 0.3097115590001067,
+    "total_seconds": 0.333877320000056,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 5,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 96,
+      "applied": 3,
+      "templates": 3,
+      "retired": 1
+    }
+  },
+  {
+    "id": 28,
+    "arm": "coverage",
+    "fit_seconds": 0.2816561490001277,
+    "total_seconds": 0.3088227860000643,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 3,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 96,
+      "applied": 4,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 28,
+    "arm": "fixed",
+    "fit_seconds": 0.29502127399996425,
+    "total_seconds": 0.323824643999842,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 28,
+    "arm": "legacy",
+    "fit_seconds": 0.04222321099996407,
+    "total_seconds": 0.04240286799995374,
+    "stats": {}
+  },
+  {
+    "id": 29,
+    "arm": "adaptive",
+    "fit_seconds": 0.1602167900000495,
+    "total_seconds": 0.16865232100008143,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 29,
+    "arm": "random",
+    "fit_seconds": 0.10724293899988879,
+    "total_seconds": 0.11663914399991882,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 29,
+    "arm": "coverage",
+    "fit_seconds": 0.10084789200004707,
+    "total_seconds": 0.11189646100001482,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 29,
+    "arm": "fixed",
+    "fit_seconds": 0.13033628699986366,
+    "total_seconds": 0.13972191399989242,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 29,
+    "arm": "legacy",
+    "fit_seconds": 0.018967959000065093,
+    "total_seconds": 0.01906698600009804,
+    "stats": {}
+  },
+  {
+    "id": 30,
+    "arm": "adaptive",
+    "fit_seconds": 0.2060763039999074,
+    "total_seconds": 0.2174704239998846,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 1,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 1,
+      "generated": 72,
+      "applied": 1,
+      "templates": 2,
+      "retired": 1
+    }
+  },
+  {
+    "id": 30,
+    "arm": "random",
+    "fit_seconds": 0.13566660900005445,
+    "total_seconds": 0.14648935200011692,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 2,
+      "hits": 1,
+      "final_rule_features": 3,
+      "deployed_rule_features": 0,
+      "generated": 50,
+      "applied": 3,
+      "templates": 1,
+      "retired": 2
+    }
+  },
+  {
+    "id": 30,
+    "arm": "coverage",
+    "fit_seconds": 0.11504309099996135,
+    "total_seconds": 0.12705971199989108,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 1,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 1,
+      "templates": 3,
+      "retired": 1
+    }
+  },
+  {
+    "id": 30,
+    "arm": "fixed",
+    "fit_seconds": 0.15135677700004635,
+    "total_seconds": 0.16497090099983325,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 30,
+    "arm": "legacy",
+    "fit_seconds": 0.016550472000062655,
+    "total_seconds": 0.016658908999943378,
+    "stats": {}
+  },
+  {
+    "id": 31,
+    "arm": "adaptive",
+    "fit_seconds": 0.19157117999998263,
+    "total_seconds": 0.20300363299998025,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 96,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 31,
+    "arm": "random",
+    "fit_seconds": 0.08913512699996318,
+    "total_seconds": 0.1005268960000194,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 31,
+    "arm": "coverage",
+    "fit_seconds": 0.09748375499998474,
+    "total_seconds": 0.10705293199998778,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 31,
+    "arm": "fixed",
+    "fit_seconds": 0.12227072499990754,
+    "total_seconds": 0.13139998499991634,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 31,
+    "arm": "legacy",
+    "fit_seconds": 0.01674688499997501,
+    "total_seconds": 0.01686232200017912,
+    "stats": {}
+  },
+  {
+    "id": 32,
+    "arm": "adaptive",
+    "fit_seconds": 0.20288593199984462,
+    "total_seconds": 0.2128507819998049,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 5,
+      "final_rule_features": 2,
+      "deployed_rule_features": 2,
+      "generated": 72,
+      "applied": 5,
+      "templates": 4,
+      "retired": 0
+    }
+  },
+  {
+    "id": 32,
+    "arm": "random",
+    "fit_seconds": 0.13155107100010355,
+    "total_seconds": 0.14492289700001493,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 0,
+      "templates": 3,
+      "retired": 0
+    }
+  },
+  {
+    "id": 32,
+    "arm": "coverage",
+    "fit_seconds": 0.13585223399991264,
+    "total_seconds": 0.14752041299993834,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 32,
+    "arm": "fixed",
+    "fit_seconds": 0.21466205599995192,
+    "total_seconds": 0.2254065360000368,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 32,
+    "arm": "legacy",
+    "fit_seconds": 0.020311386999992465,
+    "total_seconds": 0.02043241699993814,
+    "stats": {}
+  },
+  {
+    "id": 33,
+    "arm": "adaptive",
+    "fit_seconds": 0.3989821509999274,
+    "total_seconds": 0.4232758240000294,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 33,
+    "arm": "random",
+    "fit_seconds": 0.29768991999981154,
+    "total_seconds": 0.3199128940000264,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 33,
+    "arm": "coverage",
+    "fit_seconds": 0.2091602759999205,
+    "total_seconds": 0.23543435800002044,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 33,
+    "arm": "fixed",
+    "fit_seconds": 0.2927610100000493,
+    "total_seconds": 0.3161100830000123,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 33,
+    "arm": "legacy",
+    "fit_seconds": 0.05138268800010337,
+    "total_seconds": 0.053874299999961295,
+    "stats": {}
+  },
+  {
+    "id": 34,
+    "arm": "adaptive",
+    "fit_seconds": 0.17373005700005706,
+    "total_seconds": 0.18373874600001727,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 4,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 78,
+      "applied": 1,
+      "templates": 2,
+      "retired": 1
+    }
+  },
+  {
+    "id": 34,
+    "arm": "random",
+    "fit_seconds": 0.11119884799995816,
+    "total_seconds": 0.12178591299993968,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 1,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 34,
+    "arm": "coverage",
+    "fit_seconds": 0.1011100630000783,
+    "total_seconds": 0.11017595500015887,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 1,
+      "deployed_rule_features": 1,
+      "generated": 48,
+      "applied": 2,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 34,
+    "arm": "fixed",
+    "fit_seconds": 0.18857614300009118,
+    "total_seconds": 0.197210541000004,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 34,
+    "arm": "legacy",
+    "fit_seconds": 0.013687285000060001,
+    "total_seconds": 0.013801308999973116,
+    "stats": {}
+  },
+  {
+    "id": 35,
+    "arm": "adaptive",
+    "fit_seconds": 0.5071237239999391,
+    "total_seconds": 0.5341232209998452,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 35,
+    "arm": "random",
+    "fit_seconds": 0.2604250839999622,
+    "total_seconds": 0.2836157930000809,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 35,
+    "arm": "coverage",
+    "fit_seconds": 0.24052403399991817,
+    "total_seconds": 0.2654876090000471,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 35,
+    "arm": "fixed",
+    "fit_seconds": 0.3208258659999501,
+    "total_seconds": 0.3449519480000163,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 35,
+    "arm": "legacy",
+    "fit_seconds": 0.05601242799980355,
+    "total_seconds": 0.05625776399983806,
+    "stats": {}
+  },
+  {
+    "id": 36,
+    "arm": "adaptive",
+    "fit_seconds": 0.16971287399996982,
+    "total_seconds": 0.20557935500005442,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 1,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 3,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 36,
+    "arm": "random",
+    "fit_seconds": 0.11137624699995285,
+    "total_seconds": 0.1206394650000675,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 36,
+    "arm": "coverage",
+    "fit_seconds": 0.09363095200001226,
+    "total_seconds": 0.10562691900008758,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 36,
+    "arm": "fixed",
+    "fit_seconds": 0.13336209899989626,
+    "total_seconds": 0.14234821499985628,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 36,
+    "arm": "legacy",
+    "fit_seconds": 0.013531540999792924,
+    "total_seconds": 0.013591404999942824,
+    "stats": {}
+  },
+  {
+    "id": 37,
+    "arm": "adaptive",
+    "fit_seconds": 0.18633048899982896,
+    "total_seconds": 0.19799333399987518,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 37,
+    "arm": "random",
+    "fit_seconds": 0.10570710199999667,
+    "total_seconds": 0.11685550100014552,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 37,
+    "arm": "coverage",
+    "fit_seconds": 0.11364158800006408,
+    "total_seconds": 0.12452047200008565,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 6,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 37,
+    "arm": "fixed",
+    "fit_seconds": 0.13714586999981293,
+    "total_seconds": 0.1491858609999781,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 37,
+    "arm": "legacy",
+    "fit_seconds": 0.022274348000109967,
+    "total_seconds": 0.0224307860000863,
+    "stats": {}
+  },
+  {
+    "id": 38,
+    "arm": "adaptive",
+    "fit_seconds": 0.15534001100013484,
+    "total_seconds": 0.16635256000017762,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 2,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 38,
+    "arm": "random",
+    "fit_seconds": 0.11132896799995251,
+    "total_seconds": 0.1432254159999502,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 38,
+    "arm": "coverage",
+    "fit_seconds": 0.11254099400002815,
+    "total_seconds": 0.12171552099994187,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 4,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 38,
+    "arm": "fixed",
+    "fit_seconds": 0.1222605850000491,
+    "total_seconds": 0.13428532600005383,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 38,
+    "arm": "legacy",
+    "fit_seconds": 0.019231371999921976,
+    "total_seconds": 0.019349177999856693,
+    "stats": {}
+  },
+  {
+    "id": 39,
+    "arm": "adaptive",
+    "fit_seconds": 0.19249045500009743,
+    "total_seconds": 0.2049049280001327,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 2,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 39,
+    "arm": "random",
+    "fit_seconds": 0.13441579499999534,
+    "total_seconds": 0.14380109000012453,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 39,
+    "arm": "coverage",
+    "fit_seconds": 0.10661048099996151,
+    "total_seconds": 0.11990148299992143,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 39,
+    "arm": "fixed",
+    "fit_seconds": 0.13615729699995427,
+    "total_seconds": 0.1460714940001253,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 39,
+    "arm": "legacy",
+    "fit_seconds": 0.017429916000082812,
+    "total_seconds": 0.01755326500006049,
+    "stats": {}
+  },
+  {
+    "id": 40,
+    "arm": "adaptive",
+    "fit_seconds": 0.4102140820000386,
+    "total_seconds": 0.4322370300001239,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 23,
+      "applied": 2,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 40,
+    "arm": "random",
+    "fit_seconds": 0.26943486300001496,
+    "total_seconds": 0.29350083100007396,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 40,
+    "arm": "coverage",
+    "fit_seconds": 0.25961645899997166,
+    "total_seconds": 0.28129950299990014,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 3,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 40,
+    "arm": "fixed",
+    "fit_seconds": 0.2989809519999653,
+    "total_seconds": 0.31784030100016025,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 40,
+    "arm": "legacy",
+    "fit_seconds": 0.031264591000081055,
+    "total_seconds": 0.03143745900001704,
+    "stats": {}
+  },
+  {
+    "id": 41,
+    "arm": "adaptive",
+    "fit_seconds": 0.4519932680000238,
+    "total_seconds": 0.47569010999995953,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 2,
+      "hits": 4,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 57,
+      "applied": 3,
+      "templates": 3,
+      "retired": 2
+    }
+  },
+  {
+    "id": 41,
+    "arm": "random",
+    "fit_seconds": 0.3110970879999968,
+    "total_seconds": 0.3346077690000584,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 3,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 4,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 41,
+    "arm": "coverage",
+    "fit_seconds": 0.2383706709999842,
+    "total_seconds": 0.26637438499983546,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 4,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 41,
+    "arm": "fixed",
+    "fit_seconds": 0.3514036809999652,
+    "total_seconds": 0.3737045739999303,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 41,
+    "arm": "legacy",
+    "fit_seconds": 0.047730426000043735,
+    "total_seconds": 0.04785708200006411,
+    "stats": {}
+  },
+  {
+    "id": 42,
+    "arm": "adaptive",
+    "fit_seconds": 0.20786260699992454,
+    "total_seconds": 0.2162903059997916,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 29,
+      "applied": 1,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 42,
+    "arm": "random",
+    "fit_seconds": 0.10191698200014798,
+    "total_seconds": 0.11087211700009902,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 4,
+      "retired": 1
+    }
+  },
+  {
+    "id": 42,
+    "arm": "coverage",
+    "fit_seconds": 0.11297198800002661,
+    "total_seconds": 0.12226762499994948,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 2,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 70,
+      "applied": 4,
+      "templates": 1,
+      "retired": 2
+    }
+  },
+  {
+    "id": 42,
+    "arm": "fixed",
+    "fit_seconds": 0.13451619299985396,
+    "total_seconds": 0.14403082199987693,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 42,
+    "arm": "legacy",
+    "fit_seconds": 0.013856322000037835,
+    "total_seconds": 0.013965355999971507,
+    "stats": {}
+  },
+  {
+    "id": 43,
+    "arm": "adaptive",
+    "fit_seconds": 0.2045725030000085,
+    "total_seconds": 0.21602769600008287,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 2,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 2,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 43,
+    "arm": "random",
+    "fit_seconds": 0.10616447699999298,
+    "total_seconds": 0.11939051100011966,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 43,
+    "arm": "coverage",
+    "fit_seconds": 0.14253397799984668,
+    "total_seconds": 0.15739221099988754,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 43,
+    "arm": "fixed",
+    "fit_seconds": 0.1415423240000564,
+    "total_seconds": 0.15336862800018025,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 43,
+    "arm": "legacy",
+    "fit_seconds": 0.02563817000009294,
+    "total_seconds": 0.025886254999932135,
+    "stats": {}
+  },
+  {
+    "id": 44,
+    "arm": "adaptive",
+    "fit_seconds": 0.2118633889999728,
+    "total_seconds": 0.22106097999994745,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 44,
+    "arm": "random",
+    "fit_seconds": 0.09861525500014068,
+    "total_seconds": 0.10739021300014429,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 4,
+      "applied": 2,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 44,
+    "arm": "coverage",
+    "fit_seconds": 0.10224805099983314,
+    "total_seconds": 0.11169368199989549,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 44,
+    "arm": "fixed",
+    "fit_seconds": 0.11928610399991157,
+    "total_seconds": 0.1279657180000413,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 44,
+    "arm": "legacy",
+    "fit_seconds": 0.022110246000011102,
+    "total_seconds": 0.022230282000009538,
+    "stats": {}
+  },
+  {
+    "id": 45,
+    "arm": "adaptive",
+    "fit_seconds": 0.18220522700016772,
+    "total_seconds": 0.19173586600004455,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 45,
+    "arm": "random",
+    "fit_seconds": 0.11030563999997867,
+    "total_seconds": 0.12132406499995341,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 5,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 45,
+    "arm": "coverage",
+    "fit_seconds": 0.11460789900002055,
+    "total_seconds": 0.12653886900011457,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 45,
+    "arm": "fixed",
+    "fit_seconds": 0.14709929499986174,
+    "total_seconds": 0.15831765499979156,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 45,
+    "arm": "legacy",
+    "fit_seconds": 0.019685174000187544,
+    "total_seconds": 0.01992731800010006,
+    "stats": {}
+  },
+  {
+    "id": 46,
+    "arm": "adaptive",
+    "fit_seconds": 0.38000357300006726,
+    "total_seconds": 0.404754185999991,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 46,
+    "arm": "random",
+    "fit_seconds": 0.20405363999998372,
+    "total_seconds": 0.2279353680000895,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 46,
+    "arm": "coverage",
+    "fit_seconds": 0.2216306339998937,
+    "total_seconds": 0.2361739379998653,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 46,
+    "arm": "fixed",
+    "fit_seconds": 0.2499162480000905,
+    "total_seconds": 0.267103206999991,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 46,
+    "arm": "legacy",
+    "fit_seconds": 0.03938155199989524,
+    "total_seconds": 0.03956910200008679,
+    "stats": {}
+  },
+  {
+    "id": 47,
+    "arm": "adaptive",
+    "fit_seconds": 0.15724094199981664,
+    "total_seconds": 0.1667100089998712,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 47,
+    "arm": "random",
+    "fit_seconds": 0.09317790799991599,
+    "total_seconds": 0.10225781499980258,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 47,
+    "arm": "coverage",
+    "fit_seconds": 0.09462226599998758,
+    "total_seconds": 0.10353680100001839,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 47,
+    "arm": "fixed",
+    "fit_seconds": 0.1334909960000914,
+    "total_seconds": 0.14292037199993501,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 47,
+    "arm": "legacy",
+    "fit_seconds": 0.022451969000030658,
+    "total_seconds": 0.02314325799989092,
+    "stats": {}
+  },
+  {
+    "id": 48,
+    "arm": "adaptive",
+    "fit_seconds": 0.2188908470000115,
+    "total_seconds": 0.22895016200004648,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 48,
+    "arm": "random",
+    "fit_seconds": 0.1848091909998857,
+    "total_seconds": 0.2009692520000499,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 48,
+    "arm": "coverage",
+    "fit_seconds": 0.1956651350001266,
+    "total_seconds": 0.20999834700000974,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 48,
+    "arm": "fixed",
+    "fit_seconds": 0.22497519499984264,
+    "total_seconds": 0.2427786279999964,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 48,
+    "arm": "legacy",
+    "fit_seconds": 0.03963687300006313,
+    "total_seconds": 0.039825600000085615,
+    "stats": {}
+  },
+  {
+    "id": 49,
+    "arm": "adaptive",
+    "fit_seconds": 0.38637946999983797,
+    "total_seconds": 0.41115231899993887,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 3,
+      "deployed_rule_features": 3,
+      "generated": 24,
+      "applied": 3,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 49,
+    "arm": "random",
+    "fit_seconds": 0.2285215040001276,
+    "total_seconds": 0.2522434649999923,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 49,
+    "arm": "coverage",
+    "fit_seconds": 0.2651813229999789,
+    "total_seconds": 0.28450688999987506,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 49,
+    "arm": "fixed",
+    "fit_seconds": 0.3045207739999114,
+    "total_seconds": 0.32597385799999756,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 49,
+    "arm": "legacy",
+    "fit_seconds": 0.010196609999866268,
+    "total_seconds": 0.010303584999974191,
+    "stats": {}
+  },
+  {
+    "id": 50,
+    "arm": "adaptive",
+    "fit_seconds": 0.14156568699991112,
+    "total_seconds": 0.15005234599993855,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 50,
+    "arm": "random",
+    "fit_seconds": 0.08603020300006392,
+    "total_seconds": 0.09867018199997801,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 50,
+    "arm": "coverage",
+    "fit_seconds": 0.09269990099983261,
+    "total_seconds": 0.10208263599997736,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 50,
+    "arm": "fixed",
+    "fit_seconds": 0.11160861500002284,
+    "total_seconds": 0.12076353600014045,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 50,
+    "arm": "legacy",
+    "fit_seconds": 0.005960785000070246,
+    "total_seconds": 0.006079975000147897,
+    "stats": {}
+  },
+  {
+    "id": 51,
+    "arm": "adaptive",
+    "fit_seconds": 0.2847975539998515,
+    "total_seconds": 0.2994781529998818,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 51,
+    "arm": "random",
+    "fit_seconds": 0.18744285999991916,
+    "total_seconds": 0.20446588999993764,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 51,
+    "arm": "coverage",
+    "fit_seconds": 0.18420191599989266,
+    "total_seconds": 0.19982480599992414,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 51,
+    "arm": "fixed",
+    "fit_seconds": 0.2527151750000485,
+    "total_seconds": 0.2695364819999213,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 2,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 51,
+    "arm": "legacy",
+    "fit_seconds": 0.0060261880000780366,
+    "total_seconds": 0.006174462999979369,
+    "stats": {}
+  },
+  {
+    "id": 52,
+    "arm": "adaptive",
+    "fit_seconds": 0.15478761999997914,
+    "total_seconds": 0.16356503900010466,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 52,
+    "arm": "random",
+    "fit_seconds": 0.14678479799999877,
+    "total_seconds": 0.157160377000082,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 52,
+    "arm": "coverage",
+    "fit_seconds": 0.1188365729999532,
+    "total_seconds": 0.12830722800003969,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 3,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 59,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 52,
+    "arm": "fixed",
+    "fit_seconds": 0.12757332199998928,
+    "total_seconds": 0.13647414400020352,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 52,
+    "arm": "legacy",
+    "fit_seconds": 0.021129732000190415,
+    "total_seconds": 0.021266756000159148,
+    "stats": {}
+  },
+  {
+    "id": 53,
+    "arm": "adaptive",
+    "fit_seconds": 0.31500051200009693,
+    "total_seconds": 0.3332146919999559,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 53,
+    "arm": "random",
+    "fit_seconds": 0.2540052439999272,
+    "total_seconds": 0.26921974400011095,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 53,
+    "arm": "coverage",
+    "fit_seconds": 0.18706546299995352,
+    "total_seconds": 0.2028352620000078,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 53,
+    "arm": "fixed",
+    "fit_seconds": 0.23771453100016515,
+    "total_seconds": 0.25136461300007795,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 53,
+    "arm": "legacy",
+    "fit_seconds": 0.04179124799998135,
+    "total_seconds": 0.041990408999936335,
+    "stats": {}
+  },
+  {
+    "id": 54,
+    "arm": "adaptive",
+    "fit_seconds": 0.37837903399986317,
+    "total_seconds": 0.4020639289999508,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 54,
+    "arm": "random",
+    "fit_seconds": 0.30831348700007766,
+    "total_seconds": 0.3360982370002148,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 54,
+    "arm": "coverage",
+    "fit_seconds": 0.2651292770001419,
+    "total_seconds": 0.28960669900016,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 54,
+    "arm": "fixed",
+    "fit_seconds": 0.3081204970001181,
+    "total_seconds": 0.33393355800012614,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 54,
+    "arm": "legacy",
+    "fit_seconds": 0.06042533899994851,
+    "total_seconds": 0.06058803599989915,
+    "stats": {}
+  },
+  {
+    "id": 55,
+    "arm": "adaptive",
+    "fit_seconds": 0.15243106299999454,
+    "total_seconds": 0.16611856300005456,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 55,
+    "arm": "random",
+    "fit_seconds": 0.09416055399992729,
+    "total_seconds": 0.10652783699993051,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 55,
+    "arm": "coverage",
+    "fit_seconds": 0.12105549099987911,
+    "total_seconds": 0.13227695699993092,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 4,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 7,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 55,
+    "arm": "fixed",
+    "fit_seconds": 0.12033972600011111,
+    "total_seconds": 0.12989507199995387,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 55,
+    "arm": "legacy",
+    "fit_seconds": 0.019038496999883137,
+    "total_seconds": 0.019159145000003264,
+    "stats": {}
+  },
+  {
+    "id": 56,
+    "arm": "adaptive",
+    "fit_seconds": 0.3135915349998868,
+    "total_seconds": 0.32926376000000346,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 2,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 56,
+    "arm": "random",
+    "fit_seconds": 0.2882772840000598,
+    "total_seconds": 0.3044631449999997,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 61,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 56,
+    "arm": "coverage",
+    "fit_seconds": 0.22124597900005938,
+    "total_seconds": 0.23696097399988503,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 42,
+      "applied": 1,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 56,
+    "arm": "fixed",
+    "fit_seconds": 0.2367951499998071,
+    "total_seconds": 0.2548960099998112,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 56,
+    "arm": "legacy",
+    "fit_seconds": 0.03134203099989463,
+    "total_seconds": 0.03176952200010419,
+    "stats": {}
+  },
+  {
+    "id": 57,
+    "arm": "adaptive",
+    "fit_seconds": 0.16927348300009726,
+    "total_seconds": 0.17862560000003214,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 57,
+    "arm": "random",
+    "fit_seconds": 0.09823271100003694,
+    "total_seconds": 0.10766673900002388,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 57,
+    "arm": "coverage",
+    "fit_seconds": 0.10026027600019916,
+    "total_seconds": 0.10901266200016835,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 57,
+    "arm": "fixed",
+    "fit_seconds": 0.17379472500010706,
+    "total_seconds": 0.18346704800001135,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 57,
+    "arm": "legacy",
+    "fit_seconds": 0.01603473899990604,
+    "total_seconds": 0.01615246799997294,
+    "stats": {}
+  },
+  {
+    "id": 58,
+    "arm": "adaptive",
+    "fit_seconds": 0.379381450999972,
+    "total_seconds": 0.39669214099990313,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 3,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 96,
+      "applied": 4,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 58,
+    "arm": "random",
+    "fit_seconds": 0.1969654399999854,
+    "total_seconds": 0.21221668199996202,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 58,
+    "arm": "coverage",
+    "fit_seconds": 0.22282161500015718,
+    "total_seconds": 0.24001426300014828,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 2,
+      "deployed_rule_features": 0,
+      "generated": 24,
+      "applied": 2,
+      "templates": 4,
+      "retired": 0
+    }
+  },
+  {
+    "id": 58,
+    "arm": "fixed",
+    "fit_seconds": 0.22718613699998969,
+    "total_seconds": 0.2439584000001105,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 58,
+    "arm": "legacy",
+    "fit_seconds": 0.03820525299988731,
+    "total_seconds": 0.038555524999992485,
+    "stats": {}
+  },
+  {
+    "id": 59,
+    "arm": "adaptive",
+    "fit_seconds": 0.1606485709999106,
+    "total_seconds": 0.17085297599987825,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 4,
+      "retired": 0
+    }
+  },
+  {
+    "id": 59,
+    "arm": "random",
+    "fit_seconds": 0.09972584999991341,
+    "total_seconds": 0.10960584499980541,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 29,
+      "applied": 1,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 59,
+    "arm": "coverage",
+    "fit_seconds": 0.09171118499989461,
+    "total_seconds": 0.10077240500004336,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 59,
+    "arm": "fixed",
+    "fit_seconds": 0.12530066199997236,
+    "total_seconds": 0.13482486799989601,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 59,
+    "arm": "legacy",
+    "fit_seconds": 0.014494284999955198,
+    "total_seconds": 0.014601252999909775,
+    "stats": {}
+  },
+  {
+    "id": 60,
+    "arm": "adaptive",
+    "fit_seconds": 0.4457572680000794,
+    "total_seconds": 0.4653058300000339,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 60,
+    "arm": "random",
+    "fit_seconds": 0.244343021000077,
+    "total_seconds": 0.2677864990000671,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 60,
+    "arm": "coverage",
+    "fit_seconds": 0.34197689100005846,
+    "total_seconds": 0.3645727400000851,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 25,
+      "applied": 1,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 60,
+    "arm": "fixed",
+    "fit_seconds": 0.23351052899988645,
+    "total_seconds": 0.2531457729999147,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 60,
+    "arm": "legacy",
+    "fit_seconds": 0.03640098100004252,
+    "total_seconds": 0.03719612500003677,
+    "stats": {}
+  },
+  {
+    "id": 61,
+    "arm": "adaptive",
+    "fit_seconds": 0.3270892879997973,
+    "total_seconds": 0.3415777459999845,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 33,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 61,
+    "arm": "random",
+    "fit_seconds": 0.283185463999871,
+    "total_seconds": 0.2981305019998217,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 7,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 4,
+      "templates": 6,
+      "retired": 0
+    }
+  },
+  {
+    "id": 61,
+    "arm": "coverage",
+    "fit_seconds": 0.20594639600017217,
+    "total_seconds": 0.22067552300018178,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 61,
+    "arm": "fixed",
+    "fit_seconds": 0.22865416100012226,
+    "total_seconds": 0.24685555500013834,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 61,
+    "arm": "legacy",
+    "fit_seconds": 0.042818793000151345,
+    "total_seconds": 0.0433287600001222,
+    "stats": {}
+  },
+  {
+    "id": 62,
+    "arm": "adaptive",
+    "fit_seconds": 0.1737827339998148,
+    "total_seconds": 0.18417610200003764,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 1,
+      "deployed_rule_features": 0,
+      "generated": 64,
+      "applied": 3,
+      "templates": 2,
+      "retired": 0
+    }
+  },
+  {
+    "id": 62,
+    "arm": "random",
+    "fit_seconds": 0.12327768500017555,
+    "total_seconds": 0.13407108800015521,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 5,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 72,
+      "applied": 1,
+      "templates": 3,
+      "retired": 1
+    }
+  },
+  {
+    "id": 62,
+    "arm": "coverage",
+    "fit_seconds": 0.10795288300005268,
+    "total_seconds": 0.11724170399998002,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 1,
+      "hits": 1,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 47,
+      "applied": 3,
+      "templates": 0,
+      "retired": 1
+    }
+  },
+  {
+    "id": 62,
+    "arm": "fixed",
+    "fit_seconds": 0.12818977599999926,
+    "total_seconds": 0.13722738699993897,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 62,
+    "arm": "legacy",
+    "fit_seconds": 0.017754790000026333,
+    "total_seconds": 0.017961603999992803,
+    "stats": {}
+  },
+  {
+    "id": 63,
+    "arm": "adaptive",
+    "fit_seconds": 0.3192128410000805,
+    "total_seconds": 0.3337617660001797,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 2,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 54,
+      "applied": 0,
+      "templates": 1,
+      "retired": 0
+    }
+  },
+  {
+    "id": 63,
+    "arm": "random",
+    "fit_seconds": 0.18376175699995656,
+    "total_seconds": 0.20059853499992641,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 63,
+    "arm": "coverage",
+    "fit_seconds": 0.20515403399986099,
+    "total_seconds": 0.21892317800006822,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 1,
+      "vetoes": 1,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 48,
+      "applied": 0,
+      "templates": 1,
+      "retired": 1
+    }
+  },
+  {
+    "id": 63,
+    "arm": "fixed",
+    "fit_seconds": 0.13932643099997222,
+    "total_seconds": 0.15330090199995539,
+    "stats": {
+      "queries": 40,
+      "fitted": 88,
+      "rounds": 5,
+      "symbolic_channels": 0,
+      "vetoes": 0,
+      "hits": 0,
+      "final_rule_features": 0,
+      "deployed_rule_features": 0,
+      "generated": 0,
+      "applied": 0,
+      "templates": 0,
+      "retired": 0
+    }
+  },
+  {
+    "id": 63,
+    "arm": "legacy",
+    "fit_seconds": 0.016928917999848636,
+    "total_seconds": 0.017034042999966914,
+    "stats": {}
+  }
+]

@@ -166,6 +166,10 @@ def propose(
 
 def evolve(x, y, **options):
     """Induce directly observed response functions, separate from kernel trees."""
+    if "acquisition" in options:
+        from .acquisition import pooled
+        return pooled(x, y, **options)
+
     from .response_rules import evolve as learn
 
     return learn(x, y, **options)
@@ -173,6 +177,9 @@ def evolve(x, y, **options):
 
 def predict(model, x):
     """Apply the joint response without a new search."""
+    if model.get("engine") == "sequential":
+        from .admission import predict as deployed
+        return deployed(model, x)
     from .response_rules import predict as evaluate
 
     return evaluate(model, x)

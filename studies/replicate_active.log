@@ -1,0 +1,19 @@
+8 128
+16 128
+24 128
+32 128
+40 128
+48 128
+56 128
+64 128
+72 128
+80 128
+88 128
+96 128
+104 128
+112 128
+120 128
+128 128
+inside {'guarded': {'mean': 0.08774387887136088, 'median': 0.0022532354040731874, 'le05': 28, 'le20': 28, 'failed': 0, 'n': 32}, 'adaptive': {'mean': 0.08876281826159163, 'median': 0.0022532354040731874, 'le05': 28, 'le20': 28, 'failed': 0, 'n': 32}, 'fixed': {'mean': 0.08688493746996492, 'median': 0.002578673121589229, 'le05': 28, 'le20': 28, 'failed': 0, 'n': 32}, 'random': {'mean': 0.08736176029902191, 'median': 0.003673126063110694, 'le05': 28, 'le20': 28, 'failed': 0, 'n': 32}} {'guarded/adaptive': [3, 29, 0], 'guarded/fixed': [0, 29, 3], 'guarded/random': [5, 20, 7], 'adaptive/fixed': [0, 26, 6], 'adaptive/random': [4, 21, 7], 'fixed/random': [5, 20, 7]}
+rim {'guarded': {'mean': 0.07258256745843991, 'median': 0.0023746680833702212, 'le05': 25, 'le20': 28, 'failed': 0, 'n': 32}, 'adaptive': {'mean': 0.07238427570531009, 'median': 0.0021757551100286213, 'le05': 25, 'le20': 28, 'failed': 0, 'n': 32}, 'fixed': {'mean': 0.07312898585621476, 'median': 0.0026468486168313965, 'le05': 25, 'le20': 28, 'failed': 0, 'n': 32}, 'random': {'mean': 0.11063675500208885, 'median': 0.014291305024759888, 'le05': 20, 'le20': 26, 'failed': 0, 'n': 32}} {'guarded/adaptive': [0, 31, 1], 'guarded/fixed': [1, 30, 1], 'guarded/random': [21, 11, 0], 'adaptive/fixed': [3, 28, 1], 'adaptive/random': [20, 12, 0], 'fixed/random': [21, 11, 0]}
+exterior {'guarded': {'mean': 0.1747443155838354, 'median': 0.004864642542251351, 'le05': 20, 'le20': 25, 'failed': 0, 'n': 32}, 'adaptive': {'mean': 0.17407455439534575, 'median': 0.004624427198994639, 'le05': 20, 'le20': 25, 'failed': 0, 'n': 32}, 'fixed': {'mean': 0.1636419941339593, 'median': 0.004452993707594287, 'le05': 20, 'le20': 25, 'failed': 0, 'n': 32}, 'random': {'mean': 0.26616277408359007, 'median': 0.03609185627870906, 'le05': 19, 'le20': 21, 'failed': 0, 'n': 32}} {'guarded/adaptive': [1, 28, 3], 'guarded/fixed': [1, 30, 1], 'guarded/random': [27, 5, 0], 'adaptive/fixed': [4, 26, 2], 'adaptive/random': [26, 6, 0], 'fixed/random': [27, 5, 0]}

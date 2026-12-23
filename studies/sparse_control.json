@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "continuation": {
+      "polynomial_sindy": {
+        "n": 24,
+        "failures": 0,
+        "below_5pct": 14,
+        "median_nrmse": 0.021860924008836227
+      }
+    },
+    "new_state": {
+      "polynomial_sindy": {
+        "n": 24,
+        "failures": 1,
+        "below_5pct": 12,
+        "median_nrmse": 0.06721032171708866
+      }
+    }
+  },
+  "rows": [
+    {
+      "family": "quartic_link",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.005091316444467195,
+            "nrmse": 0.023820555087628835
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.009167801980148948,
+            "nrmse": 0.033764751383839706
+          }
+        }
+      }
+    },
+    {
+      "family": "quartic_link",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0003565257253066764,
+            "nrmse": 0.0013088399723536264
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.003113435586653071,
+            "nrmse": 0.007667163774493702
+          }
+        }
+      }
+    },
+    {
+      "family": "quartic_link",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00046623956293595254,
+            "nrmse": 0.0027992118917844265
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.0024522464665159283,
+            "nrmse": 0.005307767531366772
+          }
+        }
+      }
+    },
+    {
+      "family": "tilted_mode",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.024691807535643758,
+            "nrmse": 0.06824044154466273
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.06529488635741534,
+            "nrmse": 0.10065589205033759
+          }
+        }
+      }
+    },
+    {
+      "family": "tilted_mode",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.012194005838243972,
+            "nrmse": 0.0706015755202667
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.5235056214571809,
+            "nrmse": 1.4548739528278105
+          }
+        }
+      }
+    },
+    {
+      "family": "tilted_mode",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00048216305814956706,
+            "nrmse": 0.0036333353490947237
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.0030211712815585794,
+            "nrmse": 0.005683037279956214
+          }
+        }
+      }
+    },
+    {
+      "family": "phase_sum",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0009350491971813967,
+            "nrmse": 0.007423418482376001
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.0014362550095564342,
+            "nrmse": 0.003287488643406126
+          }
+        }
+      }
+    },
+    {
+      "family": "phase_sum",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0041869123931817945,
+            "nrmse": 0.01990129293004362
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.002958972637538462,
+            "nrmse": 0.006374661059955349
+          }
+        }
+      }
+    },
+    {
+      "family": "phase_sum",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00415800895855937,
+            "nrmse": 0.017386310890272965
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.01481401203391126,
+            "nrmse": 0.03323707026230991
+          }
+        }
+      }
+    },
+    {
+      "family": "planar_drag",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.025844102689560493,
+            "nrmse": 0.3056097880258332
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.7520234887495156,
+            "nrmse": 3.0078708684621422
+          }
+        }
+      }
+    },
+    {
+      "family": "planar_drag",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0432804118237788,
+            "nrmse": 0.2544158676098278
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.2044041110586562,
+            "nrmse": 0.5489169860469455
+          }
+        }
+      }
+    },
+    {
+      "family": "planar_drag",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.008148552981541124,
+            "nrmse": 0.0359144752488121
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 1.2696187270367842,
+            "nrmse": 2.9886117540017207
+          }
+        }
+      }
+    },
+    {
+      "family": "lorentz",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00038612174920693565,
+            "nrmse": 0.0012524211818920581
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.00019414696340370208,
+            "nrmse": 0.00045202116431652234
+          }
+        }
+      }
+    },
+    {
+      "family": "lorentz",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00011425694651622458,
+            "nrmse": 0.0008321465325829371
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.0006994356813191058,
+            "nrmse": 0.001286763683204974
+          }
+        }
+      }
+    },
+    {
+      "family": "lorentz",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00011389398271042945,
+            "nrmse": 0.0022584402224658834
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.00012094310012864429,
+            "nrmse": 0.0006591753728005511
+          }
+        }
+      }
+    },
+    {
+      "family": "uncoupled",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0004458524507184472,
+            "nrmse": 0.0032175093186789776
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.012983466285063618,
+            "nrmse": 0.027974370421440343
+          }
+        }
+      }
+    },
+    {
+      "family": "uncoupled",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.00029086117453492086,
+            "nrmse": 0.0019781576273716836
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.04043124379362919,
+            "nrmse": 0.19258020002559226
+          }
+        }
+      }
+    },
+    {
+      "family": "uncoupled",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0013798334554513713,
+            "nrmse": 0.003263719050735842
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.004010480059703763,
+            "nrmse": 0.0041633179251829265
+          }
+        }
+      }
+    },
+    {
+      "family": "contact",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 1.323462508807552,
+            "nrmse": 9.304576567300987
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 1.0289279907101054,
+            "nrmse": 1.3532583188600533
+          }
+        }
+      }
+    },
+    {
+      "family": "contact",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.39724924850208915,
+            "nrmse": 2.035135415343663
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 1.8471478559163754,
+            "nrmse": 1.8518606482725517
+          }
+        }
+      }
+    },
+    {
+      "family": "contact",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.0253485432925944,
+            "nrmse": 0.10133669815435513
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 1.0021928635582278,
+            "nrmse": 1.0664139502467438
+          }
+        }
+      }
+    },
+    {
+      "family": "modulated_field",
+      "seed": 54287,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.5238215389608705,
+            "nrmse": 4.732086687386832
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.1991558148815452,
+            "nrmse": 0.5123071315635525
+          }
+        }
+      }
+    },
+    {
+      "family": "modulated_field",
+      "seed": 96671,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.05097398875501712,
+            "nrmse": 1.0386034790158571
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": {
+            "rmse": 0.057609799884470736,
+            "nrmse": 0.20569885723196832
+          }
+        }
+      }
+    },
+    {
+      "family": "modulated_field",
+      "seed": 320237,
+      "scores": {
+        "continuation": {
+          "polynomial_sindy": {
+            "rmse": 0.25990178303459494,
+            "nrmse": 1.3355981470596057
+          }
+        },
+        "new_state": {
+          "polynomial_sindy": null
+        }
+      }
+    }
+  ],
+  "oscillator_rmse": [
+    0.020382611126146446,
+    0.020369846599708197
+  ]
+}

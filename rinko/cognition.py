@@ -49,6 +49,31 @@ class ResearchDesk:
             os.replace(tmp, self.path)
         self.bank = bank
 
+    def investigate(self, x, y, **options):
+        """Use an isolated memory for controls and explicit memory overrides."""
+        from .revision import run
+        from .records import fingerprint
+
+        persist = options.get("arm", "guarded") == "guarded" and "memory" not in options
+        if persist:
+            with self.lock:
+                options["memory"] = copy.deepcopy(self.bank.get("productions", {}))
+        state = run(x, y, **options)
+        if persist and state["queries"] and not state.get("pending"):
+            with self.lock:
+                state["memory_saved"] = self._save_productions(
+                    state, fingerprint(options["memory"])
+                )
+        return state
+
+    def _save_productions(self, state, base):
+        from .records import fingerprint
+
+        if fingerprint(self.bank.get("productions", {})) != base:
+            return False
+        self._commit(dict(self.bank, productions=copy.deepcopy(state["memory"])))
+        return True
+
     def induce(self, x, y, **options):
         """Explicit intervention interface. No oracle is inferred from a table."""
         with self.lock:
@@ -69,20 +94,23 @@ class ResearchDesk:
 
     def review_induced(self, model, x, y):
         """Audit new labels with both versions frozen and exclude a losing rule."""
+        with self.lock:
+            return self._review_induced(model, x, y)
+
+    def _review_induced(self, model, x, y):
         from .revocation import review
 
-        with self.lock:
-            selected = review(model, x, y)
-            bank = dict(self.bank)
-            bank["generator_reviews"] = (
-                bank.get("generator_reviews", []) + [selected["review"]]
-            )[-64:]
-            if selected["decision"] == "withdrawn":
-                bank["generators"] = [
-                    r for r in bank.get("generators", []) if r != selected["retired"]
-                ]
-            self._commit(bank)
-            return selected
+        selected = review(model, x, y)
+        bank = dict(self.bank)
+        bank["generator_reviews"] = (
+            bank.get("generator_reviews", []) + [selected["review"]]
+        )[-64:]
+        if selected["decision"] == "withdrawn":
+            bank["generators"] = [
+                r for r in bank.get("generators", []) if r != selected["retired"]
+            ]
+        self._commit(bank)
+        return selected
 
     def ask(self, message, history=()):
         from .observations import MAX_CHARS

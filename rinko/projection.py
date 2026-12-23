@@ -108,7 +108,14 @@ def compare(table, state, h):
     intervals = np.diff(t[cut - 2 :])
     model = fit_discrete(t[:cut], x[:cut], names, state["library"])
     before = rollout.predict(model, seed, intervals)
-    derived = timed("construction", shared_dynamics.discover, t[:cut], x[:cut], names)
+    derived = timed(
+        "construction",
+        shared_dynamics.discover,
+        t[:cut],
+        x[:cut],
+        names,
+        hints=state.get("search_prior", {}).get("hints", []),
+    )
     after = shared_dynamics.simulate(derived, seed, intervals)
     scale = np.maximum(x[:cut].std(0), 1.0e-10)
     trials = {

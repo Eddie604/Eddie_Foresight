@@ -1,0 +1,2703 @@
+{
+  "scope": "已知题回归，先在桌面页面冻结，再由评估脚本生成后续观测。",
+  "turns": [
+    {
+      "prompt": "t,A,B\n0.0,1.3480,-0.4792\n0.2,1.2988,-0.3350\n0.4,1.1017,-0.1339\n0.6,0.7695,0.1051\n0.8,0.3379,0.3557\n1.0,-0.1233,0.5799\n1.2,-0.5455,0.7424\n1.4,-0.8680,0.8225\n1.6,-1.0663,0.8147\n1.8,-1.1263,0.7236\n2.0,-1.0459,0.5566\n2.2,-0.8285,0.3190\n2.4,-0.5005,0.0268\n2.6,-0.1029,-0.2766\n2.8,0.2995,-0.5538\n3.0,0.6346,-0.7658\n3.2,0.8633,-0.8978\n3.4,0.9685,-0.9377\n3.6,0.9431,-0.8847\n3.8,0.7871,-0.7470\n4.0,0.5184,-0.5302\n4.2,0.1651,-0.2482\n4.4,-0.2135,0.0574\n4.6,-0.5573,0.3526\n4.8,-0.8074,0.5932\n5.0,-0.9354,0.7602\n5.2,-0.9376,0.8418\n5.4,-0.8069,0.8401\n5.6,-0.5636,0.7482\n5.8,-0.2262,0.5762\n6.0,0.1586,0.3476\n6.2,0.5240,0.0847\n6.4,0.8137,-0.1636\n6.6,0.9852,-0.3723\n6.8,1.0253,-0.5230\n7.0,0.9307,-0.6002\n7.2,0.7082,-0.6048\n7.4,0.3799,-0.5380\n7.6,-0.0164,-0.4049\n7.8,-0.4155,-0.2378\n8.0,-0.7573,-0.0559\n8.2,-0.9950,0.1033\n8.4,-1.0990,0.2275\n8.6,-1.0638,0.3025\n8.8,-0.8913,0.3204\n9.0,-0.5993,0.2833\n9.2,-0.2222,0.2056\n9.4,0.1925,0.0961\n9.6,0.5773,-0.0119\n9.8,0.8736,-0.1026\n10.0,1.0493,-0.1589\n10.2,1.0879,-0.1701\n10.4,0.9929,-0.1393\n10.6,0.7656,-0.0665\n10.8,0.4369,0.0320\n11.0,0.0513,0.1426\n11.2,-0.3343,0.2389\n11.4,-0.6618,0.3014\n11.6,-0.8812,0.3111\n11.8,-0.9782,0.2693\n12.0,-0.9426,0.1763",
+      "answer": "读到 61 行、3 列观测。表头将 t 标为时间。\n末段留出 11 个样本，与沿用当前值比较均方根误差。\nB[i+1] ≈ B[i] + Δt × (0.12512574*A[i]-0.41297834*B[i]-0.013718118*上一步变化率(A)+0.97084676*上一步变化率(B)-0.0011751006)。误差 0.0066404，基线 0.070806。\nA[i+1] ≈ A[i] + Δt × (0.98949217*上一步变化率(A)-0.73356929*sin(A[i])+0.10134145*sin(B[i])+0.00032196974*(1/((上一步变化率(B))))+0.0013755852)。误差 0.0041644，基线 0.24579。\n另一个连续模型从单一初值向前推演 12 步，归一化误差 0.83225，保持初值的误差 0.87184，未通过检验。\n按时间逐步预测，检验段每一步只用此前实测和已知采样间隔。这项单步评分不能证明长期预测有效。\n建议复测 B 在第 59 行附近的变化，实测 0.3111，预测 0.3248796。\n连续候选未通过检验。离散公式的多步能力单独评分。\n单组观测不足以确定唯一物理定律或因果方向。",
+      "ms": 186.75,
+      "checks": null
+    },
+    {
+      "prompt": "只用末两行联合外推20步。检查奇点和压力测试，比较单步和自由递推，寻找共享中间变量与连续方程，对比改造前后的长期预测。",
+      "answer": "原公式只读取末两行状态，按 0.2 的间隔（末两行的时间差）联合推进，完成 20/20 步。以下数值是预测，未来实测尚未提供。\n最小分母绝对值 0.00587761。本次路径未触发数值异常，不能据此证明全局稳定。\n同一版离散公式在原留出段的 11 步均方根误差，单步输入实测为 A 0.00416444，B 0.00664044，只从起点自由递推为 A 0.0305606，B 0.0443561。\n原式从 9 组初态分别推演 20 步，4 组出现数值中断或分母接近零。检验 1 处分母零点候选，其中 1 处疑似极点。A 在 上一步变化率(B) 接近 0 时，右端随扰动缩小出现发散迹象。有限切片的数值趋势不能证明极限。延长至 128 步的三组初态中有 0 组异常。删去疑似极点所在项并重拟合后，中段归一化误差为 0.0590922，原结构重拟合为 0.0561039。该删项方案未入选。末段连续推演 12 步，归一化均方根误差为原式 0.06831、原结构重估 0.075877、线性替代 0.643258。没有通过中段筛选的改动，保留原式。\nu = sin(z1-z2)。选择 2 阶连续近似，保留联合搜索的共享投影。联合模型优于独立拟合和移除 u 的对照，共享坐标有预测证据，因果作用未确定。在平滑采样和无未测外驱的假设下，积分步长减半时预测变化 0.000338，分块删除后的系数最大相对变化为 2.55%。分别扰动两个输入的初值，复验共同作用与各通道系数。\nz1 = (A-0)/1，z2 = (B-0)/1。τ = (t − t₀)/1，vᵢ = dzᵢ/dτ\nd²z1/dτ² = -2.995631452*sin(z1)-0.06009850659*v1-0.8532171688*u\nd²z2/dτ² = -1.803725143*sin(z2)-0.04062804218*v2+0.8479555699*u\n连续候选从同样的两行初值推演了 20 步。\n历史回测单独用前 41 行建立各模型，向后推 20 步。以下是各变量的均方根误差。\n原方法  A 0.106781，B 0.0603325\n修正方法  A 0.00347669，B 0.00641583\n线性自回归  A 0.093711，B 0.0681111\n保持末值  A 1.00889，B 0.242193\n修正方法的归一化误差较低，保留为优先候选。\n在 19 组可计算条件中，建议按间隔 0.2 复现实验，在第 8 步测 B。原式预期 -0.4585151，连续候选预期 -0.3671934。起始两行见区分实验，需先确认条件可实现。\nt  A  B\n12.2  -0.7849780834  0.0471375447\n12.4  -0.5241832059  -0.1041942531\n12.6  -0.1946155506  -0.2594386425\n12.8  0.1548545331  -0.3983549984\n13  0.4703441136  -0.5014729296\n13.2  0.7064357782  -0.5529576596\n13.4  0.8341906861  -0.5430646288\n13.6  0.8430274612  -0.4697170573\n13.8  0.7335025349  -0.3389705675\n14  0.5205412188  -0.1644147953\n14.2  0.233881049  0.03434509029\n14.4  -0.08273266912  0.2340240516\n14.6  -0.3788555713  0.4105902785\n14.8  -0.6091654937  0.5424423614\n15  -0.7422722657  0.6133270815\n15.2  -0.7626840075  0.6145026029\n15.4  -0.6586052263  0.5458473112\n15.6  -0.4552194335  0.4159644415\n15.8  -0.1811008413  0.241094193\n16  0.1216031948  0.04288115604",
+      "ms": 1456.19,
+      "checks": {
+        "load": true,
+        "forecast": true,
+        "initial": true,
+        "times": true,
+        "dimensions": true,
+        "stability": true,
+        "paired": true,
+        "stress": true,
+        "intermediate": true,
+        "construct": true,
+        "alternative": true,
+        "compare": true,
+        "experiment": true,
+        "coverage": true
+      }
+    },
+    {
+      "prompt": "继续研究",
+      "answer": "已有 20 步冻结预测。请按原列名补充从 12.2 开始的连续实测，先检验预测再更新。\n在 19 组可计算条件中，建议按间隔 0.2 复现实验，在第 8 步测 B。原式预期 -0.4585151，连续候选预期 -0.3671934。起始两行见区分实验，需先确认条件可实现。",
+      "ms": 53.36,
+      "checks": {
+        "preserved": true
+      }
+    },
+    {
+      "prompt": "新的实测结果，请复核。\nt,A,B\n12.2,-0.7822,0.0437\n12.4,-0.5183,-0.1176\n12.6,-0.1859,-0.2808\n12.8,0.1620,-0.4177\n13.0,0.4681,-0.5089\n13.2,0.6927,-0.5361\n13.4,0.8045,-0.4965\n13.6,0.7993,-0.3910\n13.8,0.6767,-0.2305\n14.0,0.4565,-0.0230\n14.2,0.1731,0.1969\n14.4,-0.1258,0.3985\n14.6,-0.3907,0.5542\n14.8,-0.5818,0.6492\n15.0,-0.6775,0.6651\n15.2,-0.6587,0.6035\n15.4,-0.5423,0.4720\n15.6,-0.3356,0.2804\n15.8,-0.0744,0.0523\n16.0,0.1987,-0.1843",
+      "answer": "新实测与上一轮的 20 个未来时刻对齐。按当时冻结的数值核对，均方根误差如下。\n原公式  A 0.0620869，B 0.109744\n修正模型  A 0.00286738，B 0.00195043\n同一版离散公式在新实测段的 20 步均方根误差，单步输入实测为 A 0.00390944，B 0.00752345，只从起点自由递推为 A 0.0620869，B 0.109744。\n本段实测归一化误差较低的是修正模型，下一轮可指定使用推荐模型。\n根据这段实测，为 sin 记录搜索优先级反馈 +0.956。未来仍需独立选模。\n已把实测追加到观测末端，保留原有参数。",
+      "ms": 135.0,
+      "checks": {
+        "timestamps": true,
+        "scored": true
+      }
+    },
+    {
+      "prompt": "用推荐模型再外推5步。",
+      "answer": "连续模型只读取末两行状态，按 0.2 的间隔（末两行的时间差）联合推进，完成 5/5 步。以下数值是预测，未来实测尚未提供。\n检查了连续积分的数值状态。已推进 5 步。\nt  A  B\n16.2  0.4332415782  -0.3938132064\n16.4  0.5914238522  -0.5501275952\n16.6  0.6517018293  -0.6376437278\n16.8  0.6074461773  -0.6497665433\n17  0.4645681501  -0.5867616439",
+      "ms": 96.99,
+      "checks": {
+        "load": true,
+        "forecast": true,
+        "initial": true,
+        "times": true,
+        "dimensions": true,
+        "stability": true,
+        "coverage": true
+      }
+    }
+  ],
+  "page_errors": [],
+  "browser": "158.0.8127.0",
+  "rendered_rows": 20,
+  "prior_checks": {
+    "exact_model_id": true,
+    "parent_and_data": true,
+    "program_versions": true,
+    "initial": true,
+    "clock": true,
+    "intervals": true,
+    "first_step": true,
+    "all_steps": true,
+    "alternative_version": true,
+    "alternative_initial": true,
+    "history_source": true,
+    "single_replayed": true,
+    "single_errors": true,
+    "free_replayed": true,
+    "free_errors": true,
+    "stress_replayed": true,
+    "tasks_completed": true
+  },
+  "stress": {
+    "limits": {
+      "cases": [
+        {
+          "name": "A",
+          "index": 3,
+          "input_index": 3,
+          "input": "上一步变化率(B)",
+          "root": 0.0,
+          "residual": 0.0,
+          "observed_range": [
+            -1.5169999999999986,
+            1.5279999999999985
+          ],
+          "rhs_at_root": null,
+          "left": [
+            {
+              "offset": -0.000982243306711859,
+              "term": -0.32779021274975545,
+              "rhs": -1.9620102670872597
+            },
+            {
+              "offset": -9.82243306711859e-06,
+              "term": -32.77902127497554,
+              "rhs": -34.413241329313045
+            },
+            {
+              "offset": -9.822433067118589e-08,
+              "term": -3277.902127497555,
+              "rhs": -3279.5363475518925
+            },
+            {
+              "offset": -9.82243306711859e-10,
+              "term": -327790.2127497555,
+              "rhs": -327791.8469698098
+            }
+          ],
+          "right": [
+            {
+              "offset": 0.000982243306711859,
+              "term": 0.32779021274975545,
+              "rhs": -1.3064298415877487
+            },
+            {
+              "offset": 9.82243306711859e-06,
+              "term": 32.77902127497554,
+              "rhs": 31.144801220638037
+            },
+            {
+              "offset": 9.822433067118589e-08,
+              "term": 3277.902127497555,
+              "rhs": 3276.267907443217
+            },
+            {
+              "offset": 9.82243306711859e-10,
+              "term": 327790.2127497555,
+              "rhs": 327788.57852970116
+            }
+          ],
+          "term_behavior": "pole_like",
+          "rhs_behavior": "pole_like"
+        }
+      ],
+      "divisions_examined": 1,
+      "truncated": false
+    },
+    "extended_tests": {
+      "original": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.017552117799922703,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.082641562818476,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.4396496549451326,
+            -0.11104859954864439
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.017554445233197144,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.0826407663027395,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.43964790265967424,
+            -0.11104818232189669
+          ],
+          "final_amplification": 1.8453907409412769
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.008225063404250214,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.211678394219522,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.30389224324199055,
+            -0.09636549247728585
+          ]
+        }
+      ],
+      "refit": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.007300871479129911,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.087922688081083,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.3776099879407703,
+            -0.04488244469387122
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.007300229984649181,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.0879218007739722,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.3776037953230006,
+            -0.044880075405287774
+          ],
+          "final_amplification": 6.792784891885739
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.00370740648940451,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.2188647088872,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.18028055187786976,
+            -0.051223247018418606
+          ]
+        }
+      ],
+      "delete:A:3": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.0800222760631848,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.3562688942253648,
+            -0.036097202874105554
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.0800206072186558,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.3562691378802626,
+            -0.03609780298119966
+          ],
+          "final_amplification": 0.6635489410226612
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.213109544384001,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.19470364063130005,
+            -0.03234424477014484
+          ]
+        }
+      ],
+      "delete:A:1": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.02300000000000022,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 901.3271958369214,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            -901.3271958369214,
+            -250.75812578615495
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.02299708020580047,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 901.3268111423126,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            -901.3268111423126,
+            -250.7580087366091
+          ],
+          "final_amplification": 411.95637768750777
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.02300000000000022,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 802.4049625877941,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            -802.4049625877941,
+            -223.0271598029631
+          ]
+        }
+      ],
+      "delete:A:2": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.0013113737954556493,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 0.9335908567394133,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.2195991536755425,
+            -0.12502400846556194
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.001309602317241253,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 0.9335901723502877,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.21964804474340266,
+            -0.1250459067133633
+          ],
+          "final_amplification": 54.88327547410689
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": 0.00427780108920375,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.126235972772533,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.3421200441004876,
+            -0.08413574056385617
+          ]
+        }
+      ],
+      "linear": [
+        {
+          "name": "reference",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082,
+              -0.6048
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 0.9307,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.6460351354724413,
+            -0.6605711909992158
+          ]
+        },
+        {
+          "name": "perturb",
+          "initial": [
+            [
+              0.9307,
+              -0.6002
+            ],
+            [
+              0.7082007821438911,
+              -0.60479941604116
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 0.9307,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.6460351343832126,
+            -0.6605711902473386
+          ],
+          "final_amplification": 0.0013559496711345802
+        },
+        {
+          "name": "shifted",
+          "initial": [
+            [
+              1.126235972772533,
+              -0.4542102900107208
+            ],
+            [
+              0.9037359727725331,
+              -0.4588102900107208
+            ]
+          ],
+          "status": "complete",
+          "diagnostics": {
+            "requested": 128,
+            "completed": 128,
+            "reason": null,
+            "stopped_at": null,
+            "min_abs_denominator": null,
+            "near_singular": false,
+            "min_interval": 0.20000000000000018,
+            "max_abs_state": 1.126235972772533,
+            "limit": 1000000000000.0
+          },
+          "last": [
+            0.6457628283137458,
+            -0.6603832217362446
+          ]
+        }
+      ]
+    },
+    "status": "unchanged",
+    "candidate": null,
+    "tests": [
+      {
+        "name": "reference",
+        "initial": [
+          [
+            0.9307,
+            -0.6002
+          ],
+          [
+            0.7082,
+            -0.6048
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02300000000000022,
+          "near_singular": false,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 1.082641562818476,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          -0.25719695469611215,
+          0.15794482914369615
+        ]
+      },
+      {
+        "name": "perturb",
+        "initial": [
+          [
+            0.9307,
+            -0.6002
+          ],
+          [
+            0.7082007821438911,
+            -0.60479941604116
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02299708020580047,
+          "near_singular": false,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 1.0826407663027395,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          -0.2571973166220076,
+          0.15794376482195935
+        ],
+        "final_amplification": 1.1517100048311006
+      },
+      {
+        "name": "shifted",
+        "initial": [
+          [
+            1.126235972772533,
+            -0.4542102900107208
+          ],
+          [
+            0.9037359727725331,
+            -0.4588102900107208
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02300000000000022,
+          "near_singular": false,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 1.211678394219522,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          -0.07569666799663988,
+          0.23164362649179107
+        ]
+      },
+      {
+        "name": "cross_zero",
+        "initial": [
+          [
+            -0.007821438910901323,
+            -0.005839588399571167
+          ],
+          [
+            0.007821438910901323,
+            0.005839588399571167
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.0029281244090540908,
+          "near_singular": false,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 0.08341821710901105,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          0.003863232428957298,
+          -0.06004546234276443
+        ]
+      },
+      {
+        "name": "near_zero",
+        "initial": [
+          [
+            7.821438910901323e-07,
+            5.839588399571165e-07
+          ],
+          [
+            7.821438910901322e-13,
+            5.839588399571165e-13
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 2.9197912799913807e-06,
+          "near_singular": false,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 400.1745785571451,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          -400.1745785571451,
+          -128.75951797325473
+        ]
+      },
+      {
+        "name": "zero",
+        "initial": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "status": "stopped",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 0,
+          "reason": "表达式分母为零。",
+          "stopped_at": 1,
+          "min_abs_denominator": 0.0,
+          "near_singular": true,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 0.0,
+          "limit": 1000000000000.0
+        },
+        "last": null
+      },
+      {
+        "name": "boundary[3]=0",
+        "initial": [
+          [
+            0.9307,
+            -0.6048
+          ],
+          [
+            0.7082,
+            -0.6048
+          ]
+        ],
+        "status": "stopped",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 0,
+          "reason": "表达式分母为零。",
+          "stopped_at": 1,
+          "min_abs_denominator": 0.0,
+          "near_singular": true,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 0.9307,
+          "limit": 1000000000000.0
+        },
+        "last": null
+      },
+      {
+        "name": "boundary[3]=-9.82243306711859e-12",
+        "initial": [
+          [
+            0.9307,
+            -0.6047999999980355
+          ],
+          [
+            0.7082,
+            -0.6048
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 9.822698210371064e-12,
+          "near_singular": true,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 118813843.88732548,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          -118813843.88732548,
+          -38099072.057593785
+        ]
+      },
+      {
+        "name": "boundary[3]=9.82243306711859e-12",
+        "initial": [
+          [
+            0.9307,
+            -0.6048000000019645
+          ],
+          [
+            0.7082,
+            -0.6048
+          ]
+        ],
+        "status": "complete",
+        "diagnostics": {
+          "requested": 20,
+          "completed": 20,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 9.822698210371064e-12,
+          "near_singular": true,
+          "min_interval": 0.20000000000000018,
+          "max_abs_state": 118813841.81548329,
+          "limit": 1000000000000.0
+        },
+        "last": [
+          118813841.81548329,
+          38099070.00780606
+        ]
+      }
+    ],
+    "selected_tests": [],
+    "validation": {
+      "original": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02300000000000022,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.0826415628184756,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.02224802361601818,
+          "B": 0.024104492059349714
+        },
+        "score": 0.035446891534919256,
+        "stress_failures": 4,
+        "extended_failures": 0
+      },
+      "refit": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02300000000000022,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.0879226880810826,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.03572601511881923,
+          "B": 0.03788498488446637
+        },
+        "score": 0.05610393418750193,
+        "stress_failures": 4,
+        "extended_failures": 0
+      },
+      "delete:A:3": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": null,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.0800222760631846,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.04038829625130665,
+          "B": 0.03836965343567269
+        },
+        "score": 0.059092161101169174,
+        "stress_failures": 0,
+        "extended_failures": 0
+      },
+      "delete:A:1": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.02300000000000022,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 7.324929530199299,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 3.752590546482019,
+          "B": 0.43303917234029216
+        },
+        "score": 3.432859246443699,
+        "stress_failures": 4,
+        "extended_failures": 0
+      },
+      "delete:A:2": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.008753982413473058,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 0.9335908567394134,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.12639345692920861,
+          "B": 0.0651480255303672
+        },
+        "score": 0.13885313242152067,
+        "stress_failures": 4,
+        "extended_failures": 0
+      },
+      "linear": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": null,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 0.9307,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 1.1556959057170877,
+          "B": 0.6414405724272436
+        },
+        "score": 1.301894887248916,
+        "stress_failures": 0,
+        "extended_failures": 0
+      }
+    },
+    "holdout": {
+      "original": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.013017998921541138,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.1096393337792516,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.035644338159576724,
+          "B": 0.04974167248507936
+        },
+        "score": 0.06831000002468653,
+        "stress_failures": 4
+      },
+      "refit": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.01435793165340419,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.1124632619322854,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.043544293337532715,
+          "B": 0.05356897295491613
+        },
+        "score": 0.07587700020148941,
+        "stress_failures": 4
+      },
+      "delete:A:3": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": null,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.1111232164610876,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.04306584607994801,
+          "B": 0.05367243775088895
+        },
+        "score": 0.07576093568790927,
+        "stress_failures": 0
+      },
+      "delete:A:1": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.10614831738886495,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 4.638100030504993,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 3.0139362869682302,
+          "B": 0.4874859503582056
+        },
+        "score": 2.787992210987945,
+        "stress_failures": 4
+      },
+      "delete:A:2": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": 0.007839331956778592,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 1.0677781699079218,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.03130904824505126,
+          "B": 0.06231809496506618
+        },
+        "score": 0.08059408628904317,
+        "stress_failures": 4
+      },
+      "linear": {
+        "status": "complete",
+        "diagnostics": {
+          "requested": 12,
+          "completed": 12,
+          "reason": null,
+          "stopped_at": null,
+          "min_abs_denominator": null,
+          "near_singular": false,
+          "min_interval": 0.1999999999999993,
+          "max_abs_state": 0.5773,
+          "limit": 1000000000000.0
+        },
+        "rmse": {
+          "A": 0.6720762908661769,
+          "B": 0.1744167395720548
+        },
+        "score": 0.6432582288120254,
+        "stress_failures": 0
+      }
+    },
+    "selected": null,
+    "removed": {
+      "delete:A:3": [
+        {
+          "name": "A",
+          "index": 3,
+          "label": "(1/((上一步变化率(B))))"
+        }
+      ],
+      "delete:A:1": [
+        {
+          "name": "A",
+          "index": 1,
+          "label": "sin(A[i])"
+        }
+      ],
+      "delete:A:2": [
+        {
+          "name": "A",
+          "index": 2,
+          "label": "sin(B[i])"
+        }
+      ]
+    },
+    "diagnostics": {
+      "suspects": 3,
+      "split": [
+        37,
+        12,
+        12
+      ],
+      "horizon": 20,
+      "interval": 0.20000000000000018,
+      "tested_variants": 6,
+      "stress_failures": 4,
+      "caveat": "合成初态只检查数值行为。历史结构曾接触旧样本，末段仅隔离本次修改选择，不能替代未来盲测。"
+    },
+    "summary": "原式从 9 组初态分别推演 20 步，4 组出现数值中断或分母接近零。检验 1 处分母零点候选，其中 1 处疑似极点。A 在 上一步变化率(B) 接近 0 时，右端随扰动缩小出现发散迹象。有限切片的数值趋势不能证明极限。延长至 128 步的三组初态中有 0 组异常。删去疑似极点所在项并重拟合后，中段归一化误差为 0.0590922，原结构重拟合为 0.0561039。该删项方案未入选。末段连续推演 12 步，归一化均方根误差为原式 0.06831、原结构重估 0.075877、线性替代 0.643258。没有通过中段筛选的改动，保留原式。"
+  },
+  "continuous": {
+    "order": 2,
+    "ridge": {
+      "op": "sin",
+      "weights": [
+        1.0,
+        -1.0
+      ]
+    },
+    "local_ops": [
+      "sin",
+      "sin"
+    ],
+    "kind": "modal",
+    "degree": null,
+    "damping": true,
+    "names": [
+      "A",
+      "B"
+    ],
+    "location": [
+      0.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "time_unit": 1.0,
+    "sample_interval": 0.20000000000000018,
+    "basis": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      []
+    ],
+    "remainder": [
+      [
+        -2.9956314524288383,
+        0.0
+      ],
+      [
+        0.0,
+        -1.8037251425481298
+      ],
+      [
+        -0.060098506591686585,
+        0.0
+      ],
+      [
+        0.0,
+        -0.04062804218265592
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "object": {
+      "coefficients": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "loadings": [
+        -0.8532171687716364,
+        0.8479555699486927
+      ],
+      "response_energy_ratio": 0.10308209342193257,
+      "supported": true,
+      "interpretation": "联合模型优于独立拟合和移除 u 的对照，共享坐标有预测证据，因果作用未确定。",
+      "expression": "u = sin(z1-z2)",
+      "coordinates": {
+        "z1": "(A-0)/1",
+        "z2": "(B-0)/1"
+      },
+      "clock": "τ = (t − t₀)/1，vᵢ = dzᵢ/dτ"
+    },
+    "diagnostics": {
+      "validation_rows": 15,
+      "fitted_rows": 61,
+      "split_index": 46,
+      "validation_rmse": 0.006055036566495541,
+      "separate_rmse": 0.2509286375957848,
+      "muted_validation_rmse": 0.48044616761261,
+      "persistence_rmse": 0.9989265594405147,
+      "trials": [
+        {
+          "spec": [
+            1,
+            1,
+            false,
+            "separate"
+          ],
+          "rmse": 1.2016325042123603,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            1,
+            false,
+            "joint"
+          ],
+          "rmse": 1.2169022723793437,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            1,
+            false,
+            "shared"
+          ],
+          "rmse": 1.2187753493837858,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            2,
+            false,
+            "separate"
+          ],
+          "rmse": 1.2333292454100049,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            2,
+            false,
+            "joint"
+          ],
+          "rmse": 1.1212205157037844,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            2,
+            false,
+            "shared"
+          ],
+          "rmse": 1.1258519887465765,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            3,
+            false,
+            "separate"
+          ],
+          "rmse": 1.274572642666712,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            3,
+            false,
+            "joint"
+          ],
+          "rmse": 0.8766325991249257,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            1,
+            3,
+            false,
+            "shared"
+          ],
+          "rmse": 1.2936689785345787,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            false,
+            "separate"
+          ],
+          "rmse": 0.30935352527933124,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            false,
+            "joint"
+          ],
+          "rmse": 0.07005470673469583,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            false,
+            "shared"
+          ],
+          "rmse": 1.2435037599185055,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            false,
+            "separate"
+          ],
+          "rmse": 0.31344682449916644,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            false,
+            "joint"
+          ],
+          "rmse": 0.07359344627890972,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            false,
+            "shared"
+          ],
+          "rmse": 1.2234513894354646,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            false,
+            "separate"
+          ],
+          "rmse": 0.26281716472357847,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            false,
+            "joint"
+          ],
+          "rmse": 0.05229562317895728,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            false,
+            "shared"
+          ],
+          "rmse": 1.4342002695214968,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            true,
+            "separate"
+          ],
+          "rmse": 0.29816852542803873,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            true,
+            "joint"
+          ],
+          "rmse": 0.08827367564119536,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            1,
+            true,
+            "shared"
+          ],
+          "rmse": 1.235018068481106,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            true,
+            "separate"
+          ],
+          "rmse": 0.2988703246860595,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            true,
+            "joint"
+          ],
+          "rmse": 0.07484296067721802,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            2,
+            true,
+            "shared"
+          ],
+          "rmse": 1.2197338852682713,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            true,
+            "separate"
+          ],
+          "rmse": 0.2509286375957848,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            true,
+            "joint"
+          ],
+          "rmse": 0.00868069007605928,
+          "status": "complete"
+        },
+        {
+          "spec": [
+            2,
+            3,
+            true,
+            "shared"
+          ],
+          "rmse": 1.2189646426591176,
+          "status": "complete"
+        }
+      ],
+      "metric": "各变量按拟合前缀标准差归一的自由递推均方根误差，内部选模分数",
+      "limits": {
+        "approximation": "等间隔平滑轨迹，七点差分，方程两侧做七点二项平滑。无外驱和延迟。",
+        "step_min": 0.1999999999999993,
+        "step_max": 0.20000000000000107,
+        "half_integration_step_delta": 0.00033790367294820727,
+        "stencil_disagreement": 0.11271959762565448,
+        "noise_note": "平滑前后三点与七点差分的偏差同时受噪声和快变化影响。",
+        "terms": 6,
+        "effective_rank": 6,
+        "full_column_rank": true,
+        "condition": 12.90671681150308,
+        "coefficient_relative_change": 0.025549043759382876,
+        "coefficient_note": "各通道局部回归矩阵的最大条件数，固定结构后分块重拟合。末行是共享项系数。",
+        "coefficient_min": [
+          [
+            -2.997321756058219,
+            0.0
+          ],
+          [
+            0.0,
+            -1.8203704247054708
+          ],
+          [
+            -0.06128569889352009,
+            0.0
+          ],
+          [
+            0.0,
+            -0.04384905452523624
+          ],
+          [
+            -0.9109261611262746,
+            0.8437849118772965
+          ]
+        ],
+        "coefficient_max": [
+          [
+            -2.9252114977443324,
+            0.0
+          ],
+          [
+            0.0,
+            -1.7855845059644302
+          ],
+          [
+            -0.05218986451816221,
+            0.0
+          ],
+          [
+            0.0,
+            -0.039336334251638294
+          ],
+          [
+            -0.8488260721498835,
+            0.8633842180154613
+          ]
+        ],
+        "blocks": 4,
+        "suggestions": [
+          "分别扰动两个输入的初值，复验共同作用与各通道系数。"
+        ],
+        "representation": "各通道局部一元项、可选本通道速度和一项双变量投影的非线性函数。",
+        "budget": {
+          "fixed_trials": 27,
+          "stable_fixed_trials": 27,
+          "residual_attempts": 6,
+          "max_products": 156,
+          "max_added": 6,
+          "max_derivative_centers": 4096
+        }
+      },
+      "modal_search": {
+        "retained": true,
+        "hints": [],
+        "examined": 322,
+        "proposals": [
+          {
+            "order": 1,
+            "ridge": {
+              "op": "gaussian",
+              "weights": [
+                2.0,
+                2.0
+              ]
+            },
+            "local_ops": [
+              "gaussian",
+              "gaussian"
+            ],
+            "eligible": false,
+            "rmse": 1.2005619842543547,
+            "refit_without_ridge_rmse": 1.0365165319094731
+          },
+          {
+            "order": 1,
+            "ridge": {
+              "op": "gaussian",
+              "weights": [
+                2.0,
+                2.0
+              ]
+            },
+            "local_ops": [
+              "cos",
+              "cos"
+            ],
+            "eligible": false,
+            "rmse": 1.2611974441750016,
+            "refit_without_ridge_rmse": 1.023665841352097
+          },
+          {
+            "order": 2,
+            "ridge": {
+              "op": "sin",
+              "weights": [
+                1.0,
+                -1.0
+              ]
+            },
+            "local_ops": [
+              "sin",
+              "sin"
+            ],
+            "eligible": true,
+            "rmse": 0.006055036566495541,
+            "refit_without_ridge_rmse": 0.2673790237672281
+          }
+        ],
+        "incumbent_rmse": 0.00868069007605928,
+        "reason": "共享投影通过内部对照。"
+      },
+      "residual_search": {
+        "attempts": [
+          {
+            "order": 1,
+            "examined": 7,
+            "ranked_terms": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "linear_refit_rmse": 1.2169022723793437,
+            "comparisons": [
+              {
+                "spec": [
+                  1,
+                  2,
+                  false,
+                  "residual"
+                ],
+                "rmse": 1.2458857065028923,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "eligible": false
+              },
+              {
+                "spec": [
+                  1,
+                  3,
+                  false,
+                  "residual"
+                ],
+                "rmse": 1.1251362566338199,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ],
+                "eligible": false
+              },
+              {
+                "spec": [
+                  1,
+                  3,
+                  false,
+                  "residual"
+                ],
+                "rmse": 1.1253150500041174,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "eligible": false
+              }
+            ]
+          },
+          {
+            "order": 2,
+            "examined": 30,
+            "ranked_terms": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "linear_refit_rmse": 0.08827367564119536,
+            "comparisons": [
+              {
+                "spec": [
+                  2,
+                  3,
+                  true,
+                  "residual"
+                ],
+                "rmse": 0.028038364080968076,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "eligible": false
+              },
+              {
+                "spec": [
+                  2,
+                  3,
+                  true,
+                  "residual"
+                ],
+                "rmse": 0.01812061357156584,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "eligible": false
+              },
+              {
+                "spec": [
+                  2,
+                  3,
+                  true,
+                  "residual"
+                ],
+                "rmse": 0.03802328218138476,
+                "status": "complete",
+                "added": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                "eligible": false
+              }
+            ]
+          }
+        ],
+        "retained": false,
+        "added": []
+      }
+    },
+    "equations": {
+      "d²z1/dτ²": "-2.995631452*sin(z1)-0.06009850659*v1-0.8532171688*u",
+      "d²z2/dτ²": "-1.803725143*sin(z2)-0.04062804218*v2+0.8479555699*u"
+    },
+    "summary": "选择 2 阶连续近似，保留联合搜索的共享投影。联合模型优于独立拟合和移除 u 的对照，共享坐标有预测证据，因果作用未确定。在平滑采样和无未测外驱的假设下，积分步长减半时预测变化 0.000338，分块删除后的系数最大相对变化为 2.55%。分别扰动两个输入的初值，复验共同作用与各通道系数。"
+  },
+  "paths": {
+    "original": [
+      [
+        -0.7849780833511514,
+        0.04713754470022882
+      ],
+      [
+        -0.5241832058572913,
+        -0.10419425306926369
+      ],
+      [
+        -0.19461555060261293,
+        -0.2594386425126547
+      ],
+      [
+        0.15485453305938485,
+        -0.3983549983782967
+      ],
+      [
+        0.4703441135989486,
+        -0.5014729295988702
+      ],
+      [
+        0.7064357782428836,
+        -0.5529576596036759
+      ],
+      [
+        0.8341906861332653,
+        -0.5430646288162074
+      ],
+      [
+        0.8430274611903444,
+        -0.46971705729313556
+      ],
+      [
+        0.7335025348555038,
+        -0.3389705675115603
+      ],
+      [
+        0.5205412188030138,
+        -0.1644147952917546
+      ],
+      [
+        0.23388104897684592,
+        0.034345090292170644
+      ],
+      [
+        -0.08273266911538496,
+        0.23402405164419227
+      ],
+      [
+        -0.37885557131674624,
+        0.41059027850504803
+      ],
+      [
+        -0.6091654937116548,
+        0.5424423614488831
+      ],
+      [
+        -0.7422722657284779,
+        0.6133270815002259
+      ],
+      [
+        -0.7626840075220571,
+        0.6145026029452753
+      ],
+      [
+        -0.6586052262830961,
+        0.5458473111597529
+      ],
+      [
+        -0.45521943350639577,
+        0.4159644415200272
+      ],
+      [
+        -0.18110084131455356,
+        0.2410941930090977
+      ],
+      [
+        0.12160319480049331,
+        0.04288115603642015
+      ]
+    ],
+    "modified": [
+      [
+        -0.7817159276142222,
+        0.04166376811499095
+      ],
+      [
+        -0.5156372961999895,
+        -0.11892678129687242
+      ],
+      [
+        -0.18244700414041448,
+        -0.28228962488920095
+      ],
+      [
+        0.16465998852515434,
+        -0.42120254345768615
+      ],
+      [
+        0.47040869591530415,
+        -0.5117524172320068
+      ],
+      [
+        0.6918551532584126,
+        -0.5391214996077349
+      ],
+      [
+        0.803964423896512,
+        -0.4981408755339618
+      ],
+      [
+        0.797277032383623,
+        -0.3911209648046081
+      ],
+      [
+        0.6751567633320695,
+        -0.2269136161373659
+      ],
+      [
+        0.4549864295102155,
+        -0.022216289776851972
+      ],
+      [
+        0.17095360701007806,
+        0.19731564323301531
+      ],
+      [
+        -0.12869891106123554,
+        0.40023771455994495
+      ],
+      [
+        -0.39328986303138497,
+        0.5573052089700505
+      ],
+      [
+        -0.5828815477772611,
+        0.6485226328353791
+      ],
+      [
+        -0.6738776606174678,
+        0.6644009003143627
+      ],
+      [
+        -0.6574533690970958,
+        0.6034818458827748
+      ],
+      [
+        -0.5372560957866197,
+        0.47074658506320977
+      ],
+      [
+        -0.3302794468988267,
+        0.278829814658601
+      ],
+      [
+        -0.06905521127832298,
+        0.050228399250789146
+      ],
+      [
+        0.20096715325738296,
+        -0.18393910868362842
+      ]
+    ],
+    "ar2": [
+      [
+        -0.7859224896662936,
+        0.04498807732996536
+      ],
+      [
+        -0.531620003971629,
+        -0.1098207515769177
+      ],
+      [
+        -0.2155823374772274,
+        -0.2689287880745222
+      ],
+      [
+        0.11889203228633788,
+        -0.4112801136371786
+      ],
+      [
+        0.4270327462644261,
+        -0.5168181277093854
+      ],
+      [
+        0.668628128140407,
+        -0.5692844008118794
+      ],
+      [
+        0.8133343489433377,
+        -0.5585716168088802
+      ],
+      [
+        0.8445577039274873,
+        -0.4823011344825179
+      ],
+      [
+        0.7614082326922865,
+        -0.3463987343326205
+      ],
+      [
+        0.5784917949910079,
+        -0.16457633529436402
+      ],
+      [
+        0.32360440172145677,
+        0.043225425748267696
+      ],
+      [
+        0.03367644047815875,
+        0.25323883777280054
+      ],
+      [
+        -0.25045295731417594,
+        0.4408060701983647
+      ],
+      [
+        -0.4897007151609321,
+        0.5834698803363039
+      ],
+      [
+        -0.6520641638273739,
+        0.6638148964032073
+      ],
+      [
+        -0.7168832493070395,
+        0.6716884481347005
+      ],
+      [
+        -0.677474352995882,
+        0.6055113251525637
+      ],
+      [
+        -0.5418000235980478,
+        0.472508407979074
+      ],
+      [
+        -0.33111215975190833,
+        0.287830689558428
+      ],
+      [
+        -0.07678431685525822,
+        0.07268480536494995
+      ]
+    ],
+    "persistence": [
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ],
+      [
+        -0.9426,
+        0.1763
+      ]
+    ]
+  },
+  "rmse": {
+    "original": [
+      0.06208687571324095,
+      0.10974392918869373
+    ],
+    "modified": [
+      0.002867384309002305,
+      0.0019504296337600237
+    ],
+    "ar2": [
+      0.1249463426413672,
+      0.12038829136703919
+    ],
+    "persistence": [
+      1.0585741547005574,
+      0.43033672862073946
+    ]
+  },
+  "grade": {
+    "n": 20,
+    "scores": {
+      "original": {
+        "status": "scored",
+        "rmse": {
+          "A": 0.06208687571324095,
+          "B": 0.10974392918869373
+        },
+        "normalized": 0.17195170519586947
+      },
+      "modified": {
+        "status": "scored",
+        "rmse": {
+          "A": 0.002867384309002305,
+          "B": 0.0019504296337600237
+        },
+        "normalized": 0.0038910623445033575
+      }
+    },
+    "best": "modified",
+    "paired": {
+      "model_id": "c8de1e553497f07211629fad",
+      "columns": [
+        "A",
+        "B"
+      ],
+      "steps": 20,
+      "times": [
+        12.2,
+        12.4,
+        12.6,
+        12.8,
+        13.0,
+        13.2,
+        13.4,
+        13.6,
+        13.8,
+        14.0,
+        14.2,
+        14.4,
+        14.6,
+        14.8,
+        15.0,
+        15.2,
+        15.4,
+        15.6,
+        15.8,
+        16.0
+      ],
+      "initial": [
+        [
+          -0.9782,
+          0.2693
+        ],
+        [
+          -0.9426,
+          0.1763
+        ]
+      ],
+      "actual": [
+        [
+          -0.7822,
+          0.0437
+        ],
+        [
+          -0.5183,
+          -0.1176
+        ],
+        [
+          -0.1859,
+          -0.2808
+        ],
+        [
+          0.162,
+          -0.4177
+        ],
+        [
+          0.4681,
+          -0.5089
+        ],
+        [
+          0.6927,
+          -0.5361
+        ],
+        [
+          0.8045,
+          -0.4965
+        ],
+        [
+          0.7993,
+          -0.391
+        ],
+        [
+          0.6767,
+          -0.2305
+        ],
+        [
+          0.4565,
+          -0.023
+        ],
+        [
+          0.1731,
+          0.1969
+        ],
+        [
+          -0.1258,
+          0.3985
+        ],
+        [
+          -0.3907,
+          0.5542
+        ],
+        [
+          -0.5818,
+          0.6492
+        ],
+        [
+          -0.6775,
+          0.6651
+        ],
+        [
+          -0.6587,
+          0.6035
+        ],
+        [
+          -0.5423,
+          0.472
+        ],
+        [
+          -0.3356,
+          0.2804
+        ],
+        [
+          -0.0744,
+          0.0523
+        ],
+        [
+          0.1987,
+          -0.1843
+        ]
+      ],
+      "single": {
+        "rows": [
+          [
+            -0.7849780833511514,
+            0.04713754470022882
+          ],
+          [
+            -0.5190119729316933,
+            -0.11065378873363864
+          ],
+          [
+            -0.18667315362114445,
+            -0.2813100980091198
+          ],
+          [
+            0.16470384508074165,
+            -0.4254964255110679
+          ],
+          [
+            0.47453952553002443,
+            -0.5170621903674046
+          ],
+          [
+            0.6950463556989206,
+            -0.548128153145708
+          ],
+          [
+            0.810694795876173,
+            -0.5042086832773673
+          ],
+          [
+            0.8003657542077444,
+            -0.3986816927736035
+          ],
+          [
+            0.6816528173732482,
+            -0.23644184516316383
+          ],
+          [
+            0.45923735508116037,
+            -0.03725945418637969
+          ],
+          [
+            0.17381205889411944,
+            0.1945600930737134
+          ],
+          [
+            -0.12829283899079277,
+            0.402110663470269
+          ],
+          [
+            -0.3949474152045759,
+            0.5620254949998743
+          ],
+          [
+            -0.5859183032777286,
+            0.6532079053009654
+          ],
+          [
+            -0.6776046150189877,
+            0.6756362154593185
+          ],
+          [
+            -0.6666338071005592,
+            0.6097253503744926
+          ],
+          [
+            -0.538726696438272,
+            0.4768723678366909
+          ],
+          [
+            -0.34201047702114007,
+            0.2899455485611562
+          ],
+          [
+            -0.07693690229807437,
+            0.059756940363572375
+          ],
+          [
+            0.1962390014712647,
+            -0.17914996318020027
+          ]
+        ],
+        "status": "scored",
+        "rmse": {
+          "A": 0.0039094403979723375,
+          "B": 0.007523448193221973
+        },
+        "normalized": 0.011688140649681364
+      },
+      "single_failure": null,
+      "free": {
+        "rows": [
+          [
+            -0.7849780833511514,
+            0.04713754470022882
+          ],
+          [
+            -0.5241832058572913,
+            -0.10419425306926369
+          ],
+          [
+            -0.19461555060261293,
+            -0.2594386425126547
+          ],
+          [
+            0.15485453305938485,
+            -0.3983549983782967
+          ],
+          [
+            0.4703441135989486,
+            -0.5014729295988702
+          ],
+          [
+            0.7064357782428836,
+            -0.5529576596036759
+          ],
+          [
+            0.8341906861332653,
+            -0.5430646288162074
+          ],
+          [
+            0.8430274611903444,
+            -0.46971705729313556
+          ],
+          [
+            0.7335025348555038,
+            -0.3389705675115603
+          ],
+          [
+            0.5205412188030138,
+            -0.1644147952917546
+          ],
+          [
+            0.23388104897684592,
+            0.034345090292170644
+          ],
+          [
+            -0.08273266911538496,
+            0.23402405164419227
+          ],
+          [
+            -0.37885557131674624,
+            0.41059027850504803
+          ],
+          [
+            -0.6091654937116548,
+            0.5424423614488831
+          ],
+          [
+            -0.7422722657284779,
+            0.6133270815002259
+          ],
+          [
+            -0.7626840075220571,
+            0.6145026029452753
+          ],
+          [
+            -0.6586052262830961,
+            0.5458473111597529
+          ],
+          [
+            -0.45521943350639577,
+            0.4159644415200272
+          ],
+          [
+            -0.18110084131455356,
+            0.2410941930090977
+          ],
+          [
+            0.12160319480049331,
+            0.04288115603642015
+          ]
+        ],
+        "status": "scored",
+        "rmse": {
+          "A": 0.06208687571324095,
+          "B": 0.10974392918869373
+        },
+        "normalized": 0.17195170519586947
+      },
+      "diagnostics": {
+        "requested": 20,
+        "completed": 20,
+        "reason": null,
+        "stopped_at": null,
+        "min_abs_denominator": 0.0058776072252470155,
+        "near_singular": false,
+        "min_interval": 0.1999999999999993,
+        "max_abs_state": 0.9782,
+        "limit": 1000000000000.0
+      },
+      "persistence": {
+        "status": "scored",
+        "rmse": {
+          "A": 1.0585741547005574,
+          "B": 0.43033672862073946
+        },
+        "normalized": 1.1548315499375623
+      }
+    },
+    "operator_feedback": {
+      "id": "bef61179f25cce7c995dc5ae",
+      "op": "sin",
+      "reward": 0.9557438454941287,
+      "rows": 20,
+      "original": 0.17195170519586947,
+      "modified": 0.0038910623445033575
+    }
+  }
+}

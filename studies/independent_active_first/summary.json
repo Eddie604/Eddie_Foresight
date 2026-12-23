@@ -1,0 +1,782 @@
+{
+  "domain": {
+    "arms": {
+      "adaptive": {
+        "median": 0.0416274982694204,
+        "median_ci": [
+          0.01634990352424019,
+          0.07451390942804959
+        ],
+        "failures": 6,
+        "failure_rate_ci": [
+          0.0,
+          0.234375
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.07210279505153896
+      },
+      "random": {
+        "median": 0.06496367676329627,
+        "median_ci": [
+          0.03891432196713361,
+          0.15801844663001044
+        ],
+        "failures": 13,
+        "failure_rate_ci": [
+          0.046875,
+          0.375
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.13365357138954242
+      },
+      "coverage": {
+        "median": 0.06520357031849756,
+        "median_ci": [
+          0.033122220873470304,
+          0.15123962497748217
+        ],
+        "failures": 11,
+        "failure_rate_ci": [
+          0.046875,
+          0.328125
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.11645331115412941
+      },
+      "fixed": {
+        "median": 0.0375953186027893,
+        "median_ci": [
+          0.01505003678568347,
+          0.07639983519594182
+        ],
+        "failures": 5,
+        "failure_rate_ci": [
+          0.0,
+          0.21875
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.07040718957664698
+      },
+      "legacy": {
+        "median": 0.35107317631426904,
+        "median_ci": [
+          0.22646700978762818,
+          0.6760043362558744
+        ],
+        "failures": 48,
+        "failure_rate_ci": [
+          0.546875,
+          0.921875
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.45905580804816926
+      }
+    },
+    "comparisons": {
+      "adaptive vs random": {
+        "wins": 56,
+        "ties": 6,
+        "losses": 2,
+        "net_win_rate_ci": [
+          0.71875,
+          0.953125
+        ],
+        "capped_mean_difference": -0.06155077633800346,
+        "capped_mean_difference_ci": [
+          -0.09905653543777566,
+          -0.031216270793101263
+        ],
+        "median_difference_ci": [
+          -0.08797103868973155,
+          -0.01436147386711336
+        ]
+      },
+      "adaptive vs coverage": {
+        "wins": 52,
+        "ties": 9,
+        "losses": 3,
+        "net_win_rate_ci": [
+          0.609375,
+          0.90625
+        ],
+        "capped_mean_difference": -0.04435051610259045,
+        "capped_mean_difference_ci": [
+          -0.07249137687014534,
+          -0.021137774743051396
+        ],
+        "median_difference_ci": [
+          -0.0788242004575196,
+          -0.011801183110960838
+        ]
+      },
+      "adaptive vs fixed": {
+        "wins": 6,
+        "ties": 52,
+        "losses": 6,
+        "net_win_rate_ci": [
+          -0.078125,
+          0.078125
+        ],
+        "capped_mean_difference": 0.0016956054748919927,
+        "capped_mean_difference_ci": [
+          0.00022787398796287887,
+          0.003433087788839346
+        ],
+        "median_difference_ci": [
+          -0.004505550390496778,
+          0.006429494509361866
+        ]
+      },
+      "adaptive vs legacy": {
+        "wins": 62,
+        "ties": 2,
+        "losses": 0,
+        "net_win_rate_ci": [
+          0.90625,
+          1.0
+        ],
+        "capped_mean_difference": -0.3869530129966302,
+        "capped_mean_difference_ci": [
+          -0.5082867805457348,
+          -0.27142006748845166
+        ],
+        "median_difference_ci": [
+          -0.6018432567150075,
+          -0.1986506599257781
+        ]
+      },
+      "random vs coverage": {
+        "wins": 21,
+        "ties": 17,
+        "losses": 26,
+        "net_win_rate_ci": [
+          -0.296875,
+          0.140625
+        ],
+        "capped_mean_difference": 0.017200260235413004,
+        "capped_mean_difference_ci": [
+          0.0017181761074271445,
+          0.036108683989805594
+        ],
+        "median_difference_ci": [
+          -0.018527922312589776,
+          0.04341769135677705
+        ]
+      },
+      "random vs fixed": {
+        "wins": 2,
+        "ties": 6,
+        "losses": 56,
+        "net_win_rate_ci": [
+          -0.953125,
+          -0.71875
+        ],
+        "capped_mean_difference": 0.06324638181289545,
+        "capped_mean_difference_ci": [
+          0.03245393148465778,
+          0.1010017015250247
+        ],
+        "median_difference_ci": [
+          0.013708165523115684,
+          0.0867700552471139
+        ]
+      },
+      "random vs legacy": {
+        "wins": 61,
+        "ties": 3,
+        "losses": 0,
+        "net_win_rate_ci": [
+          0.859375,
+          1.0
+        ],
+        "capped_mean_difference": -0.32540223665862683,
+        "capped_mean_difference_ci": [
+          -0.41836374890612604,
+          -0.23320727214106113
+        ],
+        "median_difference_ci": [
+          -0.5231232933705625,
+          -0.17623778216150043
+        ]
+      },
+      "coverage vs fixed": {
+        "wins": 2,
+        "ties": 7,
+        "losses": 55,
+        "net_win_rate_ci": [
+          -0.953125,
+          -0.671875
+        ],
+        "capped_mean_difference": 0.046046121577482446,
+        "capped_mean_difference_ci": [
+          0.022630502916662607,
+          0.07429035542235199
+        ],
+        "median_difference_ci": [
+          0.011585904053755858,
+          0.07773992390331232
+        ]
+      },
+      "coverage vs legacy": {
+        "wins": 62,
+        "ties": 2,
+        "losses": 0,
+        "net_win_rate_ci": [
+          0.90625,
+          1.0
+        ],
+        "capped_mean_difference": -0.34260249689403977,
+        "capped_mean_difference_ci": [
+          -0.4467840094169856,
+          -0.24284293435902726
+        ],
+        "median_difference_ci": [
+          -0.5324215637518701,
+          -0.18102872204249493
+        ]
+      },
+      "fixed vs legacy": {
+        "wins": 62,
+        "ties": 2,
+        "losses": 0,
+        "net_win_rate_ci": [
+          0.90625,
+          1.0
+        ],
+        "capped_mean_difference": -0.38864861847152227,
+        "capped_mean_difference_ci": [
+          -0.510467520416216,
+          -0.2726205748128352
+        ],
+        "median_difference_ci": [
+          -0.6017404236034345,
+          -0.19865005744086842
+        ]
+      }
+    },
+    "family_medians": {
+      "divider": {
+        "adaptive": 0.010929221280273252,
+        "random": 0.027195026499997825,
+        "coverage": 0.02475174764929291,
+        "fixed": 0.010330673142258752,
+        "legacy": 0.25622477702350643
+      },
+      "binding": {
+        "adaptive": 0.014919465721424198,
+        "random": 0.03029659998191528,
+        "coverage": 0.02344010701544351,
+        "fixed": 0.01462019680506424,
+        "legacy": 0.23358720763527696
+      },
+      "resonator": {
+        "adaptive": 0.11930260852531421,
+        "random": 0.14068462032045376,
+        "coverage": 0.19723021051367076,
+        "fixed": 0.12211926877486493,
+        "legacy": 0.5968675234017334
+      },
+      "pipe": {
+        "adaptive": 0.03230441491899305,
+        "random": 0.04538655453971747,
+        "coverage": 0.05154419588973545,
+        "fixed": 0.03290670690805002,
+        "legacy": 0.14847350889911592
+      },
+      "interferometer": {
+        "adaptive": 0.05868161842016724,
+        "random": 0.28532301443692176,
+        "coverage": 0.17138804075631314,
+        "fixed": 0.060701675502796315,
+        "legacy": 0.9741628354847995
+      },
+      "flight": {
+        "adaptive": 0.0025364251519596308,
+        "random": 0.003339303059422971,
+        "coverage": 0.0047651078669394935,
+        "fixed": 0.002588388260887924,
+        "legacy": 0.3147740330219926
+      },
+      "limiter": {
+        "adaptive": 0.04196341867020292,
+        "random": 0.11376580529207377,
+        "coverage": 0.06832030869890005,
+        "fixed": 0.04141483455684427,
+        "legacy": 0.3577454438424723
+      },
+      "parallel": {
+        "adaptive": 0.013821498175065294,
+        "random": 0.03927776986552495,
+        "coverage": 0.027345190746280685,
+        "fixed": 0.012177215346499057,
+        "legacy": 0.14011567767328068
+      },
+      "deadbands": {
+        "adaptive": 0.05498480178355813,
+        "random": 0.06965247183836856,
+        "coverage": 0.07229819512915116,
+        "fixed": 0.06123095131774805,
+        "legacy": 0.4279328996224573
+      },
+      "heterogeneous": {
+        "adaptive": 0.1449083710794707,
+        "random": 0.2330328472601864,
+        "coverage": 0.23590202392779636,
+        "fixed": 0.12757644827544515,
+        "legacy": 0.898001813995335
+      },
+      "hotspots": {
+        "adaptive": 0.1338993379744998,
+        "random": 0.2426346182771062,
+        "coverage": 0.16298497326669228,
+        "fixed": 0.13246598432634304,
+        "legacy": 0.8223220271200244
+      },
+      "chirp": {
+        "adaptive": 0.3081220435585136,
+        "random": 0.5257326076764942,
+        "coverage": 0.5136903480800676,
+        "fixed": 0.30893846506012296,
+        "legacy": 1.1019225676424367
+      },
+      "soft_extrema": {
+        "adaptive": 0.0048902103436941685,
+        "random": 0.009705651192624176,
+        "coverage": 0.009241028955378153,
+        "fixed": 0.004673893399291263,
+        "legacy": 0.012515578400501352
+      },
+      "folds": {
+        "adaptive": 0.07932330854266105,
+        "random": 0.1525872201800633,
+        "coverage": 0.16363182046436103,
+        "fixed": 0.08017731796917736,
+        "legacy": 0.6744949557863509
+      },
+      "ridge": {
+        "adaptive": 0.011773710848609089,
+        "random": 0.02578432188306027,
+        "coverage": 0.03381354384683484,
+        "fixed": 0.010798578644359291,
+        "legacy": 0.1737966020595757
+      },
+      "transient": {
+        "adaptive": 0.017844245141711727,
+        "random": 0.05239403341044395,
+        "coverage": 0.04409751385062386,
+        "fixed": 0.017608481527764976,
+        "legacy": 0.3747325869829763
+      }
+    }
+  },
+  "outer": {
+    "arms": {
+      "adaptive": {
+        "median": 0.15088573732502258,
+        "median_ci": [
+          0.08263843961074528,
+          0.5367270980772398
+        ],
+        "failures": 29,
+        "failure_rate_ci": [
+          0.203125,
+          0.703125
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.3597481822306679
+      },
+      "random": {
+        "median": 0.35175609146862963,
+        "median_ci": [
+          0.175757262749838,
+          0.6535509845111132
+        ],
+        "failures": 39,
+        "failure_rate_ci": [
+          0.40625,
+          0.8125
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.45759980478875034
+      },
+      "coverage": {
+        "median": 0.254285219882067,
+        "median_ci": [
+          0.17267662901600617,
+          0.7212408318367681
+        ],
+        "failures": 41,
+        "failure_rate_ci": [
+          0.421875,
+          0.84375
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.44571315086200725
+      },
+      "fixed": {
+        "median": 0.15426970780923782,
+        "median_ci": [
+          0.07903498147202459,
+          0.5616381858603683
+        ],
+        "failures": 30,
+        "failure_rate_ci": [
+          0.25,
+          0.703125
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.3477861403691077
+      },
+      "legacy": {
+        "median": 0.9201943453347728,
+        "median_ci": [
+          0.5454846640738664,
+          1.771375067110887
+        ],
+        "failures": 60,
+        "failure_rate_ci": [
+          0.8125,
+          1.0
+        ],
+        "invalid": 0,
+        "queries": [
+          40,
+          40
+        ],
+        "capped_mean": 0.7395048338170815
+      }
+    },
+    "comparisons": {
+      "adaptive vs random": {
+        "wins": 49,
+        "ties": 5,
+        "losses": 10,
+        "net_win_rate_ci": [
+          0.34375,
+          0.828125
+        ],
+        "capped_mean_difference": -0.09785162255808239,
+        "capped_mean_difference_ci": [
+          -0.15670930932955562,
+          -0.04237594270178309
+        ],
+        "median_difference_ci": [
+          -0.36023914724884093,
+          -0.07515129353242594
+        ]
+      },
+      "adaptive vs coverage": {
+        "wins": 53,
+        "ties": 1,
+        "losses": 10,
+        "net_win_rate_ci": [
+          0.4375,
+          0.875
+        ],
+        "capped_mean_difference": -0.08596496863133936,
+        "capped_mean_difference_ci": [
+          -0.1401040498915499,
+          -0.03816056667445809
+        ],
+        "median_difference_ci": [
+          -0.3269409962253095,
+          -0.03023839788138105
+        ]
+      },
+      "adaptive vs fixed": {
+        "wins": 18,
+        "ties": 16,
+        "losses": 30,
+        "net_win_rate_ci": [
+          -0.375,
+          0.0
+        ],
+        "capped_mean_difference": 0.011962041861560215,
+        "capped_mean_difference_ci": [
+          -0.004680895003870461,
+          0.03129193839713696
+        ],
+        "median_difference_ci": [
+          -0.06591986601397565,
+          0.04996306763510239
+        ]
+      },
+      "adaptive vs legacy": {
+        "wins": 60,
+        "ties": 1,
+        "losses": 3,
+        "net_win_rate_ci": [
+          0.71875,
+          1.0
+        ],
+        "capped_mean_difference": -0.3797566515864136,
+        "capped_mean_difference_ci": [
+          -0.4954848149760378,
+          -0.25897613352813925
+        ],
+        "median_difference_ci": [
+          -1.2921890033865393,
+          -0.4528274529380014
+        ]
+      },
+      "random vs coverage": {
+        "wins": 30,
+        "ties": 1,
+        "losses": 33,
+        "net_win_rate_ci": [
+          -0.265625,
+          0.15625
+        ],
+        "capped_mean_difference": 0.011886653926743047,
+        "capped_mean_difference_ci": [
+          -0.025231809539348754,
+          0.05437602784182538
+        ],
+        "median_difference_ci": [
+          -0.08412640139274774,
+          0.240784879036346
+        ]
+      },
+      "random vs fixed": {
+        "wins": 6,
+        "ties": 2,
+        "losses": 56,
+        "net_win_rate_ci": [
+          -0.953125,
+          -0.578125
+        ],
+        "capped_mean_difference": 0.1098136644196426,
+        "capped_mean_difference_ci": [
+          0.063261239961862,
+          0.16363402002684768
+        ],
+        "median_difference_ci": [
+          0.05994138661228532,
+          0.3663251968054261
+        ]
+      },
+      "random vs legacy": {
+        "wins": 57,
+        "ties": 1,
+        "losses": 6,
+        "net_win_rate_ci": [
+          0.59375,
+          0.96875
+        ],
+        "capped_mean_difference": -0.28190502902833126,
+        "capped_mean_difference_ci": [
+          -0.37371098946841896,
+          -0.18541502530919068
+        ],
+        "median_difference_ci": [
+          -1.1464559786515305,
+          -0.3524271682544054
+        ]
+      },
+      "coverage vs fixed": {
+        "wins": 7,
+        "ties": 2,
+        "losses": 55,
+        "net_win_rate_ci": [
+          -0.9375,
+          -0.515625
+        ],
+        "capped_mean_difference": 0.09792701049289956,
+        "capped_mean_difference_ci": [
+          0.05318049305801649,
+          0.14941829665105233
+        ],
+        "median_difference_ci": [
+          0.041121213383235156,
+          0.3128207196652346
+        ]
+      },
+      "coverage vs legacy": {
+        "wins": 60,
+        "ties": 0,
+        "losses": 4,
+        "net_win_rate_ci": [
+          0.71875,
+          1.0
+        ],
+        "capped_mean_difference": -0.2937916829550743,
+        "capped_mean_difference_ci": [
+          -0.3953955601363798,
+          -0.1908694027852788
+        ],
+        "median_difference_ci": [
+          -1.0811788446831987,
+          -0.35658124902929367
+        ]
+      },
+      "fixed vs legacy": {
+        "wins": 61,
+        "ties": 0,
+        "losses": 3,
+        "net_win_rate_ci": [
+          0.75,
+          1.0
+        ],
+        "capped_mean_difference": -0.39171869344797383,
+        "capped_mean_difference_ci": [
+          -0.5029986012165688,
+          -0.2765022148752956
+        ],
+        "median_difference_ci": [
+          -1.2829415126803703,
+          -0.45776141653236563
+        ]
+      }
+    },
+    "family_medians": {
+      "divider": {
+        "adaptive": 0.05974389036292601,
+        "random": 0.1400016220865436,
+        "coverage": 0.13717434954269875,
+        "fixed": 0.058436132991342885,
+        "legacy": 0.5469428948426405
+      },
+      "binding": {
+        "adaptive": 0.09278225276755607,
+        "random": 0.12991617730630015,
+        "coverage": 0.16101057460025434,
+        "fixed": 0.07493738697334566,
+        "legacy": 0.5651241860114595
+      },
+      "resonator": {
+        "adaptive": 0.5185051099920868,
+        "random": 0.58049331070458,
+        "coverage": 0.7552679778161624,
+        "fixed": 0.5056829143817025,
+        "legacy": 3.3628798657326997
+      },
+      "pipe": {
+        "adaptive": 0.06517839869792041,
+        "random": 0.1689549298204911,
+        "coverage": 0.14539882458922931,
+        "fixed": 0.06645386830297026,
+        "legacy": 0.375021816701625
+      },
+      "interferometer": {
+        "adaptive": 1.014479610010972,
+        "random": 1.151191543681949,
+        "coverage": 1.365879879426411,
+        "fixed": 1.0130361417045783,
+        "legacy": 2.151450297577055
+      },
+      "flight": {
+        "adaptive": 0.015570992881514577,
+        "random": 0.028788978313146855,
+        "coverage": 0.040247707532004386,
+        "fixed": 0.017745177288085234,
+        "legacy": 0.4907047553330688
+      },
+      "limiter": {
+        "adaptive": 0.16412781908261034,
+        "random": 0.5193132536453477,
+        "coverage": 0.24198199036471285,
+        "fixed": 0.16607993367302987,
+        "legacy": 0.9996609088130443
+      },
+      "parallel": {
+        "adaptive": 0.1134175764714624,
+        "random": 0.19311828958208466,
+        "coverage": 0.1979179564106373,
+        "fixed": 0.10058974148434173,
+        "legacy": 0.5315914469460007
+      },
+      "deadbands": {
+        "adaptive": 0.33361156920890717,
+        "random": 0.3653902999389229,
+        "coverage": 0.2862383225616028,
+        "fixed": 0.38580232355092103,
+        "legacy": 0.9766702583471835
+      },
+      "heterogeneous": {
+        "adaptive": 1.156555668225589,
+        "random": 0.830350467719134,
+        "coverage": 0.7875484248042453,
+        "fixed": 0.8687291476547385,
+        "legacy": 2.6548121430743845
+      },
+      "hotspots": {
+        "adaptive": 0.7449870479803615,
+        "random": 1.1793250666883464,
+        "coverage": 0.9721609721188285,
+        "fixed": 0.7901273779503912,
+        "legacy": 14.662844195728836
+      },
+      "chirp": {
+        "adaptive": 2.066883393422588,
+        "random": 1.8046313908061757,
+        "coverage": 1.7297806626928285,
+        "fixed": 1.9371032700777842,
+        "legacy": 2.5942585028826213
+      },
+      "soft_extrema": {
+        "adaptive": 0.032873282962301784,
+        "random": 0.05150901258109006,
+        "coverage": 0.04290199870134764,
+        "fixed": 0.01886079340322085,
+        "legacy": 0.0281238743824853
+      },
+      "folds": {
+        "adaptive": 0.34863105307444264,
+        "random": 0.6722758738314237,
+        "coverage": 0.7340698773516923,
+        "fixed": 0.36547907824517994,
+        "legacy": 1.7327869827185503
+      },
+      "ridge": {
+        "adaptive": 0.08445986813828177,
+        "random": 0.15271971754364488,
+        "coverage": 0.1720925567155284,
+        "fixed": 0.08121561118903926,
+        "legacy": 0.5298053075699365
+      },
+      "transient": {
+        "adaptive": 0.12158063774010866,
+        "random": 0.23053342419603656,
+        "coverage": 0.24053377584085686,
+        "fixed": 0.12105907839503316,
+        "legacy": 0.8014219920052547
+      }
+    }
+  }
+}
