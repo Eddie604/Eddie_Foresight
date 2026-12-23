@@ -1,17 +1,21 @@
 """Plan from the current goal and execute against the exact objects of a prior turn."""
 
-import re
+from .cost import timed
+from . import validation, stress
 import numpy as np
 from . import goal_model, projection, shared_dynamics
 from .records import fingerprint
 
 FAILURES = (ValueError, ArithmeticError, np.linalg.LinAlgError)
 TASKS = {
+    "paired": "核对同一离散程序的单步与自由递推",
+    "stress": "改变初值和分母，检验删项或替换后的稳定性",
     "load": "读取已保存模型和初值",
     "forecast": "同步递推原公式",
     "stability": "检查分母、定义域和数值上限",
     "construct": "学习共享坐标和连续方程",
     "alternative": "从相同初值推演修正模型",
+    "experiment": "试算可区分候选的补测条件",
     "compare": "隔离历史末段做对照",
     "check": "逐项核对结果",
 }
@@ -63,7 +67,7 @@ def execute(table, state, intent, message):
     tools = goal_model.schedule(intent)
     h = intent["horizon"]
     if not h and "compare" in tools:
-        h = max(2, len(table.data) // 5)
+        h = min(128, max(2, len(table.data) // 5))
     ev = dict(plan=tools, interpretation=intent, checks={}, model_id=state["model_id"])
     errors = {}
     checks = ev["checks"]
@@ -72,12 +76,32 @@ def execute(table, state, intent, message):
     t, x = projection.coordinates(table, state)
     names = state["names"]
     intervals = None
-    revised = intent.get("version") == "modified"
+    source_key = intent.get("version", "original")
+    revised = source_key == "modified"
+    repaired = source_key == "repaired"
+    if (
+        (revised and "continuous" not in state)
+        or (repaired and "repaired" not in state)
+        or source_key == "neither"
+    ):
+        checks["load"] = False
+        return _output(
+            ev,
+            [
+                "没有通过复核或已保存的指定版本，未替换为其他公式。可先对原式做稳定性或连续模型检验。"
+            ],
+            [],
+            table,
+        )
     if intent.get("issue"):
         ev["checks"]["request"] = False
         return _output(ev, [intent["issue"]], [], table)
     missing = [s for s in names if s not in state["programs"]]
-    if missing and "forecast" in tools and not revised:
+    if (
+        missing
+        and set(tools).intersection(("forecast", "stress", "paired"))
+        and not revised
+    ):
         checks["load"] = False
         return _output(
             ev,
@@ -103,29 +127,37 @@ def execute(table, state, intent, message):
                     raise ValueError("原始公式版本校验失败。")
                 dt = float(intent["interval"] or (t[-1] - t[-2]))
                 if h:
-                    intervals = [float(t[-1] - t[-2])] + [dt] * h
+                    intervals = [float(t[-1] - t[-2])] + (
+                        intent.get("intervals") or [dt] * h
+                    )
                     ev["interval_source"] = (
                         "用户指定" if intent["interval"] else "末两行的时间差"
                     )
+                if intent.get("intervals"):
+                    ev["interval_source"] = "指定的非均匀间隔"
                 checks[name] = True
             elif name == "forecast":
                 if intervals is None:
                     raise ValueError("未确定采样间隔。")
                 f = projection.project(
-                    state, x[-2:], intervals, t[-1], modified=revised
+                    state, x[-2:], intervals, t[-1], modified=revised, repaired=repaired
                 )
                 ev["forecast"] = f
                 checks[name] = _verified(
                     f,
                     h,
                     names,
-                    fingerprint(state["continuous"]) if revised else state["model_id"],
+                    fingerprint(state["continuous"])
+                    if revised
+                    else fingerprint(state["repaired"])
+                    if repaired
+                    else state["model_id"],
                 )
                 checks["initial"] = bool(np.array_equal(f["initial"], x[-2:]))
                 checks["times"] = len(f["times"]) == h and bool(
                     np.allclose(
                         f["times"],
-                        t[-1] + np.arange(1, h + 1) * dt,
+                        t[-1] + np.cumsum(intervals[1:]),
                         rtol=1.0e-10,
                         atol=1.0e-12,
                     )
@@ -134,10 +166,15 @@ def execute(table, state, intent, message):
                     len(row) == len(names) for row in f["rows"]
                 )
                 state["horizon"] = h
-                state["pending"] = {"modified" if revised else "original": f}
-                source = "修正模型" if revised else "原公式"
+                state["pending"] = {source_key: f}
+                source = (
+                    "连续模型" if revised else "修复离散式" if repaired else "原公式"
+                )
+                grid = (
+                    "给定的各段间隔" if intent.get("intervals") else f"{dt:.9g} 的间隔"
+                )
                 lines.append(
-                    f"{source}只读取末两行状态，按 {dt:.9g} 的间隔（{ev['interval_source']}）联合推进，完成 {len(f['rows'])}/{h} 步。以下数值是预测，未来实测尚未提供。"
+                    f"{source}只读取末两行状态，按 {grid}（{ev['interval_source']}）联合推进，完成 {len(f['rows'])}/{h} 步。以下数值是预测，未来实测尚未提供。"
                 )
                 if not checks[name]:
                     lines.append("推演中止。" + str(f["diagnostics"].get("reason")))
@@ -172,13 +209,44 @@ def execute(table, state, intent, message):
                 checks[name] = bool(
                     diag and diag["completed"] == len(ev["forecast"]["rows"])
                 )
+            elif name == "paired":
+                pair = validation.history(table, state, h)
+                if pair is None:
+                    raise ValueError(
+                        "没有保存原模型的独立留出边界，不能把已见数据当作验证集。"
+                    )
+                ev["paired"] = pair
+                checks[name] = pair["model_id"] == state["model_id"] and all(
+                    pair[k]["status"] == "scored" for k in ("single", "free")
+                )
+                lines.append(_paired_text(pair, "原留出段"))
+            elif name == "stress":
+                audit = timed("stress", stress.audit, state["programs"], t, x, names, h)
+                ev["stress"] = audit
+                checks[name] = bool(audit["tests"])
+                lines.append(audit["summary"])
+                if audit["candidate"] is not None:
+                    state["repaired"] = audit["candidate"]
+                    if "forecast" in ev:
+                        repaired_f = projection.project(
+                            state, x[-2:], intervals, t[-1], repaired=True
+                        )
+                        ev["repair_projection"] = repaired_f
+                        state["pending"]["repaired"] = repaired_f
+                        checks["repair_projection"] = _verified(
+                            repaired_f, h, names, fingerprint(state["repaired"])
+                        )
             elif name == "construct":
                 if "continuous" not in state:
-                    state["continuous"] = shared_dynamics.discover(t, x, names)
+                    state["continuous"] = timed(
+                        "construction", shared_dynamics.discover, t, x, names
+                    )
                 c = state["continuous"]
                 ev["continuous"] = c
                 obj = c["object"]
-                lines.append(obj["expression"] + "。" + obj["interpretation"])
+                lines.append(
+                    obj["expression"] + "。" + c.get("summary", obj["interpretation"])
+                )
                 lines.append(
                     "，".join(f"{k} = {v}" for k, v in obj["coordinates"].items())
                     + "。"
@@ -197,6 +265,14 @@ def execute(table, state, intent, message):
                     alt, h, names, fingerprint(state["continuous"])
                 )
                 lines.append(f"连续候选从同样的两行初值推演了 {len(alt['rows'])} 步。")
+            elif name == "experiment":
+                from .experiment_design import discriminate
+
+                if "alternative" not in ev:
+                    raise ValueError("缺少对照模型。")
+                ev["experiment"] = discriminate(state, t, x, h)
+                lines.append(ev["experiment"]["summary"])
+                checks[name] = True
             elif name == "compare":
                 report = projection.compare(table, state, h)
                 ev["comparison"] = report
@@ -262,6 +338,11 @@ def capture(table, result, previous=None):
         time=ev["time"],
         temporal=temporal,
         programs=programs,
+        holdout_start=len(table.data)
+        - min(v["split"][-1] for v in ev["models"].values())
+        if temporal
+        else None,
+        fit_rows=len(table.data),
         model_id=fingerprint(programs),
         library=ev["generated_programs"],
         **(
@@ -301,37 +382,41 @@ def follow(desk, previous, message, intent):
             state = {**state["dynamics"], "trace": state["trace"]}
         else:
             return None
-    goal_model.extend(intent, desk.planner, message, state)
-    # A new forecast can reuse the accepted revision without rerunning discovery.
-    selected = re.search(
-        r"(?:使用|用|沿用|采用|选|调用|use)\s*(改进|修改|重构|修正|连续|新模型|推荐|较好|更好|优胜|revised|modified|better)",
-        message,
-        re.I,
-    )
+    operation = intent["operation"]
+    # The clause model resolves object references. Do not expand a pure reuse
+    # or a retrospective check into an expensive model search.
+    selected = operation["version"]
     if (
-        selected
+        selected in {"modified", "recommended", "repaired"}
         and intent["horizon"]
-        and "continuous" in state
         and intent["scores"]["compare"] < 0.95
     ):
         preferred = (
-            state.get("preferred", "original")
-            if re.search("推荐|较好|更好|优胜|better", selected[1], re.I)
-            else "modified"
+            state.get("preferred", "neither") if selected == "recommended" else selected
         )
-        intent.update(version=preferred, actions=["forecast", "stability"])
+        intent.update(version=preferred, actions=["forecast"])
+    elif set(intent["actions"]) not in ({"forecast"}, {"paired"}, {"stress"}):
+        goal_model.extend(intent, desk.planner, message, state)
     result = execute(table, state, intent, message)
     return commit(desk, table, state, result, parent)
 
 
+def _paired_text(pair, scope):
+    return f"同一版离散公式在{scope}的 {pair['steps']} 步均方根误差，单步输入实测为 {_errors(pair['single'])}，只从起点自由递推为 {_errors(pair['free'])}。"
+
+
 def validation_reply(validation, state, n):
-    labels = {"original": "原公式", "modified": "修正模型"}
+    labels = {"original": "原公式", "modified": "修正模型", "repaired": "修复离散式"}
     lines = [
         f"新实测与上一轮的 {validation['n']} 个未来时刻对齐。按当时冻结的数值核对，均方根误差如下。"
     ]
     for k, score in validation["scores"].items():
         lines.append(labels[k] + "  " + _errors(score))
-    if len(validation["scores"]) > 1:
+    if "paired" in validation:
+        lines.append(_paired_text(validation["paired"], "新实测段"))
+    if len(validation["scores"]) > 1 and all(
+        s["status"] == "scored" for s in validation["scores"].values()
+    ):
         lines.append(
             "本段实测归一化误差较低的是"
             + labels[validation["best"]]

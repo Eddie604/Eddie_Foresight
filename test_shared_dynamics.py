@@ -58,3 +58,51 @@ class TestSharedDynamics(unittest.TestCase):
         self.assertEqual(len(trace["rows"]), 1)
         self.assertEqual(trace["diagnostics"]["stopped_at"], 2)
         self.assertTrue(trace["diagnostics"]["reason"])
+
+    def test_generated_state_velocity_feature_and_real_ablation(self):
+        from scipy.integrate import solve_ivp
+
+        def motion(t, state):
+            x, y, v, w = state
+            common = (0.4 * x - 0.2 * y) * w
+            return [v, w, -x - 0.1 * v + common, -1.6 * y - 0.2 * w - common]
+
+        t = np.arange(111) * 0.097
+        x = (
+            solve_ivp(
+                motion,
+                [0, t[-1]],
+                [0.8, -1.0, 0.2, 0.4],
+                t_eval=t,
+                rtol=1e-10,
+                atol=1e-11,
+            )
+            .y[:2]
+            .T
+        )
+        model = discover(t[:93], x[:93], ["A", "B"])
+        diag = model["diagnostics"]
+        search = diag["residual_search"]
+        self.assertTrue(search["retained"])
+        self.assertTrue(model["object"]["supported"])
+        self.assertIn("v2", model["object"]["expression"])
+        self.assertLess(diag["validation_rmse"], diag["muted_validation_rmse"])
+        self.assertLess(
+            diag["validation_rmse"], search["attempts"][1]["linear_refit_rmse"]
+        )
+        self.assertGreater(diag["limits"]["blocks"], 0)
+        self.assertIsNotNone(diag["limits"]["half_integration_step_delta"])
+        p = simulate(
+            json.loads(json.dumps(model, allow_nan=False)), x[91:93], np.diff(t[91:])
+        )
+        self.assertLess(np.sqrt(np.mean((p["rows"] - x[93:]) ** 2)), 1e-3)
+
+    def test_unsupported_expansion_and_sparse_data(self):
+        model = discover(self.t[:12], np.ones((12, 2)), ["A", "B"])
+        limits = model["diagnostics"]["limits"]
+        self.assertFalse(limits["full_column_rank"])
+        self.assertFalse(model["diagnostics"]["residual_search"]["retained"])
+        self.assertTrue(limits["suggestions"])
+        self.assertIn("样本不足", model["summary"])
+        self.assertIsNone(limits["coefficient_relative_change"])
+        json.dumps(model, allow_nan=False)

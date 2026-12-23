@@ -6,6 +6,7 @@ import { RinkoEmblem } from '../emblem/RinkoEmblem';
 import { useTheme } from '../../context/ThemeContext';
 
 const labels: Record<string, string> = {
+  paired: '同式逐步核验', stress: '压力测试与回滚', experiment: '区分实验', repair_projection: '修复离散式', phases_ms: '各阶段耗时 (ms)', cpu_ms: '进程 CPU (ms)',
   projection: '递推实验', forecast: '原公式推演', alternative: '重构模型推演', continuous: '连续模型',
   plan: '研究计划', checks: '完成核验', interpretation: '语义与参数', comparison: '隔离回测', lineage: '版本来源',
   trace: '研究记录', diagnostics: '数值诊断', prospective_validation: '新实测核验', failures: '未完成项',
@@ -30,21 +31,57 @@ type PathResult = { source: string; columns: string[]; times: number[]; rows: nu
 function Projection({ reply }: { reply: ResearchReply }) {
   const data = reply.evidence?.forecast as PathResult | undefined;
   const other = reply.evidence?.alternative as PathResult | undefined;
+  const repaired = reply.evidence?.repair_projection as PathResult | undefined;
   if (!data?.rows?.length) return null;
   return (
     <details className="mt-3 text-[13px]">
-      <summary className="cursor-pointer font-medium text-[var(--accent)]">预测表 · {data.rows.length} 步{other ? ' · 两种模型' : ''}</summary>
+      <summary className="cursor-pointer font-medium text-[var(--accent)]">预测表 · {data.rows.length} 步{other ? ' · 含连续候选' : ''}{repaired ? ' · 含修复版' : ''}</summary>
       <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-[var(--border-subtle)]">
         <table className="w-full whitespace-nowrap text-right font-mono text-xs" aria-label="联合递推结果">
           <thead className="sticky top-0 bg-[var(--bg-surface)]"><tr>
             <th className="p-2">时间</th>
-            {data.columns.map(k => <th className="p-2" key={k}>{k} · {data.source === 'continuous' ? '重构' : '原式'}</th>)}
+            {data.columns.map(k => <th className="p-2" key={k}>{k} · {data.source === 'continuous' ? '重构' : data.source === 'repaired' ? '修复' : '原式'}</th>)}
             {other?.columns.map(k => <th className="p-2" key={'alt-' + k}>{k} · 重构</th>)}
+            {repaired?.columns.map(k => <th className="p-2" key={'repair-' + k}>{k} · 修复</th>)}
           </tr></thead>
           <tbody>{data.rows.map((row, i) => <tr className="border-t border-[var(--border-subtle)]" key={i}>
             <td className="p-2">{Number(data.times[i].toPrecision(10))}</td>
             {row.map((n, j) => <td className="p-2" key={j}>{Number(n.toPrecision(10))}</td>)}
             {other?.columns.map((k, j) => <td className="p-2" key={'alt-' + k}>{other.rows[i] ? Number(other.rows[i][j].toPrecision(10)) : '—'}</td>)}
+            {repaired?.columns.map((k, j) => <td className="p-2" key={'repair-' + k}>{repaired.rows[i] ? Number(repaired.rows[i][j].toPrecision(10)) : '—'}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+type PairedData = {
+  times: number[]; columns: string[]; actual: number[][];
+  single: { rows: number[][] }; free: { rows: number[][] };
+};
+
+function Paired({ reply }: { reply: ResearchReply }) {
+  const scored = reply.evidence?.prospective_validation as { paired?: PairedData } | undefined;
+  const data = (scored?.paired ?? reply.evidence?.paired) as PairedData | undefined;
+  if (!data?.actual?.length) return null;
+  const paths = [data.actual, data.single.rows, data.free.rows];
+  return (
+    <details className="mt-3 text-[13px]">
+      <summary className="cursor-pointer font-medium text-[var(--accent)]">
+        同一公式逐步核验 · {scored ? '新实测' : '历史留出'} {data.times.length} 步
+      </summary>
+      <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-[var(--border-subtle)]">
+        <table className="w-full whitespace-nowrap text-right font-mono text-xs" aria-label="单步与自由递推核验">
+          <thead className="sticky top-0 bg-[var(--bg-surface)]"><tr>
+            <th className="p-2">时间</th>
+            {['实测','单步','自由递推'].flatMap(label => data.columns.map(k =>
+              <th key={label+k} className="p-2">{k} · {label}</th>))}
+          </tr></thead>
+          <tbody>{data.times.map((t,i) => <tr key={i} className="border-t border-[var(--border-subtle)]">
+            <td className="p-2">{Number(t.toPrecision(10))}</td>
+            {paths.flatMap((path,j) => data.columns.map((k,m) =>
+              <td className="p-2" key={j+'-'+k}>{path[i] ? Number(path[i][m].toPrecision(10)) : '—'}</td>))}
           </tr>)}</tbody>
         </table>
       </div>
@@ -61,7 +98,7 @@ const Evidence: React.FC<{ reply: ResearchReply }> = ({ reply }) => {
       <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 hover:text-[var(--accent)]">
         <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
         过程与证据
-        {reply.metrics?.elapsed_ms != null && <span className="ml-1 font-mono text-xs text-[var(--text-muted)]">{display(reply.metrics.elapsed_ms)} ms</span>}
+        {reply.metrics?.elapsed_ms != null && <span className="ml-1 font-mono text-xs text-[var(--text-muted)]">后端 {display(reply.metrics.elapsed_ms)} ms</span>}
       </summary>
       <div className="mt-2 space-y-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
         {steps.length > 0 && (
@@ -117,6 +154,7 @@ export const ResearchThread: React.FC = () => {
               <div className="mt-2">
                 <p className="whitespace-pre-wrap text-[15px] leading-[1.85]">{reply.answer}</p>
                 <Projection reply={reply} />
+                <Paired reply={reply} />
                 <Evidence reply={reply} />
               </div>
             ) : error ? (

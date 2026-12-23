@@ -127,3 +127,49 @@ class TestWorkflow(unittest.TestCase):
             ],
             13,
         )
+
+    def test_independent_clocks_and_pairing(self):
+        r = self.desk.ask(
+            "按原公式计算未来，采样间隔依次为[0.12,0.17,0.2,0.09]", self.history
+        )
+        ev = r["evidence"]
+        np.testing.assert_allclose(
+            ev["forecast"]["times"], [43.12, 43.29, 43.49, 43.58]
+        )
+        self.assertEqual(ev["paired"]["model_id"], ev["forecast"]["model_id"])
+        self.assertEqual(
+            ev["paired"]["single"]["rows"][0], ev["paired"]["free"]["rows"][0]
+        )
+        self.assertEqual(len(ev["paired"]["actual"]), 4)
+        self.assertIn("validation", r["metrics"]["phases_ms"])
+        invalid = self.desk.ask("预测7步，步长分别为[1,2,1]", self.history)
+        self.assertFalse(invalid["evidence"]["checks"]["request"])
+        graded = self.desk.ask("检验原式的多步误差和单步误差", self.history)
+        self.assertEqual(graded["evidence"]["plan"], ["load", "paired", "check"])
+        self.assertNotIn("forecast", graded["evidence"])
+
+    def test_free_path_sees_no_new_truth(self):
+        e = self.desk.ask("沿用原式向前推7步", self.history)
+
+        def ingest(delta):
+            obs = observations(44, 51).splitlines()
+            obs[1] = f"44,{delta},0.17"
+            result = self.desk.ask("核对后续观测\n" + "\n".join(obs), history(e))
+            return result["evidence"]["prospective_validation"]["paired"]
+
+        before, after = ingest(0), ingest(1)
+        self.assertEqual(before["free"]["rows"], after["free"]["rows"])
+        self.assertEqual(after["free"]["rows"], e["evidence"]["forecast"]["rows"])
+        self.assertNotEqual(before["single"]["rows"][1], after["single"]["rows"][1])
+        self.assertNotEqual(before["free"]["rmse"], after["free"]["rmse"])
+
+    def test_counterexample_and_experiment(self):
+        q = "调用刚才的公式外推九步，排查数值奇异性，构造中间变量与连续模型，比较新旧模型。"
+        e = self.desk.ask(q, self.history)["evidence"]
+        self.assertTrue(e["checks"]["coverage"])
+        self.assertIn("limits", e["continuous"]["diagnostics"])
+        self.assertGreaterEqual(e["stress"]["diagnostics"]["tested_variants"], 3)
+        self.assertIn("experiment", e)
+        self.assertIn("summary", e["experiment"])
+        self.assertEqual(e["paired"]["model_id"], e["model_id"])
+        self.assertGreater(len(e["stress"]["tests"]), 3)

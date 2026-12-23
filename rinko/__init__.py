@@ -23,6 +23,25 @@ class Rinko(_CoreRinko):
             self._desk = ResearchDesk()
         return self._desk.ask(message, history)
 
+    def induce(self,x,y,**options):
+        """Fit multiple responses, optionally using explicit bounded experiments."""
+        if not hasattr(self,"_desk"):
+            from .cognition import ResearchDesk
+            self._desk=ResearchDesk()
+        return self._desk.induce(x,y,**options)
+
+    @staticmethod
+    def evaluate_induced(model,x):
+        from .induction import predict
+        return predict(model,x)
+
+    def review_induced(self, model, x, y):
+        """Return the version to deploy after checking newly observed responses."""
+        if not hasattr(self, "_desk"):
+            from .cognition import ResearchDesk
+            self._desk = ResearchDesk()
+        return self._desk.review_induced(model, x, y)
+
     def trial(self, X, y, state=None, *, seed=None):
         """Commit a numerical forecast. Pass observe()'s state to the next trial."""
         from .feedback import trial

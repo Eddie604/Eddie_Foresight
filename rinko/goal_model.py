@@ -1,6 +1,7 @@
 """Multi-label tool requirements. Quantities are bound from source text, not generated."""
 
 import re
+from .cost import measured, timed
 from functools import lru_cache
 from importlib.resources import files
 from io import BytesIO
@@ -127,15 +128,34 @@ def classify(message):
     return {name: round(float(v), 4) for name, v in zip(LABELS, probs.max(0))}
 
 
+GRID = re.compile(
+    r"(?:采样间隔|步长|时间间隔|intervals?|time steps?|Δt|dt)\s*(?:依次|分别)?\s*(?:设为|改为|为|=|:|是)?\s*\[([^\]]*)\]",
+    re.I,
+)
+
+
+def without_grid(message):
+    return GRID.sub("", message)
+
+
+@measured("planning")
 def requirements(message, last_horizon=None):
+    grid_pattern = GRID.pattern
+    match = re.search(grid_pattern, message, re.I)
+    intervals = None
+    if match:
+        try:
+            intervals = [float(v) for v in re.split(r"[\s,，;；、]+", match[1].strip())]
+        except ValueError:
+            intervals = []
+        message = message[: match.start()] + message[match.end() :]
     counts, dt = quantities(message)
-    refit = bool(
-        re.search(
-            r"(?<!别)(?<!不要)(?<!无需)(?<!不)(?:重新|从头|再次)(?:拟合|估计|训练|建模)|\brefit\b",
-            message,
-            re.I,
-        )
-    )
+    if intervals is not None:
+        counts.append(("间隔列表", float(len(intervals))))
+    from .operation import interpret
+
+    operation = interpret(message)
+    refit = operation["refit"]
     scores = classify(message)
     actions = {k for k in LABELS[:4] if scores[k] > 0.52}
     if (
@@ -190,7 +210,25 @@ def requirements(message, last_horizon=None):
         actions.discard("compare")
     if "forecast" in blocked:
         actions.difference_update(("forecast", "compare", "stability"))
+    if intervals is not None and (
+        not intervals or dt is not None or not all(0 < v < 1e12 for v in intervals)
+    ):
+        reason = "请给出一组有限正的未来时间间隔，勿同时指定固定步长。"
+        intervals = None
+    if operation["paired"]:
+        actions.add("paired")
+        if not counts and not operation["stress"] and scores["construct"] < 0.75:
+            actions = {"paired"}
+    if operation["stress"] and "stability" not in blocked:
+        actions.add("stress")
+    if "stability" in actions and not counts and not horizon:
+        actions.discard("stability")
+        actions.add("stress")
+        if scores["forecast"] < 0.92:
+            actions.discard("forecast")
     return dict(
+        operation=operation,
+        intervals=intervals,
         refit=refit,
         blocked=sorted(blocked),
         scores=scores,
@@ -202,6 +240,7 @@ def requirements(message, last_horizon=None):
     )
 
 
+@measured("planning")
 def extend(plan, model, message, previous):
     """The local model suggests tool dependencies, never numbers or executable code."""
     from .local_language import AVAILABLE, _request
@@ -220,7 +259,9 @@ def extend(plan, model, message, previous):
         required=["tools"],
     )
     try:
-        result = _request(
+        result = timed(
+            "language",
+            _request,
             "/api/chat",
             dict(
                 model=model,
@@ -244,6 +285,17 @@ def extend(plan, model, message, previous):
             ),
             timeout=12,
         )
+        plan["model_cost"] = {
+            key: result.get(key)
+            for key in (
+                "prompt_eval_count",
+                "eval_count",
+                "total_duration",
+                "load_duration",
+                "eval_duration",
+                "prompt_eval_duration",
+            )
+        }
         proposed = json.loads(result["message"]["content"])["tools"]
         if not isinstance(proposed, list):
             raise ValueError
@@ -264,15 +316,19 @@ def extend(plan, model, message, previous):
         )
 
 
+@measured("planning")
 def schedule(intent):
     # Request-specific DAG. Only materialize prerequisites of requested products.
     deps = {
         "load": (),
         "forecast": ("load",),
         "stability": ("forecast",),
+        "paired": ("load",),
+        "stress": ("load",),
         "construct": ("load",),
         "alternative": ("construct", "forecast"),
         "compare": ("alternative",),
+        "experiment": ("alternative",),
         "check": (),
     }
     queue = []
@@ -291,8 +347,17 @@ def schedule(intent):
         and "forecast" not in intent.get("blocked", ())
     ):
         goals.add("alternative")
-    if "forecast" in goals:
+    if "stability" in goals and intent.get("version", "original") == "original":
+        goals.add("stress")
+    if "forecast" in goals and "stability" not in intent.get("blocked", ()):
         goals.add("stability")
+    if (
+        goals.intersection(("forecast", "compare", "stability"))
+        and intent.get("version", "original") == "original"
+    ):
+        goals.add("paired")
+    if goals.intersection(("compare", "alternative")):
+        goals.add("experiment")
     for k in deps:
         if k in goals:
             visit(k)

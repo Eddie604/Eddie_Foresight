@@ -3,6 +3,7 @@
 from contextlib import closing
 from hashlib import sha256
 import json
+from .cost import measured
 import sqlite3
 import zlib
 from secrets import token_hex
@@ -27,6 +28,7 @@ class Notebook:
         self.memory = {}
         self.aliases = {}
 
+    @measured("storage")
     def save(self, table, state, result, parent=None):
         id_ = token_hex(12)
         ref = state.get("dataset")
@@ -72,6 +74,7 @@ class Notebook:
                 self.aliases = {k: v for k, v in self.aliases.items() if v != oldest}
         return result
 
+    @measured("storage")
     def previous(self, history):
         last = next(
             (m for m in reversed(history) if m.get("role") == "assistant"), None

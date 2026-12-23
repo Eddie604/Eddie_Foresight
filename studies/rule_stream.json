@@ -1,0 +1,902 @@
+{
+  "summary": {
+    "cold": {
+      "before": 0.42963564694787043,
+      "after": 0.4349241591791767,
+      "wall_ms": 15.68390856264159,
+      "candidates": 240.05714285714285,
+      "queries": 36.57142857142857,
+      "withdrawn": 3,
+      "emitted": 0,
+      "reused": 0
+    },
+    "stream": {
+      "before": 0.43094999516210875,
+      "after": 0.4358533058836916,
+      "wall_ms": 7.269760000053793,
+      "candidates": 194.37142857142857,
+      "queries": 36.57142857142857,
+      "withdrawn": 2,
+      "emitted": 0,
+      "reused": 10
+    },
+    "stream_worse": 1
+  },
+  "rows": [
+    {
+      "cycle": 0,
+      "family": 1,
+      "seed": 136847360,
+      "cold": {
+        "before": 0.1394977400849231,
+        "after": 0.1394977400849231,
+        "candidates": 316,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 275.9845999535173
+      },
+      "stream": {
+        "before": 0.1394977400849231,
+        "after": 0.1394977400849231,
+        "candidates": 316,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 13.222199981100857
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 5,
+      "seed": 10652060,
+      "cold": {
+        "before": 0.0015930591388857846,
+        "after": 0.0015930591388857846,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.913900030776858
+      },
+      "stream": {
+        "before": 0.0015930591388857846,
+        "after": 0.0015930591388857846,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 7.1496000164188445
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 3,
+      "seed": 6296808,
+      "cold": {
+        "before": 0.0025905058539480675,
+        "after": 0.0025905058539480675,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.5854000337421894
+      },
+      "stream": {
+        "before": 0.0025905058539480675,
+        "after": 0.0025905058539480675,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.48129999777302146
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 0,
+      "seed": 1025940457,
+      "cold": {
+        "before": 0.0025202798797550417,
+        "after": 0.0025202798797550417,
+        "candidates": 72,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 2.99279997125268
+      },
+      "stream": {
+        "before": 0.0025202798797550417,
+        "after": 0.0025202798797550417,
+        "candidates": 96,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 4.3407000484876335
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 2,
+      "seed": 123166660,
+      "cold": {
+        "before": 0.0034910108496933063,
+        "after": 0.0034910108496933063,
+        "candidates": 351,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 10.927400027867407
+      },
+      "stream": {
+        "before": 0.0034910108496933063,
+        "after": 0.0034910108496933063,
+        "candidates": 370,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.796800012234598
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 4,
+      "seed": 966448881,
+      "cold": {
+        "before": 0.0016848062029429672,
+        "after": 0.0016848062029429672,
+        "candidates": 248,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 9.388800011947751
+      },
+      "stream": {
+        "before": 0.0016848062029429672,
+        "after": 0.0016848062029429672,
+        "candidates": 273,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 8.100199978798628
+      }
+    },
+    {
+      "cycle": 0,
+      "family": 6,
+      "seed": 63422640,
+      "cold": {
+        "before": 1.5421512178252155,
+        "after": 1.5421512178252155,
+        "candidates": 379,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 12.196999974548817
+      },
+      "stream": {
+        "before": 1.9307480587428678,
+        "after": 1.9307480587428678,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 12.943700014147907
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 0,
+      "seed": 402708354,
+      "cold": {
+        "before": 0.002427149268780344,
+        "after": 0.002427149268780344,
+        "candidates": 72,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 3.374299965798855
+      },
+      "stream": {
+        "before": 0.002427149268780344,
+        "after": 0.002427149268780344,
+        "candidates": 4,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.6261999844573438
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 3,
+      "seed": 555831372,
+      "cold": {
+        "before": 0.0015106367584147454,
+        "after": 0.0015106367584147454,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.5168999778106809
+      },
+      "stream": {
+        "before": 0.0015106367584147454,
+        "after": 0.0015106367584147454,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.4751000087708235
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 1,
+      "seed": 285708105,
+      "cold": {
+        "before": 0.11066994988316006,
+        "after": 0.11066994988316006,
+        "candidates": 328,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 10.933799960184842
+      },
+      "stream": {
+        "before": 0.11066994988316006,
+        "after": 0.11066994988316006,
+        "candidates": 349,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.859499965794384
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 2,
+      "seed": 829581893,
+      "cold": {
+        "before": 0.00262701547438072,
+        "after": 0.00262701547438072,
+        "candidates": 362,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 12.292100000195205
+      },
+      "stream": {
+        "before": 0.00262701547438072,
+        "after": 0.00262701547438072,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 14.769699948374182
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 6,
+      "seed": 797844740,
+      "cold": {
+        "before": 1.8128568903574438,
+        "after": 1.8128568903574438,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 12.872899998910725
+      },
+      "stream": {
+        "before": 1.8128568903574438,
+        "after": 1.8128568903574438,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 14.120199950411916
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 4,
+      "seed": 427196933,
+      "cold": {
+        "before": 0.0036764440370357252,
+        "after": 0.0036764440370357252,
+        "candidates": 250,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 7.509700022637844
+      },
+      "stream": {
+        "before": 0.0036764440370357252,
+        "after": 0.0036764440370357252,
+        "candidates": 6,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.8096999847330153
+      }
+    },
+    {
+      "cycle": 1,
+      "family": 5,
+      "seed": 134434300,
+      "cold": {
+        "before": 0.0022527077401195256,
+        "after": 0.0022527077401195256,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 8.232099993620068
+      },
+      "stream": {
+        "before": 0.0022527077401195256,
+        "after": 0.0022527077401195256,
+        "candidates": 6,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.678600034210831
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 3,
+      "seed": 550304672,
+      "cold": {
+        "before": 0.00247935934619608,
+        "after": 0.00247935934619608,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.6092999828979373
+      },
+      "stream": {
+        "before": 0.00247935934619608,
+        "after": 0.00247935934619608,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.5372999585233629
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 0,
+      "seed": 639660989,
+      "cold": {
+        "before": 0.5270464220346293,
+        "after": 0.5270464220346293,
+        "candidates": 72,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 3.083699964918196
+      },
+      "stream": {
+        "before": 0.5270464220346293,
+        "after": 0.5270464220346293,
+        "candidates": 6,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 2.5968000409193337
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 6,
+      "seed": 1000296813,
+      "cold": {
+        "before": 1.2761132712278043,
+        "after": 1.2761132712278043,
+        "candidates": 289,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 10.084599955007434
+      },
+      "stream": {
+        "before": 1.2761132712278043,
+        "after": 1.2761132712278043,
+        "candidates": 312,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 16.95560000371188
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 2,
+      "seed": 911202427,
+      "cold": {
+        "before": 0.5905683702094143,
+        "after": 0.6000308887513345,
+        "candidates": 372,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "withdrawn",
+        "wall_ms": 13.825599977280945
+      },
+      "stream": {
+        "before": 0.4844773021693172,
+        "after": 0.4844773021693172,
+        "candidates": 378,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 12.652000004891306
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 5,
+      "seed": 339531809,
+      "cold": {
+        "before": 0.5945758615281489,
+        "after": 0.5945758615281489,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 6.452800007537007
+      },
+      "stream": {
+        "before": 0.5945758615281489,
+        "after": 0.5945758615281489,
+        "candidates": 7,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.6113999881781638
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 1,
+      "seed": 582681146,
+      "cold": {
+        "before": 0.8039746658981783,
+        "after": 0.7751065311387609,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "withdrawn",
+        "wall_ms": 12.719899998046458
+      },
+      "stream": {
+        "before": 0.8072759021152138,
+        "after": 0.7751065311387609,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "withdrawn",
+        "wall_ms": 12.154900003224611
+      }
+    },
+    {
+      "cycle": 2,
+      "family": 4,
+      "seed": 726153027,
+      "cold": {
+        "before": 0.8344828259076958,
+        "after": 1.038986370220911,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "withdrawn",
+        "wall_ms": 12.56689999718219
+      },
+      "stream": {
+        "before": 0.8352011239890584,
+        "after": 1.038986370220911,
+        "candidates": 7,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "withdrawn",
+        "wall_ms": 1.4613000093959272
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 6,
+      "seed": 138193992,
+      "cold": {
+        "before": 0.909533374637344,
+        "after": 0.909533374637344,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 10.423699975945055
+      },
+      "stream": {
+        "before": 0.909533374637344,
+        "after": 0.909533374637344,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 10.811800020746887
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 5,
+      "seed": 589460188,
+      "cold": {
+        "before": 0.0020342866183220725,
+        "after": 0.0020342866183220725,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 7.3850000044330955
+      },
+      "stream": {
+        "before": 0.0020342866183220725,
+        "after": 0.0020342866183220725,
+        "candidates": 6,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.8243000376969576
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 4,
+      "seed": 153505507,
+      "cold": {
+        "before": 1.7146705934484936,
+        "after": 1.7146705934484936,
+        "candidates": 376,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.29569998010993
+      },
+      "stream": {
+        "before": 1.7113690238477512,
+        "after": 1.7113690238477512,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.948200000915676
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 0,
+      "seed": 655673469,
+      "cold": {
+        "before": 0.0030431020498245197,
+        "after": 0.0030431020498245197,
+        "candidates": 72,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 3.47729999339208
+      },
+      "stream": {
+        "before": 0.0030431020498245197,
+        "after": 0.0030431020498245197,
+        "candidates": 7,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.5648999833501875
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 2,
+      "seed": 599569442,
+      "cold": {
+        "before": 0.23727176067304448,
+        "after": 0.23727176067304448,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 12.505199993029237
+      },
+      "stream": {
+        "before": 0.0027551693740813367,
+        "after": 0.0027551693740813367,
+        "candidates": 358,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 13.909800036344677
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 3,
+      "seed": 519716438,
+      "cold": {
+        "before": 0.002761627206139072,
+        "after": 0.002761627206139072,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.6169999833218753
+      },
+      "stream": {
+        "before": 0.002761627206139072,
+        "after": 0.002761627206139072,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.7699999841861427
+      }
+    },
+    {
+      "cycle": 3,
+      "family": 1,
+      "seed": 41864000,
+      "cold": {
+        "before": 0.17778251571482362,
+        "after": 0.17778251571482362,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 13.059599965345114
+      },
+      "stream": {
+        "before": 0.17507755693691593,
+        "after": 0.17507755693691593,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 14.999300008639693
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 5,
+      "seed": 905331972,
+      "cold": {
+        "before": 0.5684073788102172,
+        "after": 0.5684073788102172,
+        "candidates": 240,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 6.798000016715378
+      },
+      "stream": {
+        "before": 0.5684073788102172,
+        "after": 0.5684073788102172,
+        "candidates": 9,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.588099985383451
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 2,
+      "seed": 964470376,
+      "cold": {
+        "before": 0.6407370842902732,
+        "after": 0.6407370842902732,
+        "candidates": 358,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 12.912899954244494
+      },
+      "stream": {
+        "before": 0.6407370842902732,
+        "after": 0.6407370842902732,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 11.81450003059581
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 3,
+      "seed": 90236711,
+      "cold": {
+        "before": 0.0029618977840936474,
+        "after": 0.0029618977840936474,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 0.5313000292517245
+      },
+      "stream": {
+        "before": 0.0029618977840936474,
+        "after": 0.0029618977840936474,
+        "candidates": 0,
+        "queries": 16,
+        "reused": false,
+        "emitted": false,
+        "decision": "no_evidence",
+        "wall_ms": 1.0523999808356166
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 0,
+      "seed": 204912005,
+      "cold": {
+        "before": 0.7668109691864937,
+        "after": 0.7668109691864937,
+        "candidates": 72,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 3.894199966453016
+      },
+      "stream": {
+        "before": 0.7668109691864937,
+        "after": 0.7668109691864937,
+        "candidates": 10,
+        "queries": 40,
+        "reused": true,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 1.7103999853134155
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 1,
+      "seed": 663215739,
+      "cold": {
+        "before": 0.6242757171842415,
+        "after": 0.6242757171842415,
+        "candidates": 277,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 8.10150004690513
+      },
+      "stream": {
+        "before": 0.6242757171842415,
+        "after": 0.6242757171842415,
+        "candidates": 304,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 8.702100021764636
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 6,
+      "seed": 298983191,
+      "cold": {
+        "before": 0.500941182966039,
+        "after": 0.500941182966039,
+        "candidates": 382,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 12.052299978677183
+      },
+      "stream": {
+        "before": 0.500941182966039,
+        "after": 0.500941182966039,
+        "candidates": 384,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "rolled_back",
+        "wall_ms": 11.400000017601997
+      }
+    },
+    {
+      "cycle": 4,
+      "family": 4,
+      "seed": 898344040,
+      "cold": {
+        "before": 0.6272259630993483,
+        "after": 0.6272259630993483,
+        "candidates": 250,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 6.818599998950958
+      },
+      "stream": {
+        "before": 0.6272259630993483,
+        "after": 0.6272259630993483,
+        "candidates": 283,
+        "queries": 40,
+        "reused": false,
+        "emitted": false,
+        "decision": "accepted",
+        "wall_ms": 10.002999973949045
+      }
+    }
+  ]
+}

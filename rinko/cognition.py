@@ -49,6 +49,41 @@ class ResearchDesk:
             os.replace(tmp, self.path)
         self.bank = bank
 
+    def induce(self, x, y, **options):
+        """Explicit intervention interface. No oracle is inferred from a table."""
+        with self.lock:
+            return self._induce(x, y, **options)
+
+    def _induce(self, x, y, **options):
+        from .induction import evolve
+        from .cost import timed
+
+        library = self.bank.get("generators", [])
+        options.setdefault("memory", library)
+        model = timed("induction", evolve, x, y, **options)
+        if model["decision"] == "accepted":
+            r = model["rule"]
+            library = [old for old in library if old != r] + [r]
+            self._commit(dict(self.bank, generators=library[-12:]))
+        return model
+
+    def review_induced(self, model, x, y):
+        """Audit new labels with both versions frozen and exclude a losing rule."""
+        from .revocation import review
+
+        with self.lock:
+            selected = review(model, x, y)
+            bank = dict(self.bank)
+            bank["generator_reviews"] = (
+                bank.get("generator_reviews", []) + [selected["review"]]
+            )[-64:]
+            if selected["decision"] == "withdrawn":
+                bank["generators"] = [
+                    r for r in bank.get("generators", []) if r != selected["retired"]
+                ]
+            self._commit(bank)
+            return selected
+
     def ask(self, message, history=()):
         from .observations import MAX_CHARS
 
@@ -69,9 +104,15 @@ class ResearchDesk:
             start = perf_counter()
             from .inquiry import respond
 
-            answer = respond(
-                self, unicodedata.normalize("NFKC", message).replace("−", "-"), history
-            )
+            from .cost import meter
+
+            with meter() as costs:
+                answer = respond(
+                    self,
+                    unicodedata.normalize("NFKC", message).replace("−", "-"),
+                    history,
+                )
+            answer["metrics"].update(costs)
             answer["metrics"]["elapsed_ms"] = round((perf_counter() - start) * 1000, 2)
             return answer
 

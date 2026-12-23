@@ -44,25 +44,40 @@ def _estimate(design, source, terms, d, separate):
     return w
 
 
-def _candidate(t, x, names, spec):
-    order, degree, damping, kind = spec
-    d = x.shape[1]
+def _geometry(t, x):
     origin = x.mean(0)
     sd = x.std(0)
     scale = np.where(sd > 0, sd, 1.0)
     unit = float(np.median(np.diff(t)))
-    positions, velocity, accel = _derivatives((t - t[0]) / unit, (x - origin) / scale)
+    return origin, scale, unit, _derivatives((t - t[0]) / unit, (x - origin) / scale)
+
+
+def _candidate(t, x, names, spec, extra=(), geometry=None):
+    order, degree, damping, kind = spec
+    d = x.shape[1]
+    origin, scale, unit, (positions, velocity, accel) = geometry or _geometry(t, x)
     source = velocity if order == 1 else accel
-    design, terms = _basis(positions, velocity if damping else None, degree)
+    design, terms = _basis(
+        positions, velocity if damping else None, 1 if extra else degree
+    )
+    initial = design.shape[1]
+    if extra:
+        vec = np.column_stack((positions, velocity))
+        design = np.column_stack(
+            [design] + [np.prod(vec[:, seq], axis=1) for seq in extra]
+        )
+        terms.extend(extra)
     w = _estimate(design, source, terms, d, kind == "separate")
     # The leading joint response direction comes from fitted rates rather
     # than an imposed sum, difference, or equal-and-opposite interaction.
-    fitted = design @ w
+    fitted = design[:, initial:] @ w[initial:] if extra else design @ w
     _, s, vh = np.linalg.svd(fitted - fitted.mean(0), full_matrices=False)
     direction = vh[0]
     if direction[np.argmax(abs(direction))] < 0:
         direction = -direction
     scalar = w @ direction
+    if extra:
+        scalar[:initial] = 0.0
     remainder = w - np.outer(scalar, direction)
     if kind == "shared":
         # Retain mean forcing, restrict time-dependent changes to one mode.
@@ -237,6 +252,135 @@ def _specs(n, d):
                     yield order, deg, damping, "shared"
 
 
+def _residual_terms(t, x, order):
+    """Select common nonlinear predictors by residual projection on the prefix."""
+    unit = np.median(np.diff(t))
+    sd = x.std(0)
+    z, v, a = _derivatives((t - t[0]) / unit, (x - x.mean(0)) / np.where(sd > 0, sd, 1))
+    inputs = z if order == 1 else np.column_stack((z, v))
+    target = v if order == 1 else a
+    base = np.column_stack((np.ones(len(z)), inputs))
+    # Maximum 8 active inputs, up to 156 second- and third-degree products.
+    take = np.linspace(0, len(z) - 1, min(1024, len(z)), dtype=int)
+    base, target, inputs = base[take], target[take], inputs[take]
+    k = base.shape[1]
+    if len(inputs) < 2 * k + 3:
+        return [], 0
+    scale = np.linalg.norm(target, axis=0)
+    y = target / np.maximum(scale, 1e-12)
+    residual = y - base @ np.linalg.lstsq(base, y, rcond=1.0e-7)[0]
+    if np.linalg.norm(residual) < 1.0e-5:
+        return [], 0
+    energy = np.linalg.norm(inputs**2, axis=0)
+    rank = np.linalg.norm((inputs**2).T @ residual, axis=1) / np.maximum(energy, 1e-15)
+    pool = sorted(np.argsort(-rank)[:8].tolist())
+    terms = [seq for r in (2, 3) for seq in combinations_with_replacement(pool, r)]
+    bank = np.column_stack([np.prod(inputs[:, seq], axis=1) for seq in terms])
+    chosen = []
+    # Joint orthogonal matching pursuit. Partial out the current basis, so
+    # products must explain something beyond already selected predictors.
+    for _ in range(min(6, len(inputs) // 2 - k)):
+        q, s, _ = np.linalg.svd(base, full_matrices=False)
+        q = q[:, s > 1e-7 * s[0]]
+        r = y - q @ (q.T @ y)
+        if np.linalg.norm(r) < 1e-6:
+            break
+        extra = bank - q @ (q.T @ bank)
+        norm = np.linalg.norm(extra, axis=0)
+        valid = norm > 1e-7 * np.maximum(np.linalg.norm(bank, axis=0), 1e-12)
+        scores = np.where(
+            valid, np.linalg.norm(extra.T @ r, axis=1) / np.maximum(norm, 1.0e-15), 0.0
+        )
+        idx = int(np.argmax(scores))
+        if scores[idx] < 0.04 * np.linalg.norm(r):
+            break
+        chosen.append(terms[idx])
+        base = np.column_stack((base, bank[:, idx]))
+    return chosen, len(terms)
+
+
+def _limits(model, t, x, cut, step_error):
+    """Conditional diagnostics, in the deployment coordinate system."""
+    clock = (t - t[0]) / model["time_unit"]
+    scaled = (x - model["location"]) / model["scale"]
+    z, v, a = _derivatives(clock, scaled)
+    var = np.column_stack((z, v))
+    y = v if model["order"] == 1 else a
+    terms = model["basis"]
+    matrix = np.column_stack([np.prod(var[:, seq], axis=1) for seq in terms])
+    scale = np.maximum(np.linalg.norm(matrix, axis=0), 1e-14)
+    s = np.linalg.svd(matrix / scale, compute_uv=False)
+    rank = int(np.sum(s > 1e-7 * s[0]))
+    identifiable = rank == len(terms)
+    full = np.asarray(model["remainder"]) + np.outer(
+        model["object"]["coefficients"], model["object"]["loadings"]
+    )
+    # Delete contiguous blocks of derivative centers, with a four-center buffer
+    # around each dropped block to avoid overlapping five-point stencils.
+    idx = np.arange(len(matrix))
+    refits = []
+    for block in np.array_split(idx, 4):
+        keep = (idx < block[0] - 4) | (idx > block[-1] + 4)
+        if np.sum(keep) <= len(terms):
+            continue
+        weights = _estimate(
+            matrix[keep], y[keep], terms, x.shape[1], model["kind"] == "separate"
+        )
+        if model["kind"] == "shared":
+            scores = matrix[keep] @ weights
+            _, _, vh = np.linalg.svd(scores - scores.mean(0), full_matrices=False)
+            old = weights
+            weights = np.outer(weights @ vh[0], vh[0])
+            weights[0] += np.mean(matrix[keep] @ (old - weights), axis=0)
+        refits.append(weights)
+    sensitivity = None
+    if refits:
+        sensitivity = float(
+            np.max(np.linalg.norm(np.asarray(refits) - full, axis=(1, 2)))
+            / max(np.linalg.norm(full), 1.0e-12)
+        )
+    # Compare three- and five-point derivatives. Both measurement noise and
+    # under-resolved curvature can make this diagnostic large.
+    centers = np.linspace(2, len(t) - 3, len(z), dtype=int)
+    h = np.diff(clock)
+    slope = np.diff(scaled, axis=0) / h[:, None]
+    left, right = h[centers - 1, None], h[centers, None]
+    short = (
+        (right * slope[centers - 1] + left * slope[centers]) / (left + right)
+        if model["order"] == 1
+        else 2 * (slope[centers] - slope[centers - 1]) / (left + right)
+    )
+    mismatch = float(np.linalg.norm(y - short) / max(np.linalg.norm(y), 1.0e-12))
+    suggestions = []
+    if cut < 24 or not refits:
+        suggestions.append("增加连续观测长度，保留另一整段检验。")
+    if not identifiable or sensitivity is None or sensitivity > 0.25:
+        suggestions.append("分别改变初始条件，打破共线性后再估计系数。")
+    if mismatch > 0.1 or step_error is None or step_error > 0.05:
+        suggestions.append("把采样间隔减半并重复测量，区分噪声和未分辨的快变化。")
+    if not suggestions:
+        suggestions.append("在不同初始条件与不同采样间隔下复验方程和共享量。")
+    return dict(
+        approximation="观测足够平滑且采样可分辨快变化；以局部五点四次插值近似导数，自主向量场假定无未测时变驱动。",
+        step_min=float(np.diff(t).min()),
+        step_max=float(np.diff(t).max()),
+        half_integration_step_delta=step_error,
+        stencil_disagreement=mismatch,
+        noise_note="三点与五点导数的相对差异混合噪声和离散误差，不能单独确定噪声来源。",
+        effective_rank=rank,
+        terms=len(terms),
+        full_column_rank=identifiable,
+        condition=float(s[0] / s[-1]) if identifiable else None,
+        coefficient_relative_change=sensitivity,
+        coefficient_note="按基底顺序报告合成向量场系数的分块删除范围，固定结构及归一化，非置信区间。",
+        coefficient_min=np.min(refits, axis=0).tolist() if refits else None,
+        coefficient_max=np.max(refits, axis=0).tolist() if refits else None,
+        blocks=len(refits),
+        suggestions=suggestions,
+        representation="一阶或二阶状态、位置与速度最高三次乘积；未搜索任意外力、长时延及非多项式基。",
+    )
+
+
 def discover(t, x, names):
     """Compare executable hypotheses on a chronological inner validation block."""
     t, x = np.asarray(t, float), np.asarray(x, float)
@@ -251,7 +395,9 @@ def discover(t, x, names):
         or not np.isfinite(t).all()
         or not np.isfinite(x).all()
     ):
-        raise ValueError("需要至少 10 个递增时刻和 1 至 12 个有限变量。")
+        raise ValueError(
+            "需补测到至少 10 个递增时刻和 1 至 12 个有限变量，尽量按同一间隔连续采样。"
+        )
     cut = len(t) - max(3, min(128, len(t) // 4))
     scale = np.maximum(x[:cut].std(0), 1e-10)
 
@@ -259,28 +405,107 @@ def discover(t, x, names):
         return float(np.sqrt(np.mean(((p - x[cut:]) / scale) ** 2)))
 
     trials = []
+    geometry = _geometry(t[:cut], x[:cut])
     for spec in _specs(cut, len(names)):
-        candidate = _candidate(t[:cut], x[:cut], names, spec)
+        candidate = _candidate(t[:cut], x[:cut], names, spec, geometry=geometry)
         trace = simulate(candidate, x[cut - 2 : cut], np.diff(t[cut - 2 :]))
         err = (
             score(np.asarray(trace["rows"])) if trace["status"] == "complete" else None
         )
         trials.append(dict(spec=list(spec), rmse=err, status=trace["status"]))
+    # Challenge the strongest fixed library with a residual-selected sparse library.
+    fixed_count = len(trials)
+    fixed = [r["rmse"] for r in trials if r["rmse"] is not None]
+    attempts = []
+    for order in (1, 2):
+        terms, examined = _residual_terms(t[:cut], x[:cut], order)
+        baseline = next(
+            (r["rmse"] for r in trials if r["spec"] == [order, 1, order == 2, "joint"]),
+            None,
+        )
+        if len(names) == 1:
+            baseline = next(
+                (
+                    r["rmse"]
+                    for r in trials
+                    if r["spec"] == [order, 1, order == 2, "separate"]
+                ),
+                None,
+            )
+        trace_info = dict(
+            order=order,
+            examined=examined,
+            ranked_terms=terms,
+            linear_refit_rmse=baseline,
+            comparisons=[],
+        )
+        attempts.append(trace_info)
+        for k in sorted({1, 3, len(terms)}):
+            if k <= 0 or k > len(terms):
+                continue
+            subset = terms[:k]
+            spec = [order, max(map(len, subset)), order == 2, "residual"]
+            new = _candidate(t[:cut], x[:cut], names, spec, subset, geometry)
+            trace = simulate(new, x[cut - 2 : cut], np.diff(t[cut - 2 :]))
+            err = (
+                score(np.asarray(trace["rows"]))
+                if trace["status"] == "complete"
+                else None
+            )
+            # Require an improvement over both a refitted ablation and all
+            # existing methods. Tiny residuals alone cannot justify expansion.
+            accepted = (
+                err is not None
+                and baseline is not None
+                and err + 1e-7 < 0.98 * baseline
+                and bool(fixed)
+                and err + 1e-7 < min(0.98 * min(fixed), 0.35, 0.95 * score(x[cut - 1]))
+            )
+            row = dict(
+                spec=spec,
+                rmse=err,
+                status=trace["status"],
+                added=subset,
+                eligible=accepted,
+            )
+            trace_info["comparisons"].append(row)
+            if accepted:
+                trials.append(row)
     valid = [r for r in trials if r["rmse"] is not None]
     if not valid:
-        raise ValueError("所有连续模型在内部验证中失稳。")
+        raise ValueError(
+            "所有连续模型在内部验证中失稳。请缩短采样间隔并增补另一段初值实验。"
+        )
     chosen = min(
         valid,
         key=lambda r: r["rmse"]
         + 1e-7 * (r["spec"][0] + r["spec"][1] + int(r["spec"][2])),
     )
-    model = _candidate(t, x, names, chosen["spec"])
+    picked = chosen.get("added", [])
+    model = _candidate(t, x, names, chosen["spec"], picked)
     best = chosen["rmse"]
     local = min((r["rmse"] for r in valid if r["spec"][-1] == "separate"), default=None)
     base = score(x[cut - 1])
     shared = model["object"]
     # Test the learned coordinate itself by removing it from the prefix model.
-    ablation = _candidate(t[:cut], x[:cut], names, chosen["spec"])
+    ablation = _candidate(t[:cut], x[:cut], names, chosen["spec"], picked)
+    # Distinguish integration error from new physical measurements. Keep the
+    # inferred clock, initial state and learned coefficients identical.
+    steps = np.diff(t[cut - 2 :])
+    ordinary = simulate(ablation, x[cut - 2 : cut], steps)
+    refined = simulate(
+        ablation, x[cut - 2 : cut], np.r_[steps[0], np.repeat(steps[1:] * 0.5, 2)]
+    )
+    step_error = None
+    if refined["status"] == "complete" and ordinary["status"] == "complete":
+        step_error = float(
+            np.sqrt(
+                np.mean(
+                    ((np.asarray(refined["rows"])[1::2] - ordinary["rows"]) / scale)
+                    ** 2
+                )
+            )
+        )
     ablation["object"]["coefficients"] = [0.0] * len(ablation["basis"])
     trace = simulate(ablation, x[cut - 2 : cut], np.diff(t[cut - 2 :]))
     muted = score(np.asarray(trace["rows"])) if trace["status"] == "complete" else None
@@ -309,5 +534,34 @@ def discover(t, x, names):
         trials=trials,
         metric="各变量按拟合前缀标准差归一的自由递推均方根误差，内部选模分数",
     )
+    limits = _limits(model, t, x, cut, step_error)
+    limits["budget"] = dict(
+        fixed_trials=fixed_count,
+        stable_fixed_trials=len(fixed),
+        residual_attempts=sum(len(a["comparisons"]) for a in attempts),
+        max_products=156,
+        max_added=6,
+        max_derivative_centers=4096,
+    )
+    model["diagnostics"].update(
+        limits=limits,
+        residual_search=dict(attempts=attempts, retained=bool(picked), added=picked),
+    )
     _describe(model)
+    decision = f"保留 {len(picked)} 个残差引导的新项" if picked else "未保留残差扩展"
+    change = limits["coefficient_relative_change"]
+    sensitivity = (
+        f"分块删除后的系数最大相对变化为 {change:.2%}"
+        if change is not None
+        else "样本不足以分块估计系数变化"
+    )
+    step = (
+        f"积分步长减半时预测变化 {step_error:.3g}"
+        if step_error is not None
+        else "减半步长的积分未稳定完成"
+    )
+    model["summary"] = (
+        f"选择 {model['order']} 阶连续近似，{decision}。{shared['interpretation']}在平滑采样和无未测外驱的假设下，{step}，{sensitivity}。"
+        + limits["suggestions"][0]
+    )
     return model

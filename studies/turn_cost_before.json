@@ -1,0 +1,535 @@
+{
+  "protocol": "3 new processes x 4 repetitions; first and warm medians per request type. Planner off. Imports recorded separately.",
+  "summary": {
+    "fit_first": {
+      "wall_ms": 298.649,
+      "cpu_ms": 218.75,
+      "phases_ms": {}
+    },
+    "roll_first": {
+      "wall_ms": 45.048,
+      "cpu_ms": 31.25,
+      "phases_ms": {}
+    },
+    "research_first": {
+      "wall_ms": 417.222,
+      "cpu_ms": 390.625,
+      "phases_ms": {}
+    },
+    "fit_warm": {
+      "wall_ms": 51.762,
+      "cpu_ms": 31.25,
+      "phases_ms": {}
+    },
+    "roll_warm": {
+      "wall_ms": 40.616,
+      "cpu_ms": 31.25,
+      "phases_ms": {}
+    },
+    "research_warm": {
+      "wall_ms": 431.384,
+      "cpu_ms": 390.625,
+      "phases_ms": {}
+    }
+  },
+  "records": [
+    {
+      "import_ms": 873.867,
+      "requests": [
+        {
+          "index": 0,
+          "kind": "fit",
+          "wall_ms": 362.543,
+          "cpu_ms": 265.625,
+          "rss_bytes": 49696768,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 362.5
+          }
+        },
+        {
+          "index": 0,
+          "kind": "roll",
+          "wall_ms": 41.498,
+          "cpu_ms": 31.25,
+          "rss_bytes": 49823744,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 41.41
+          }
+        },
+        {
+          "index": 0,
+          "kind": "research",
+          "wall_ms": 425.241,
+          "cpu_ms": 437.5,
+          "rss_bytes": 51036160,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 425.17
+          }
+        },
+        {
+          "index": 1,
+          "kind": "fit",
+          "wall_ms": 51.762,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51085312,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 51.68
+          }
+        },
+        {
+          "index": 1,
+          "kind": "roll",
+          "wall_ms": 36.756,
+          "cpu_ms": 15.625,
+          "rss_bytes": 51085312,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 36.69
+          }
+        },
+        {
+          "index": 1,
+          "kind": "research",
+          "wall_ms": 429.653,
+          "cpu_ms": 390.625,
+          "rss_bytes": 51171328,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 429.59
+          }
+        },
+        {
+          "index": 2,
+          "kind": "fit",
+          "wall_ms": 51.647,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51171328,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 51.55
+          }
+        },
+        {
+          "index": 2,
+          "kind": "roll",
+          "wall_ms": 33.786,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51171328,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 33.73
+          }
+        },
+        {
+          "index": 2,
+          "kind": "research",
+          "wall_ms": 450.958,
+          "cpu_ms": 437.5,
+          "rss_bytes": 51220480,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 450.9
+          }
+        },
+        {
+          "index": 3,
+          "kind": "fit",
+          "wall_ms": 53.277,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51220480,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 53.18
+          }
+        },
+        {
+          "index": 3,
+          "kind": "roll",
+          "wall_ms": 40.616,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51236864,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 40.54
+          }
+        },
+        {
+          "index": 3,
+          "kind": "research",
+          "wall_ms": 476.958,
+          "cpu_ms": 437.5,
+          "rss_bytes": 51269632,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 476.89
+          }
+        }
+      ],
+      "notebook_bytes": 77824
+    },
+    {
+      "import_ms": 704.428,
+      "requests": [
+        {
+          "index": 0,
+          "kind": "fit",
+          "wall_ms": 298.649,
+          "cpu_ms": 218.75,
+          "rss_bytes": 49774592,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 298.61
+          }
+        },
+        {
+          "index": 0,
+          "kind": "roll",
+          "wall_ms": 49.733,
+          "cpu_ms": 15.625,
+          "rss_bytes": 49975296,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 49.66
+          }
+        },
+        {
+          "index": 0,
+          "kind": "research",
+          "wall_ms": 417.222,
+          "cpu_ms": 375.0,
+          "rss_bytes": 50958336,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 417.16
+          }
+        },
+        {
+          "index": 1,
+          "kind": "fit",
+          "wall_ms": 85.086,
+          "cpu_ms": 46.875,
+          "rss_bytes": 50987008,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 84.98
+          }
+        },
+        {
+          "index": 1,
+          "kind": "roll",
+          "wall_ms": 49.904,
+          "cpu_ms": 15.625,
+          "rss_bytes": 50987008,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 49.84
+          }
+        },
+        {
+          "index": 1,
+          "kind": "research",
+          "wall_ms": 480.168,
+          "cpu_ms": 390.625,
+          "rss_bytes": 51097600,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 480.11
+          }
+        },
+        {
+          "index": 2,
+          "kind": "fit",
+          "wall_ms": 76.871,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51105792,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 76.77
+          }
+        },
+        {
+          "index": 2,
+          "kind": "roll",
+          "wall_ms": 52.648,
+          "cpu_ms": 62.5,
+          "rss_bytes": 51105792,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 52.57
+          }
+        },
+        {
+          "index": 2,
+          "kind": "research",
+          "wall_ms": 410.504,
+          "cpu_ms": 359.375,
+          "rss_bytes": 51134464,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 410.43
+          }
+        },
+        {
+          "index": 3,
+          "kind": "fit",
+          "wall_ms": 57.131,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51163136,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 57.04
+          }
+        },
+        {
+          "index": 3,
+          "kind": "roll",
+          "wall_ms": 65.168,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51204096,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 65.06
+          }
+        },
+        {
+          "index": 3,
+          "kind": "research",
+          "wall_ms": 433.746,
+          "cpu_ms": 343.75,
+          "rss_bytes": 51273728,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 433.68
+          }
+        }
+      ],
+      "notebook_bytes": 77824
+    },
+    {
+      "import_ms": 698.076,
+      "requests": [
+        {
+          "index": 0,
+          "kind": "fit",
+          "wall_ms": 277.542,
+          "cpu_ms": 203.125,
+          "rss_bytes": 49647616,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 277.5
+          }
+        },
+        {
+          "index": 0,
+          "kind": "roll",
+          "wall_ms": 45.048,
+          "cpu_ms": 46.875,
+          "rss_bytes": 49758208,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 44.98
+          }
+        },
+        {
+          "index": 0,
+          "kind": "research",
+          "wall_ms": 405.082,
+          "cpu_ms": 390.625,
+          "rss_bytes": 51052544,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 405.01
+          }
+        },
+        {
+          "index": 1,
+          "kind": "fit",
+          "wall_ms": 51.287,
+          "cpu_ms": 46.875,
+          "rss_bytes": 51081216,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 51.19
+          }
+        },
+        {
+          "index": 1,
+          "kind": "roll",
+          "wall_ms": 44.381,
+          "cpu_ms": 46.875,
+          "rss_bytes": 51113984,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 44.32
+          }
+        },
+        {
+          "index": 1,
+          "kind": "research",
+          "wall_ms": 397.567,
+          "cpu_ms": 406.25,
+          "rss_bytes": 51236864,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 397.51
+          }
+        },
+        {
+          "index": 2,
+          "kind": "fit",
+          "wall_ms": 50.384,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51245056,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 50.2
+          }
+        },
+        {
+          "index": 2,
+          "kind": "roll",
+          "wall_ms": 36.259,
+          "cpu_ms": 15.625,
+          "rss_bytes": 51249152,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 36.18
+          }
+        },
+        {
+          "index": 2,
+          "kind": "research",
+          "wall_ms": 431.384,
+          "cpu_ms": 437.5,
+          "rss_bytes": 51339264,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 431.32
+          }
+        },
+        {
+          "index": 3,
+          "kind": "fit",
+          "wall_ms": 47.774,
+          "cpu_ms": 31.25,
+          "rss_bytes": 51380224,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "candidates": 9,
+            "tested": 11,
+            "elapsed_ms": 47.68
+          }
+        },
+        {
+          "index": 3,
+          "kind": "roll",
+          "wall_ms": 32.829,
+          "cpu_ms": 15.625,
+          "rss_bytes": 51404800,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 32.76
+          }
+        },
+        {
+          "index": 3,
+          "kind": "research",
+          "wall_ms": 404.176,
+          "cpu_ms": 390.625,
+          "rss_bytes": 51429376,
+          "metrics": {
+            "rows": 61,
+            "columns": 3,
+            "predicted": 20,
+            "elapsed_ms": 404.09
+          }
+        }
+      ],
+      "notebook_bytes": 77824
+    }
+  ]
+}

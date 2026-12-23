@@ -162,3 +162,17 @@ def propose(
             out.append(t)
             seen.add(t)
     return out, [label for _, label in rules]
+
+
+def evolve(x, y, **options):
+    """Induce directly observed response functions, separate from kernel trees."""
+    from .response_rules import evolve as learn
+
+    return learn(x, y, **options)
+
+
+def predict(model, x):
+    """Apply the joint response without a new search."""
+    from .response_rules import predict as evaluate
+
+    return evaluate(model, x)

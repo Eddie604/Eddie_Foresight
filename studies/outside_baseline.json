@@ -1,0 +1,2839 @@
+{
+  "split": "development",
+  "protocol": "7a99a0346d55f96f7e0f648492890bd4c5811a6476722b42f7a3a45099df701d",
+  "original": "12eb9bfe73900ba4643921f936e0754a25337bf6",
+  "script": "7a54eb681fce6624a000886ac9adc462bbfc6b88d317a166a27bed3499325b40",
+  "archived": {
+    "rows": [
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.4886850999901071,
+        "linear_seconds": 0.0003024000325240195,
+        "professional_seconds": 0.02682889997959137,
+        "seed": 1041750637,
+        "family": "exchange",
+        "mode": "clean",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.11881593531170358,
+            0.37
+          ],
+          "(1,)": [
+            -0.68,
+            -0.04243426261132271
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.21857771968555179,
+            "transfer": 0.8911017304773098
+          },
+          "VAR2": {
+            "source": 8.464755743231526e-12,
+            "transfer": 1.0091931842040024e-11
+          },
+          "sparse_dynamics": {
+            "source": 5.323456910051576e-06,
+            "transfer": 1.689816527289101e-05,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": null
+            }
+          },
+          "original": {
+            "source": 1.3723193090188433e-11,
+            "transfer": 1.5744448688544823e-11
+          },
+          "modified": {
+            "source": 1.797590243264746e-08,
+            "transfer": 8.084292014943287e-08,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 9.503624457994086e-08,
+              "estimated_order": 1,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  -6.909750549510818e-14,
+                  -1.5930052416068818e-13
+                ],
+                "(0,)": [
+                  -0.11881589659999801,
+                  0.36999997406198404
+                ],
+                "(1,)": [
+                  -0.679999952329735,
+                  -0.042434229253445345
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.1093632000265643,
+        "linear_seconds": 0.0002943000290542841,
+        "professional_seconds": 0.026064200035762042,
+        "seed": 1041750637,
+        "family": "exchange",
+        "mode": "sparse",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.11881593531170358,
+            0.37
+          ],
+          "(1,)": [
+            -0.68,
+            -0.04243426261132271
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.5090073794021128,
+            "transfer": 1.9653572900188767
+          },
+          "VAR2": {
+            "source": 4.729310710923517e-12,
+            "transfer": 1.008725164243009e-11
+          },
+          "sparse_dynamics": {
+            "source": 0.00037315088470852583,
+            "transfer": 0.00129570872034341,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": null
+            }
+          },
+          "original": {
+            "source": 3.061357523705248e-11,
+            "transfer": 3.5294551047164474e-11
+          },
+          "modified": {
+            "source": 1.1974169495311057e-06,
+            "transfer": 9.468248750427035e-06,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": true
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.19336969999130815,
+        "linear_seconds": 0.0006310000317171216,
+        "professional_seconds": 0.030910100031178445,
+        "seed": 1041750637,
+        "family": "exchange",
+        "mode": "noisy",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.11881593531170358,
+            0.37
+          ],
+          "(1,)": [
+            -0.68,
+            -0.04243426261132271
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.20745979014119428,
+            "transfer": 0.8874436810518397
+          },
+          "VAR2": {
+            "source": 0.022901458007399064,
+            "transfer": 0.007361492697178637
+          },
+          "sparse_dynamics": {
+            "source": 0.04664301850861643,
+            "transfer": 0.7753164594727072,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.6616369886806743,
+              "estimated_order": 1,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.045497958286341456,
+                  -0.05278645024782452
+                ],
+                "(0,)": [
+                  -0.16850279609737848,
+                  0.32531757285450075
+                ],
+                "(1,)": [
+                  -0.7145810297177734,
+                  -0.045521265363865304
+                ],
+                "(0, 0)": [
+                  0.14005588500974134,
+                  0.15017135501710732
+                ],
+                "(0, 1)": [
+                  0.11664291704637136,
+                  0.07026296082672422
+                ],
+                "(1, 1)": [
+                  0.33529138569956607,
+                  0.29268230738370177
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.021329443269478155,
+            "transfer": 0.01921445244091591
+          },
+          "modified": {
+            "source": 0.02455066985199287,
+            "transfer": 0.0115982969785004,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.019747656374861408,
+              "estimated_order": 1,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  0.004711367660770252,
+                  -4.393887861826179e-05
+                ],
+                "(0,)": [
+                  -0.12317841853461148,
+                  0.3711012103308605
+                ],
+                "(1,)": [
+                  -0.6936641442035859,
+                  -0.04571523859310628
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.10795540001709014,
+        "linear_seconds": 0.0002818999928422272,
+        "professional_seconds": 0.028936100017745048,
+        "seed": 1041750637,
+        "family": "exchange",
+        "mode": "both",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.11881593531170358,
+            0.37
+          ],
+          "(1,)": [
+            -0.68,
+            -0.04243426261132271
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.4990077096919537,
+            "transfer": 1.9869541855380926
+          },
+          "VAR2": {
+            "source": 0.015577573652851888,
+            "transfer": 0.031023473799607022
+          },
+          "sparse_dynamics": {
+            "source": 0.013034358122624719,
+            "transfer": 0.04553606450263061,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.00821290049456154,
+              "estimated_order": 1,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.0009187653186805561,
+                  -0.0009593002438070715
+                ],
+                "(0,)": [
+                  -0.11555901746484375,
+                  0.37268543071344784
+                ],
+                "(1,)": [
+                  -0.6753437842073926,
+                  -0.042917718766211664
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.06949621908300693,
+            "transfer": 0.5093979968014247
+          },
+          "modified": {
+            "source": 0.023009880993056703,
+            "transfer": 0.05161558918015311,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.010424028643190641,
+              "estimated_order": 1,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  -0.0012392986471129463,
+                  -0.0022849151070046675
+                ],
+                "(0,)": [
+                  -0.116442014689542,
+                  0.3752812144336132
+                ],
+                "(1,)": [
+                  -0.675788637502104,
+                  -0.03946259497302499
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.1943312999792397,
+        "linear_seconds": 0.00029449997236952186,
+        "professional_seconds": 0.026414999971166253,
+        "seed": 1041750637,
+        "family": "quadratic",
+        "mode": "clean",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.13,
+            0.7093438728202197
+          ],
+          "(1,)": [
+            -0.9,
+            0.03
+          ],
+          "(0, 1)": [
+            0.0,
+            -0.19
+          ],
+          "(0, 0)": [
+            0.09,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.3638537664482352,
+            "transfer": 0.19129191409026297
+          },
+          "VAR2": {
+            "source": 0.017961053402838607,
+            "transfer": 0.029566901733913117
+          },
+          "sparse_dynamics": {
+            "source": 1.943235705859846e-05,
+            "transfer": 1.0023190045275448e-05,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": null
+            }
+          },
+          "original": {
+            "source": 0.02282588313351009,
+            "transfer": 0.032335404124619396
+          },
+          "modified": {
+            "source": 2.0869271176279283e-08,
+            "transfer": 7.786549760198374e-08,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": false
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.09942480002064258,
+        "linear_seconds": 0.000298700004350394,
+        "professional_seconds": 0.026189500000327826,
+        "seed": 1041750637,
+        "family": "quadratic",
+        "mode": "sparse",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.13,
+            0.7093438728202197
+          ],
+          "(1,)": [
+            -0.9,
+            0.03
+          ],
+          "(0, 1)": [
+            0.0,
+            -0.19
+          ],
+          "(0, 0)": [
+            0.09,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.9050066649774009,
+            "transfer": 0.46604241255674683
+          },
+          "VAR2": {
+            "source": 0.06235267180846421,
+            "transfer": 0.09264918069756625
+          },
+          "sparse_dynamics": {
+            "source": 0.005128807819396503,
+            "transfer": 0.0019173146599726963,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": null
+            }
+          },
+          "original": {
+            "source": 0.07242747603666472,
+            "transfer": 0.1032290876835907
+          },
+          "modified": {
+            "source": 4.553710990207683e-05,
+            "transfer": 2.611032632492275e-05,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 2,
+              "shared_claim": false
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.19601850002072752,
+        "linear_seconds": 0.00029529997846111655,
+        "professional_seconds": 0.02994760003639385,
+        "seed": 1041750637,
+        "family": "quadratic",
+        "mode": "noisy",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.13,
+            0.7093438728202197
+          ],
+          "(1,)": [
+            -0.9,
+            0.03
+          ],
+          "(0, 1)": [
+            0.0,
+            -0.19
+          ],
+          "(0, 0)": [
+            0.09,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.3568052604083039,
+            "transfer": 0.19859640734515943
+          },
+          "VAR2": {
+            "source": 0.02941306934182606,
+            "transfer": 0.025231506860223015
+          },
+          "sparse_dynamics": {
+            "source": 0.012596090402661481,
+            "transfer": 0.01126043605330792,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": true,
+              "error": 0.01407546252777809,
+              "estimated_order": 1,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.0022047963640649455,
+                  0.0018147254138126806
+                ],
+                "(0,)": [
+                  -0.12635087445414434,
+                  0.7027817444682921
+                ],
+                "(1,)": [
+                  -0.9017997417912379,
+                  0.016827413406476324
+                ],
+                "(0, 0)": [
+                  0.09258357223884742,
+                  0.0
+                ],
+                "(0, 1)": [
+                  0.0,
+                  -0.18505190832317941
+                ],
+                "(1, 1)": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.059108691349753176,
+            "transfer": 0.01244880661385977
+          },
+          "modified": {
+            "source": 0.009576740157506522,
+            "transfer": 0.01825166857994464,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": true,
+              "error": 0.08112342217613508,
+              "estimated_order": 1,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  0.05195658002735515,
+                  0.0036881993251662395
+                ],
+                "(0,)": [
+                  -0.12310334610181625,
+                  0.7040390585958194
+                ],
+                "(1,)": [
+                  -0.8836903357022268,
+                  0.02991337082352774
+                ],
+                "(0, 0)": [
+                  0.05058750861895268,
+                  -0.002245957033837033
+                ],
+                "(0, 1)": [
+                  -0.0009559501176587107,
+                  -0.18653291978318665
+                ],
+                "(1, 1)": [
+                  -0.06625022351412883,
+                  -0.005897175717646594
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.11238599999342114,
+        "linear_seconds": 0.0003142000059597194,
+        "professional_seconds": 0.028733599989209324,
+        "seed": 1041750637,
+        "family": "quadratic",
+        "mode": "both",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            -0.13,
+            0.7093438728202197
+          ],
+          "(1,)": [
+            -0.9,
+            0.03
+          ],
+          "(0, 1)": [
+            0.0,
+            -0.19
+          ],
+          "(0, 0)": [
+            0.09,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.882114216060433,
+            "transfer": 0.46619022293537715
+          },
+          "VAR2": {
+            "source": 0.030402893346223675,
+            "transfer": 0.0570811442248485
+          },
+          "sparse_dynamics": {
+            "source": 0.11870809426248637,
+            "transfer": 0.11360395970361645,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.18592609315377573,
+              "estimated_order": 1,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.11572239916142822,
+                  0.02958764747918409
+                ],
+                "(0,)": [
+                  -0.14124043871890982,
+                  0.6955878220037696
+                ],
+                "(1,)": [
+                  -0.9399821109250652,
+                  0.047128436940661905
+                ],
+                "(0, 0)": [
+                  0.18517505095259726,
+                  -0.02042134899344095
+                ],
+                "(0, 1)": [
+                  0.013813527913990356,
+                  -0.18089777057927392
+                ],
+                "(1, 1)": [
+                  0.13733404668998095,
+                  -0.049530587258567536
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.12725058114257176,
+            "transfer": 0.06864593858099954
+          },
+          "modified": {
+            "source": 0.1456867500535016,
+            "transfer": 0.1260246591090994,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.21065805986467775,
+              "estimated_order": 1,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  -0.13447623451829624,
+                  0.01878375923124041
+                ],
+                "(0,)": [
+                  -0.14444310250488235,
+                  0.7011347398765858
+                ],
+                "(1,)": [
+                  -0.9520962771715519,
+                  0.04288146997558089
+                ],
+                "(0, 0)": [
+                  0.19960503251390757,
+                  -0.010036389554030155
+                ],
+                "(0, 1)": [
+                  0.013444315317311984,
+                  -0.18705715622150823
+                ],
+                "(1, 1)": [
+                  0.1603350344470676,
+                  -0.03771276336816265
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.2079812999581918,
+        "linear_seconds": 0.00030260003404691815,
+        "professional_seconds": 0.026918499963358045,
+        "seed": 1041750637,
+        "family": "independent",
+        "mode": "clean",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -0.9245632596167802,
+            0.0
+          ],
+          "(1,)": [
+            0.0,
+            -0.43
+          ],
+          "(2,)": [
+            -0.12,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.04
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.367933414391384,
+            "transfer": 0.2225082913876822
+          },
+          "VAR2": {
+            "source": 1.0909663406064913e-10,
+            "transfer": 1.4234698815613828e-11
+          },
+          "sparse_dynamics": {
+            "source": 6.74832398159208e-05,
+            "transfer": 0.000143035430885265,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.00048402970145520715,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -3.798410551744896e-11,
+                  1.4738347261372686e-12
+                ],
+                "(0,)": [
+                  -0.9240769207940749,
+                  -3.4183979314418658e-12
+                ],
+                "(1,)": [
+                  -2.1802610693289158e-11,
+                  -0.42989601895318236
+                ],
+                "(2,)": [
+                  -0.11999903183545602,
+                  2.937942635878996e-12
+                ],
+                "(3,)": [
+                  -1.0705703569007416e-10,
+                  -0.03999996413444179
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 6.496296182478323e-11,
+            "transfer": 1.552733763571219e-11
+          },
+          "modified": {
+            "source": 6.27358450343553e-08,
+            "transfer": 2.84857025696129e-07,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 4.060921426509207e-07,
+              "estimated_order": 2,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  -5.594677235407017e-11,
+                  2.2854529683688507e-12
+                ],
+                "(0,)": [
+                  -0.924562844341077,
+                  -3.4305439102829923e-12
+                ],
+                "(1,)": [
+                  -2.759859878131966e-11,
+                  -0.42999995962306103
+                ],
+                "(2,)": [
+                  -0.11999999613230435,
+                  5.575870734493292e-12
+                ],
+                "(3,)": [
+                  -1.6100182274875003e-10,
+                  -0.03999999992496102
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.10121799999615178,
+        "linear_seconds": 0.0003869999782182276,
+        "professional_seconds": 0.025815100001636893,
+        "seed": 1041750637,
+        "family": "independent",
+        "mode": "sparse",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -0.9245632596167802,
+            0.0
+          ],
+          "(1,)": [
+            0.0,
+            -0.43
+          ],
+          "(2,)": [
+            -0.12,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.04
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.6430316058139481,
+            "transfer": 1.002459782590626
+          },
+          "VAR2": {
+            "source": 2.3143053822501758e-11,
+            "transfer": 4.593826189535226e-11
+          },
+          "sparse_dynamics": {
+            "source": 0.0033261941872724187,
+            "transfer": 0.005687292108570525,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.004349002754198296,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  1.0003845143189287e-11,
+                  -2.4921362714962202e-11
+                ],
+                "(0,)": [
+                  -0.9201936878447285,
+                  -4.8086687126866893e-11
+                ],
+                "(1,)": [
+                  9.64726053539046e-12,
+                  -0.4290648972139567
+                ],
+                "(2,)": [
+                  -0.11999128645148088,
+                  -8.478307969962769e-13
+                ],
+                "(3,)": [
+                  -1.1128374613364012e-11,
+                  -0.039999677233705594
+                ],
+                "(0, 0)": [
+                  -9.73106530737234e-12,
+                  1.9639637603224677e-11
+                ],
+                "(0, 1)": [
+                  -1.4614622108379366e-11,
+                  2.0076487490470315e-11
+                ],
+                "(1, 1)": [
+                  -1.0725162002522879e-11,
+                  2.158930307484315e-11
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 3.082128376808387e-11,
+            "transfer": 5.619253516117604e-11
+          },
+          "modified": {
+            "source": 2.6580288131615412e-05,
+            "transfer": 9.542120252681344e-05,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 3.273239132296374e-05,
+              "estimated_order": 2,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  -9.755527648785047e-12,
+                  -2.0881733842070815e-13
+                ],
+                "(0,)": [
+                  -0.9245297879421036,
+                  1.82174544611198e-13
+                ],
+                "(1,)": [
+                  -6.1957620739361575e-12,
+                  -0.4299967364337003
+                ],
+                "(2,)": [
+                  -0.11999968141421369,
+                  -1.118956046669446e-12
+                ],
+                "(3,)": [
+                  -2.4507171171990104e-11,
+                  -0.039999994445872405
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.20531140000093728,
+        "linear_seconds": 0.00027950003277510405,
+        "professional_seconds": 0.02911499998299405,
+        "seed": 1041750637,
+        "family": "independent",
+        "mode": "noisy",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -0.9245632596167802,
+            0.0
+          ],
+          "(1,)": [
+            0.0,
+            -0.43
+          ],
+          "(2,)": [
+            -0.12,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.04
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.36861494005682066,
+            "transfer": 0.2144999955634314
+          },
+          "VAR2": {
+            "source": 0.509862062787083,
+            "transfer": 0.4652269979191351
+          },
+          "sparse_dynamics": {
+            "source": 0.2929153121399552,
+            "transfer": 0.9784728403469602,
+            "recovery": {
+              "matched_order": false,
+              "support": false,
+              "parameters": false,
+              "error": null,
+              "estimated_order": 1,
+              "shared_claim": null
+            }
+          },
+          "original": {
+            "source": 0.5900857516205511,
+            "transfer": 0.3204817711324379
+          },
+          "modified": {
+            "source": 0.2853349771603705,
+            "transfer": 0.6958810213459882,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 4.109661035730164,
+              "estimated_order": 2,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  -0.1392174857725982,
+                  -0.016512419008436516
+                ],
+                "(0,)": [
+                  0.6087106950240986,
+                  0.0
+                ],
+                "(1,)": [
+                  0.0,
+                  1.2101824743898046
+                ],
+                "(0, 0)": [
+                  0.1655224478777726,
+                  0.0
+                ],
+                "(0, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(1, 1)": [
+                  0.0,
+                  0.18940739284529512
+                ],
+                "(0, 0, 0)": [
+                  -3.402204446946295,
+                  0.0
+                ],
+                "(0, 0, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(0, 1, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(1, 1, 1)": [
+                  0.0,
+                  -1.0592684541538644
+                ],
+                "(2,)": [
+                  -0.11303970772460739,
+                  0.0
+                ],
+                "(3,)": [
+                  0.0,
+                  0.055873244510207344
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.11818970000604168,
+        "linear_seconds": 0.00028690003091469407,
+        "professional_seconds": 0.029831699968781322,
+        "seed": 1041750637,
+        "family": "independent",
+        "mode": "both",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -0.9245632596167802,
+            0.0
+          ],
+          "(1,)": [
+            0.0,
+            -0.43
+          ],
+          "(2,)": [
+            -0.12,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.04
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.6348025116336005,
+            "transfer": 0.9874969263596975
+          },
+          "VAR2": {
+            "source": 0.9177665486996935,
+            "transfer": 0.2820014417080608
+          },
+          "sparse_dynamics": {
+            "source": 0.1914801387287045,
+            "transfer": 0.03335525279078821,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.14154976954005893,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  0.06697851668993324,
+                  0.005251521020554293
+                ],
+                "(0,)": [
+                  -0.9455958036024832,
+                  0.0
+                ],
+                "(1,)": [
+                  0.0,
+                  -0.4440227747238446
+                ],
+                "(2,)": [
+                  0.0,
+                  0.0
+                ],
+                "(3,)": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 1.460773821653982,
+            "transfer": 0.31234479556280925
+          },
+          "modified": {
+            "source": 0.12574498589416708,
+            "transfer": 0.35776239559125,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.49600740865672754,
+              "estimated_order": 2,
+              "shared_claim": false,
+              "estimated": {
+                "()": [
+                  0.05330593138083751,
+                  -0.1438690830443043
+                ],
+                "(0,)": [
+                  -0.8072492606661706,
+                  0.0
+                ],
+                "(1,)": [
+                  0.0,
+                  -0.32896019179729963
+                ],
+                "(0, 0)": [
+                  -0.19704946094060255,
+                  0.0
+                ],
+                "(0, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(1, 1)": [
+                  0.0,
+                  0.09391699656461969
+                ],
+                "(0, 0, 0)": [
+                  -0.3884064758727569,
+                  0.0
+                ],
+                "(0, 0, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(0, 1, 1)": [
+                  0.0,
+                  0.0
+                ],
+                "(1, 1, 1)": [
+                  0.0,
+                  -0.08466465352498483
+                ],
+                "(2,)": [
+                  -0.13508211940982276,
+                  0.0
+                ],
+                "(3,)": [
+                  0.0,
+                  -0.11947060797407245
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.21528479998232797,
+        "linear_seconds": 0.0003174000303260982,
+        "professional_seconds": 0.03392570000141859,
+        "seed": 1041750637,
+        "family": "elastic",
+        "mode": "clean",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -1.471240595515592,
+            0.36
+          ],
+          "(1,)": [
+            0.36,
+            -1.1364065289499747
+          ],
+          "(2,)": [
+            -0.076,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.055
+          ],
+          "(1, 1, 1)": [
+            0.0,
+            -0.11
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.4082154029614448,
+            "transfer": 0.8609890326381572
+          },
+          "VAR2": {
+            "source": 0.004754126243078941,
+            "transfer": 0.0012716170033938885
+          },
+          "sparse_dynamics": {
+            "source": 0.0002925598818425795,
+            "transfer": 0.0004603320312145797,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.000936969300752701,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  2.4436863150983486e-09,
+                  3.325898330060019e-05
+                ],
+                "(0,)": [
+                  -1.4699508065452862,
+                  0.3596179931354169
+                ],
+                "(1,)": [
+                  0.35947304587538786,
+                  -1.135772991960179
+                ],
+                "(2,)": [
+                  -0.07599976109252066,
+                  -7.53508693743907e-05
+                ],
+                "(3,)": [
+                  4.23660638055074e-06,
+                  -0.05501794801941357
+                ],
+                "(0, 0)": [
+                  -1.692556176167345e-08,
+                  -0.00023134379165041198
+                ],
+                "(0, 1)": [
+                  2.443698400441486e-09,
+                  3.423891426969208e-05
+                ],
+                "(1, 1)": [
+                  -6.338704510402625e-09,
+                  -8.415156639476548e-05
+                ],
+                "(0, 0, 0)": [
+                  -1.5447726788712207e-08,
+                  -0.000216661369814392
+                ],
+                "(0, 0, 1)": [
+                  -2.6022351356196114e-08,
+                  -0.00035661250326556347
+                ],
+                "(0, 1, 1)": [
+                  -3.623954529600461e-08,
+                  -0.0005053978193028672
+                ],
+                "(1, 1, 1)": [
+                  -2.2137012502693015e-05,
+                  -0.10945919096448688
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.005853918203911667,
+            "transfer": 0.00351758386332944
+          },
+          "modified": {
+            "source": 4.4337821162315495e-07,
+            "transfer": 1.7159231729111783e-06,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 5.620400396751407e-06,
+              "estimated_order": 2,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  -9.335066128835936e-09,
+                  3.650554422207885e-07
+                ],
+                "(0,)": [
+                  -1.4712387534409754,
+                  0.3600010558992302
+                ],
+                "(1,)": [
+                  0.3599990986556961,
+                  -1.1364075462928902
+                ],
+                "(0, 0)": [
+                  6.551567527546021e-08,
+                  -2.654962904816927e-06
+                ],
+                "(0, 1)": [
+                  -1.0149508993131295e-08,
+                  6.502610891954653e-07
+                ],
+                "(1, 1)": [
+                  2.456974700523953e-08,
+                  -9.299534678292032e-07
+                ],
+                "(0, 0, 0)": [
+                  5.694721955189617e-08,
+                  -2.4440291367686346e-06
+                ],
+                "(0, 0, 1)": [
+                  1.0261684536230963e-07,
+                  -4.085820834795367e-06
+                ],
+                "(0, 1, 1)": [
+                  1.4819234482530048e-07,
+                  -7.41049642752914e-06
+                ],
+                "(1, 1, 1)": [
+                  -2.1083900595463016e-07,
+                  -0.10999503510374238
+                ],
+                "(2,)": [
+                  -0.07599997653046385,
+                  -8.988073831581982e-07
+                ],
+                "(3,)": [
+                  2.0371250474422295e-08,
+                  -0.05500025702345526
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.10933980002300814,
+        "linear_seconds": 0.0002802000381052494,
+        "professional_seconds": 0.027881099958904088,
+        "seed": 1041750637,
+        "family": "elastic",
+        "mode": "sparse",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -1.471240595515592,
+            0.36
+          ],
+          "(1,)": [
+            0.36,
+            -1.1364065289499747
+          ],
+          "(2,)": [
+            -0.076,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.055
+          ],
+          "(1, 1, 1)": [
+            0.0,
+            -0.11
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.0899691207874815,
+            "transfer": 2.6956504074895724
+          },
+          "VAR2": {
+            "source": 0.019397596167427922,
+            "transfer": 0.02703999162270787
+          },
+          "sparse_dynamics": {
+            "source": 0.006675730263420518,
+            "transfer": 0.014948176265987888,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.008622664350584607,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  2.3560462281313406e-07,
+                  0.0003486769940382904
+                ],
+                "(0,)": [
+                  -1.4596654115705812,
+                  0.35683277216675113
+                ],
+                "(1,)": [
+                  0.3552737072970925,
+                  -1.1305844897376598
+                ],
+                "(2,)": [
+                  -0.07599837767090904,
+                  -0.0006929359890136523
+                ],
+                "(3,)": [
+                  3.81510287341889e-05,
+                  -0.05517665275880486
+                ],
+                "(0, 0)": [
+                  -1.6999509061875206e-06,
+                  -0.0025093886922811005
+                ],
+                "(0, 1)": [
+                  3.3033317728026785e-07,
+                  0.0004736461119909201
+                ],
+                "(1, 1)": [
+                  -5.80282055905546e-07,
+                  -0.0008425759212588417
+                ],
+                "(0, 0, 0)": [
+                  -1.468768793776187e-06,
+                  -0.0022468180347408047
+                ],
+                "(0, 0, 1)": [
+                  -2.754747096102022e-06,
+                  -0.004031754972281024
+                ],
+                "(0, 1, 1)": [
+                  -3.4901400930955855e-06,
+                  -0.0052551200731276474
+                ],
+                "(1, 1, 1)": [
+                  -0.0001956767519032039,
+                  -0.10544980144609856
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.024920297688064755,
+            "transfer": 0.030693608666706233
+          },
+          "modified": {
+            "source": 8.571080600262715e-05,
+            "transfer": 0.0004929447835299791,
+            "recovery": {
+              "matched_order": true,
+              "support": true,
+              "parameters": true,
+              "error": 0.00048406294487127,
+              "estimated_order": 2,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  -1.4553525760184477e-06,
+                  3.107709204022173e-05
+                ],
+                "(0,)": [
+                  -1.4710961014130894,
+                  0.36010463830925543
+                ],
+                "(1,)": [
+                  0.359925749687698,
+                  -1.1364781371328898
+                ],
+                "(0, 0)": [
+                  1.127892651968108e-05,
+                  -0.0002505335191602603
+                ],
+                "(0, 1)": [
+                  -2.6941915477936295e-06,
+                  7.637678132880487e-05
+                ],
+                "(1, 1)": [
+                  3.1683658130323613e-06,
+                  -7.515508496576742e-05
+                ],
+                "(0, 0, 0)": [
+                  9.111957474713326e-06,
+                  -0.0001858324676210783
+                ],
+                "(0, 0, 1)": [
+                  1.831608209085922e-05,
+                  -0.0003992898284190883
+                ],
+                "(0, 1, 1)": [
+                  2.243412264021733e-05,
+                  -0.000645050487014739
+                ],
+                "(1, 1, 1)": [
+                  -1.2772505422886888e-05,
+                  -0.10962494793994139
+                ],
+                "(2,)": [
+                  -0.07599812067284752,
+                  -7.19571743445396e-05
+                ],
+                "(3,)": [
+                  1.7464102559267855e-06,
+                  -0.05502459825515755
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.20299209997756407,
+        "linear_seconds": 0.0003588999970816076,
+        "professional_seconds": 0.03504719998454675,
+        "seed": 1041750637,
+        "family": "elastic",
+        "mode": "noisy",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -1.471240595515592,
+            0.36
+          ],
+          "(1,)": [
+            0.36,
+            -1.1364065289499747
+          ],
+          "(2,)": [
+            -0.076,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.055
+          ],
+          "(1, 1, 1)": [
+            0.0,
+            -0.11
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 0.3936896924965092,
+            "transfer": 0.8668790445712257
+          },
+          "VAR2": {
+            "source": 0.4632829300245226,
+            "transfer": 1.177505973716562
+          },
+          "sparse_dynamics": {
+            "source": 0.07637579096023091,
+            "transfer": 0.10594305680483827,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.31103978468729004,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.0021625150323516112,
+                  -0.023089387432725983
+                ],
+                "(0,)": [
+                  -1.8348979992811296,
+                  0.0
+                ],
+                "(1,)": [
+                  0.4091525828356274,
+                  -1.4116289396712418
+                ],
+                "(2,)": [
+                  0.0,
+                  0.0
+                ],
+                "(3,)": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 1.0146656045676918,
+            "transfer": null
+          },
+          "modified": {
+            "source": 0.06736394457992685,
+            "transfer": 0.2041059132403509,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.14732695718250566,
+              "estimated_order": 2,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  -0.04246971857547592,
+                  0.007749423828050134
+                ],
+                "(0,)": [
+                  -1.386794487380558,
+                  0.42030926520656336
+                ],
+                "(1,)": [
+                  0.43559503431517654,
+                  -1.3409659777833103
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.11566220002714545,
+        "linear_seconds": 0.00044700002763420343,
+        "professional_seconds": 0.02813280001282692,
+        "seed": 1041750637,
+        "family": "elastic",
+        "mode": "both",
+        "truth_order": 2,
+        "truth_terms": {
+          "(0,)": [
+            -1.471240595515592,
+            0.36
+          ],
+          "(1,)": [
+            0.36,
+            -1.1364065289499747
+          ],
+          "(2,)": [
+            -0.076,
+            0.0
+          ],
+          "(3,)": [
+            0.0,
+            -0.055
+          ],
+          "(1, 1, 1)": [
+            0.0,
+            -0.11
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.1044308201243276,
+            "transfer": 2.6697144902203056
+          },
+          "VAR2": {
+            "source": 0.1672096346599568,
+            "transfer": 0.3144386598952305
+          },
+          "sparse_dynamics": {
+            "source": 0.19715340280405358,
+            "transfer": 0.6455435789188102,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.2033408493648777,
+              "estimated_order": 2,
+              "shared_claim": null,
+              "estimated": {
+                "()": [
+                  -0.010396269325865681,
+                  0.007096736080939442
+                ],
+                "(0,)": [
+                  -1.5157802827941769,
+                  0.0
+                ],
+                "(1,)": [
+                  0.39219041960876333,
+                  -1.164649976671561
+                ],
+                "(2,)": [
+                  0.0,
+                  0.0
+                ],
+                "(3,)": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "original": {
+            "source": 0.31558903692669243,
+            "transfer": 0.8712934731116626
+          },
+          "modified": {
+            "source": 0.16881419376279877,
+            "transfer": 3.774276920628787,
+            "recovery": {
+              "matched_order": true,
+              "support": false,
+              "parameters": false,
+              "error": 0.5063891860377914,
+              "estimated_order": 2,
+              "shared_claim": true,
+              "estimated": {
+                "()": [
+                  0.07399826843736959,
+                  -0.08013583471315058
+                ],
+                "(0,)": [
+                  -1.241362359980601,
+                  0.4368623391428159
+                ],
+                "(1,)": [
+                  0.41555544897022073,
+                  -1.2026760930481801
+                ],
+                "(0, 0)": [
+                  -0.8673177717729452,
+                  -0.028271579277304584
+                ],
+                "(0, 1)": [
+                  0.10527597420694453,
+                  -0.13488959680332532
+                ],
+                "(1, 1)": [
+                  -0.12945495308099889,
+                  0.24481785011533383
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.19775469996966422,
+        "linear_seconds": 0.0002899999963119626,
+        "professional_seconds": 0.026191099954303354,
+        "seed": 1041750637,
+        "family": "intervention",
+        "mode": "clean",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            0.0,
+            0.9
+          ],
+          "(1,)": [
+            -0.9,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.3579947039243034,
+            "transfer": 2.1874604389531327
+          },
+          "VAR2": {
+            "source": 1.2959055933021721,
+            "transfer": 2.2498666161369125
+          },
+          "sparse_dynamics": {
+            "source": 1.295917558569485,
+            "transfer": 2.249867793381283
+          },
+          "original": {
+            "source": 1.2959055933023893,
+            "transfer": 2.2498666161368734
+          },
+          "modified": {
+            "source": 1.2959056457246512,
+            "transfer": 2.2498666762146287
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.11172839999198914,
+        "linear_seconds": 0.00030099996365606785,
+        "professional_seconds": 0.025589400029275566,
+        "seed": 1041750637,
+        "family": "intervention",
+        "mode": "sparse",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            0.0,
+            0.9
+          ],
+          "(1,)": [
+            -0.9,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.3580125771764102,
+            "transfer": 2.1993963527549805
+          },
+          "VAR2": {
+            "source": 1.0691793525114899,
+            "transfer": 2.3136112621001583
+          },
+          "sparse_dynamics": {
+            "source": 1.0694548792050633,
+            "transfer": 2.3140040457564974
+          },
+          "original": {
+            "source": 1.0691793525124207,
+            "transfer": 2.313611262099891
+          },
+          "modified": {
+            "source": 1.0691859821082417,
+            "transfer": 2.313622699900268
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.205692799994722,
+        "linear_seconds": 0.00029830000130459666,
+        "professional_seconds": 0.030526500020641834,
+        "seed": 1041750637,
+        "family": "intervention",
+        "mode": "noisy",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            0.0,
+            0.9
+          ],
+          "(1,)": [
+            -0.9,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.346237168015253,
+            "transfer": 2.194101226722022
+          },
+          "VAR2": {
+            "source": 1.2889481910111327,
+            "transfer": 2.2492735268414474
+          },
+          "sparse_dynamics": {
+            "source": 1.2894170741695874,
+            "transfer": 2.2723398192287987
+          },
+          "original": {
+            "source": 1.288193937804338,
+            "transfer": 2.2504010528326392
+          },
+          "modified": {
+            "source": 1.2887447305672834,
+            "transfer": 2.252234733947026
+          }
+        }
+      },
+      {
+        "checks": {
+          "load": true,
+          "forecast": true,
+          "initial": true,
+          "times": true,
+          "dimensions": true,
+          "stability": true,
+          "intermediate": true,
+          "construct": true,
+          "alternative": true,
+          "compare": true,
+          "coverage": true
+        },
+        "plan": [
+          "load",
+          "forecast",
+          "stability",
+          "construct",
+          "alternative",
+          "compare",
+          "check"
+        ],
+        "seconds": 0.10579709999728948,
+        "linear_seconds": 0.00029479997465386987,
+        "professional_seconds": 0.028291499998886138,
+        "seed": 1041750637,
+        "family": "intervention",
+        "mode": "both",
+        "truth_order": 1,
+        "truth_terms": {
+          "(0,)": [
+            0.0,
+            0.9
+          ],
+          "(1,)": [
+            -0.9,
+            0.0
+          ]
+        },
+        "scores": {
+          "persistence": {
+            "source": 1.3535007531368588,
+            "transfer": 2.1968532691711076
+          },
+          "VAR2": {
+            "source": 1.0710368635726881,
+            "transfer": 2.312838372938822
+          },
+          "sparse_dynamics": {
+            "source": 1.0700982875236162,
+            "transfer": 2.2664635576829446
+          },
+          "original": {
+            "source": 1.0672968810093617,
+            "transfer": 2.3110958302344917
+          },
+          "modified": {
+            "source": 1.0716106086015291,
+            "transfer": 2.3130981102031187
+          }
+        }
+      }
+    ],
+    "summary": {
+      "all": {
+        "persistence": {
+          "n": 20,
+          "source": 0.7184132608666763,
+          "source_complete": 20,
+          "transfer": 1.2675493551217802,
+          "transfer_complete": 20
+        },
+        "VAR2": {
+          "n": 20,
+          "source": 0.34929758093421415,
+          "source_complete": 20,
+          "transfer": 0.5817994079988059,
+          "transfer_complete": 20
+        },
+        "sparse_dynamics": {
+          "n": 20,
+          "source": 0.28448413437437553,
+          "source_complete": 20,
+          "transfer": 0.5918092822607738,
+          "transfer_complete": 20,
+          "scored": 16,
+          "order": 11,
+          "support": 5,
+          "parameters": 6,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 20,
+          "source": 0.42524512447222546,
+          "source_complete": 20,
+          "transfer": 1.0704288840004508,
+          "transfer_complete": 19
+        },
+        "modified": {
+          "n": 20,
+          "source": 0.2787844340017621,
+          "source_complete": 20,
+          "transfer": 0.7184482394484432,
+          "transfer_complete": 20,
+          "scored": 16,
+          "order": 13,
+          "support": 7,
+          "parameters": 8,
+          "shared_claims": 7
+        }
+      },
+      "deterministic": {
+        "persistence": {
+          "n": 16,
+          "source": 0.5595325009425438,
+          "source_complete": 16,
+          "transfer": 1.0358234884271478,
+          "transfer_complete": 16
+        },
+        "VAR2": {
+          "n": 16,
+          "source": 0.141305101142925,
+          "source_complete": 16,
+          "transfer": 0.15689989887242367,
+          "transfer_complete": 16
+        },
+        "sparse_dynamics": {
+          "n": 16,
+          "source": 0.060299680501234895,
+          "source_complete": 16,
+          "transfer": 0.170844401822872,
+          "transfer_complete": 16,
+          "scored": 16,
+          "order": 11,
+          "support": 5,
+          "parameters": 6,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 16,
+          "source": 0.23652042030099996,
+          "source_complete": 16,
+          "transfer": 0.7677251824190697,
+          "transfer_complete": 15
+        },
+        "modified": {
+          "n": 16,
+          "source": 0.05314010706459606,
+          "source_complete": 16,
+          "transfer": 0.3275089105439889,
+          "transfer_complete": 16,
+          "scored": 16,
+          "order": 13,
+          "support": 7,
+          "parameters": 8,
+          "shared_claims": 7
+        }
+      },
+      "exchange": {
+        "persistence": {
+          "n": 4,
+          "source": 0.35851314973020315,
+          "source_complete": 4,
+          "transfer": 1.4327142217715296,
+          "transfer_complete": 4
+        },
+        "VAR2": {
+          "n": 4,
+          "source": 0.009619757918361255,
+          "source_complete": 4,
+          "transfer": 0.009596241629241211,
+          "transfer_complete": 4
+        },
+        "sparse_dynamics": {
+          "n": 4,
+          "source": 0.015013962743214931,
+          "source_complete": 4,
+          "transfer": 0.20554128271523853,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 2,
+          "support": 1,
+          "parameters": 1,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 4,
+          "source": 0.022706415599205464,
+          "source_complete": 4,
+          "transfer": 0.1321531123233449,
+          "transfer_complete": 4
+        },
+        "modified": {
+          "n": 4,
+          "source": 0.011890441559475384,
+          "source_complete": 4,
+          "transfer": 0.015805858812581022,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 3,
+          "support": 3,
+          "parameters": 3,
+          "shared_claims": 1
+        }
+      },
+      "quadratic": {
+        "persistence": {
+          "n": 4,
+          "source": 0.6269449769735933,
+          "source_complete": 4,
+          "transfer": 0.33053023923188657,
+          "transfer_complete": 4
+        },
+        "VAR2": {
+          "n": 4,
+          "source": 0.035032421974838135,
+          "source_complete": 4,
+          "transfer": 0.05113218337913772,
+          "transfer_complete": 4
+        },
+        "sparse_dynamics": {
+          "n": 4,
+          "source": 0.034113106210400736,
+          "source_complete": 4,
+          "transfer": 0.03169793340173559,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 2,
+          "support": 0,
+          "parameters": 1,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 4,
+          "source": 0.07040315791562493,
+          "source_complete": 4,
+          "transfer": 0.05416480925076735,
+          "transfer_complete": 4
+        },
+        "modified": {
+          "n": 4,
+          "source": 0.038827262047545344,
+          "source_complete": 4,
+          "transfer": 0.03607562897021664,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 2,
+          "support": 0,
+          "parameters": 1,
+          "shared_claims": 2
+        }
+      },
+      "independent": {
+        "persistence": {
+          "n": 4,
+          "source": 0.5035956179739383,
+          "source_complete": 4,
+          "transfer": 0.6067412489753593,
+          "transfer_complete": 4
+        },
+        "VAR2": {
+          "n": 4,
+          "source": 0.35690715290475405,
+          "source_complete": 4,
+          "transfer": 0.1868071099218422,
+          "transfer_complete": 4
+        },
+        "sparse_dynamics": {
+          "n": 4,
+          "source": 0.12194728207393701,
+          "source_complete": 4,
+          "transfer": 0.25441460516930103,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 3,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 4,
+          "source": 0.5127148933425794,
+          "source_complete": 4,
+          "transfer": 0.15820664169174176,
+          "transfer_complete": 4
+        },
+        "modified": {
+          "n": 4,
+          "source": 0.10277665151962856,
+          "source_complete": 4,
+          "transfer": 0.2634347807491977,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 4,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 0
+        }
+      },
+      "elastic": {
+        "persistence": {
+          "n": 4,
+          "source": 0.7490762590924408,
+          "source_complete": 4,
+          "transfer": 1.773308243729815,
+          "transfer_complete": 4
+        },
+        "VAR2": {
+          "n": 4,
+          "source": 0.16366107177374656,
+          "source_complete": 4,
+          "transfer": 0.38006406055947356,
+          "transfer_complete": 4
+        },
+        "sparse_dynamics": {
+          "n": 4,
+          "source": 0.0701243709773869,
+          "source_complete": 4,
+          "transfer": 0.19172378600521273,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 4,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 4,
+          "source": 0.3402572143465902,
+          "source_complete": 4,
+          "transfer": 2.7263761664104247,
+          "transfer_complete": 3
+        },
+        "modified": {
+          "n": 4,
+          "source": 0.05906607313173497,
+          "source_complete": 4,
+          "transfer": 0.9947193736439602,
+          "transfer_complete": 4,
+          "scored": 4,
+          "order": 4,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 4
+        }
+      },
+      "intervention": {
+        "persistence": {
+          "n": 4,
+          "source": 1.3539363005632064,
+          "source_complete": 4,
+          "transfer": 2.1944528219003105,
+          "transfer_complete": 4
+        },
+        "VAR2": {
+          "n": 4,
+          "source": 1.1812675000993706,
+          "source_complete": 4,
+          "transfer": 2.2813974445043352,
+          "transfer_complete": 4
+        },
+        "sparse_dynamics": {
+          "n": 4,
+          "source": 1.181221949866938,
+          "source_complete": 4,
+          "transfer": 2.275668804012381,
+          "transfer_complete": 4
+        },
+        "original": {
+          "n": 4,
+          "source": 1.1801439411571275,
+          "source_complete": 4,
+          "transfer": 2.281243690325974,
+          "transfer_complete": 4
+        },
+        "modified": {
+          "n": 4,
+          "source": 1.1813617417504263,
+          "source_complete": 4,
+          "transfer": 2.28220555506626,
+          "transfer_complete": 4
+        }
+      },
+      "clean": {
+        "persistence": {
+          "n": 5,
+          "source": 0.5433150014821838,
+          "source_complete": 5,
+          "transfer": 0.870670281509309,
+          "transfer_complete": 5
+        },
+        "VAR2": {
+          "n": 5,
+          "source": 0.26372415461313026,
+          "source_complete": 5,
+          "transfer": 0.45614102697970926,
+          "transfer_complete": 5
+        },
+        "sparse_dynamics": {
+          "n": 5,
+          "source": 0.25926047150102244,
+          "source_complete": 5,
+          "transfer": 0.4500996164397402,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 2,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 5,
+          "source": 0.2649170789436994,
+          "source_complete": 5,
+          "transfer": 0.4571439208312188,
+          "transfer_complete": 5
+        },
+        "modified": {
+          "n": 5,
+          "source": 0.2591812381367763,
+          "source_complete": 5,
+          "transfer": 0.449973767140649,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 3,
+          "support": 3,
+          "parameters": 3,
+          "shared_claims": 1
+        }
+      },
+      "sparse": {
+        "persistence": {
+          "n": 5,
+          "source": 0.9010054696314708,
+          "source_complete": 5,
+          "transfer": 1.6657812490821606,
+          "transfer_complete": 5
+        },
+        "VAR2": {
+          "n": 5,
+          "source": 0.2301859241030509,
+          "source_complete": 5,
+          "transfer": 0.4866600868952916,
+          "transfer_complete": 5
+        },
+        "sparse_dynamics": {
+          "n": 5,
+          "source": 0.21699175247197228,
+          "source_complete": 5,
+          "transfer": 0.4675705075022744,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 2,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 5,
+          "source": 0.233305425259717,
+          "source_complete": 5,
+          "transfer": 0.489506791708335,
+          "transfer_complete": 5
+        },
+        "modified": {
+          "n": 5,
+          "source": 0.21386900154584548,
+          "source_complete": 5,
+          "transfer": 0.46284932889228003,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 2,
+          "support": 2,
+          "parameters": 2,
+          "shared_claims": 2
+        }
+      },
+      "noisy": {
+        "persistence": {
+          "n": 5,
+          "source": 0.5345613702236162,
+          "source_complete": 5,
+          "transfer": 0.8723040710507355,
+          "transfer_complete": 5
+        },
+        "VAR2": {
+          "n": 5,
+          "source": 0.46288154223439265,
+          "source_complete": 5,
+          "transfer": 0.7849198996069092,
+          "transfer_complete": 5
+        },
+        "sparse_dynamics": {
+          "n": 5,
+          "source": 0.34358945723621026,
+          "source_complete": 5,
+          "transfer": 0.8286665223813225,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 3,
+          "support": 0,
+          "parameters": 1,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 5,
+          "source": 0.5946766857223624,
+          "source_complete": 5,
+          "transfer": 2.5205092166039704,
+          "transfer_complete": 4
+        },
+        "modified": {
+          "n": 5,
+          "source": 0.335114212463416,
+          "source_complete": 5,
+          "transfer": 0.636414326818362,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 4,
+          "support": 1,
+          "parameters": 2,
+          "shared_claims": 2
+        }
+      },
+      "both": {
+        "persistence": {
+          "n": 5,
+          "source": 0.8947712021294347,
+          "source_complete": 5,
+          "transfer": 1.661441818844916,
+          "transfer_complete": 5
+        },
+        "VAR2": {
+          "n": 5,
+          "source": 0.44039870278628274,
+          "source_complete": 5,
+          "transfer": 0.5994766185133138,
+          "transfer_complete": 5
+        },
+        "sparse_dynamics": {
+          "n": 5,
+          "source": 0.3180948562882971,
+          "source_complete": 5,
+          "transfer": 0.620900482719758,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 4,
+          "support": 1,
+          "parameters": 1,
+          "shared_claims": 0
+        },
+        "original": {
+          "n": 5,
+          "source": 0.6080813079631231,
+          "source_complete": 5,
+          "transfer": 0.8145556068582775,
+          "transfer_complete": 5
+        },
+        "modified": {
+          "n": 5,
+          "source": 0.30697328386101064,
+          "source_complete": 5,
+          "transfer": 1.3245555349424816,
+          "transfer_complete": 5,
+          "scored": 4,
+          "order": 4,
+          "support": 1,
+          "parameters": 1,
+          "shared_claims": 2
+        }
+      }
+    }
+  }
+}

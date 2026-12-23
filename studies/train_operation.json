@@ -1,0 +1,159 @@
+{
+  "examples": 852,
+  "seconds": 0.6960030000191182,
+  "params": 24576,
+  "probes": [
+    {
+      "message": "重新估计系数再预测7步",
+      "result": {
+        "scores": {
+          "original": 0.008980000391602516,
+          "modified": 0.0009699999936856329,
+          "recommended": 0.0002899999963119626,
+          "repaired": 0.00033999999868683517,
+          "refit": 0.983739972114563,
+          "paired": 0.0026199999265372753,
+          "stress": 0.0008399999933317304,
+          "other": 0.0022299999836832285
+        },
+        "version": null,
+        "refit": true,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "不要重新拟合",
+      "result": {
+        "scores": {
+          "original": 0.9850800037384033,
+          "modified": 0.0004900000058114529,
+          "recommended": 0.00011999999696854502,
+          "repaired": 0.00016999999934341758,
+          "refit": 0.013860000297427177,
+          "paired": 0.00013000000035390258,
+          "stress": 9.000000136438757e-05,
+          "other": 5.999999848427251e-05
+        },
+        "version": "original",
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "用修正模型",
+      "result": {
+        "scores": {
+          "original": 0.0001900000061141327,
+          "modified": 0.9977800250053406,
+          "recommended": 0.0006399999838322401,
+          "repaired": 0.001230000052601099,
+          "refit": 4.999999873689376e-05,
+          "paired": 7.000000186963007e-05,
+          "stress": 1.9999999494757503e-05,
+          "other": 3.9999998989515007e-05
+        },
+        "version": "modified",
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "请用推荐模型",
+      "result": {
+        "scores": {
+          "original": 0.0005499999970197678,
+          "modified": 0.001509999972768128,
+          "recommended": 0.9963300228118896,
+          "repaired": 0.00031999999191612005,
+          "refit": 0.00011999999696854502,
+          "paired": 0.0001500000071246177,
+          "stress": 5.999999848427251e-05,
+          "other": 0.0009599999757483602
+        },
+        "version": "recommended",
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "先算一下单步与自由滚动误差",
+      "result": {
+        "scores": {
+          "original": 0.0013500000350177288,
+          "modified": 0.0014400000218302011,
+          "recommended": 0.004019999876618385,
+          "repaired": 0.0015200000489130616,
+          "refit": 0.0019600000232458115,
+          "paired": 0.9848499894142151,
+          "stress": 0.0022799998987466097,
+          "other": 0.002570000011473894
+        },
+        "version": null,
+        "refit": false,
+        "paired": true,
+        "stress": false
+      }
+    },
+    {
+      "message": "比较修改前后的长期预测",
+      "result": {
+        "scores": {
+          "original": 0.0002500000118743628,
+          "modified": 0.005260000005364418,
+          "recommended": 0.0010400000028312206,
+          "repaired": 0.0032500000670552254,
+          "refit": 0.000910000002477318,
+          "paired": 0.0015899999998509884,
+          "stress": 0.0008800000068731606,
+          "other": 0.9868299961090088
+        },
+        "version": null,
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "用修复版接着推",
+      "result": {
+        "scores": {
+          "original": 7.000000186963007e-05,
+          "modified": 0.0009899999713525176,
+          "recommended": 9.000000136438757e-05,
+          "repaired": 0.9987999796867371,
+          "refit": 1.9999999494757503e-05,
+          "paired": 1.9999999494757503e-05,
+          "stress": 9.999999747378752e-06,
+          "other": 9.999999747378752e-06
+        },
+        "version": "repaired",
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    },
+    {
+      "message": "上次的两个公式有没有奇点",
+      "result": {
+        "scores": {
+          "original": 0.7089300155639648,
+          "modified": 0.011130000464618206,
+          "recommended": 0.05463999882340431,
+          "repaired": 0.11562000215053558,
+          "refit": 0.012009999714791775,
+          "paired": 0.026259999722242355,
+          "stress": 0.04693000018596649,
+          "other": 0.024469999596476555
+        },
+        "version": "original",
+        "refit": false,
+        "paired": false,
+        "stress": false
+      }
+    }
+  ]
+}

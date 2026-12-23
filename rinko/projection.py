@@ -1,6 +1,7 @@
 """Forecasting and validation kernels. No text generation or access to dialogue history."""
 
 import numpy as np
+from .cost import measured, timed
 from . import rollout, shared_dynamics
 from .discovery_table import compete
 from .records import fingerprint
@@ -18,6 +19,7 @@ def coordinates(table, state):
     return t, x
 
 
+@measured("search")
 def fit_discrete(t, x, names, library):
     """Backtest only: rerun the original selection pipeline on a strict prefix."""
     dt = np.diff(t)
@@ -37,13 +39,14 @@ def fit_discrete(t, x, names, library):
     ]
 
 
-def project(state, initial, intervals, t0, *, modified=False):
+@measured("rollout")
+def project(state, initial, intervals, t0, *, modified=False, repaired=False):
     names = state["names"]
     if modified:
         model = state["continuous"]
         out = shared_dynamics.simulate(model, initial, intervals)
     else:
-        model = state["programs"]
+        model = state["repaired"] if repaired else state["programs"]
         missing = [k for k in names if k not in model]
         if missing:
             raise ValueError(f"缺少 {', '.join(missing)} 的更新方程，无法联合递推。")
@@ -55,12 +58,13 @@ def project(state, initial, intervals, t0, *, modified=False):
         times=times.tolist(),
         columns=names,
         requested=len(intervals) - 1,
-        source="continuous" if modified else "discrete",
+        source="continuous" if modified else "repaired" if repaired else "discrete",
         model_id=fingerprint(model),
         origin=float(t0),
         initial=initial.tolist(),
         initial_dt=float(intervals[0]),
-        dt=float(intervals[1]),
+        dt=float(intervals[1]) if min(intervals[1:]) == max(intervals[1:]) else None,
+        intervals=list(intervals[1:]),
     )
     return out
 
@@ -90,6 +94,7 @@ def score(rows, truth, names, scale):
     )
 
 
+@measured("validation")
 def compare(table, state, h):
     """All strategies see the same prefix, two seed positions and timestamp grid."""
     t, x = coordinates(table, state)
@@ -103,7 +108,7 @@ def compare(table, state, h):
     intervals = np.diff(t[cut - 2 :])
     model = fit_discrete(t[:cut], x[:cut], names, state["library"])
     before = rollout.predict(model, seed, intervals)
-    derived = shared_dynamics.discover(t[:cut], x[:cut], names)
+    derived = timed("construction", shared_dynamics.discover, t[:cut], x[:cut], names)
     after = shared_dynamics.simulate(derived, seed, intervals)
     scale = np.maximum(x[:cut].std(0), 1.0e-10)
     trials = {
@@ -135,6 +140,7 @@ def compare(table, state, h):
     )
 
 
+@measured("validation")
 def feedback(table, state, old_table):
     """Score strictly aligned, newly arrived labels against frozen predictions."""
     forecasts = state.get("pending", {})
@@ -153,6 +159,9 @@ def feedback(table, state, old_table):
     _, seen = coordinates(old_table, state)
     scores = {}
     for k, f in forecasts.items():
+        if len(t) > len(f["times"]) and f["status"] != "complete":
+            scores[k] = dict(status="incomplete", completed=len(f["times"]))
+            continue
         if len(t) > len(f["times"]) or not np.allclose(
             t, f["times"][: len(t)], atol=1e-8, rtol=0
         ):
@@ -160,5 +169,21 @@ def feedback(table, state, old_table):
         scores[k] = score(
             f["rows"][: len(t)], x, state["names"], np.maximum(seen.std(0), 1e-10)
         )
-    best = min(scores, key=lambda k: scores[k]["normalized"])
-    return dict(n=len(t), scores=scores, best=best)
+    complete = [k for k, v in scores.items() if v["status"] == "scored"]
+    if not complete:
+        return
+    best = min(complete, key=lambda k: scores[k]["normalized"])
+    report = dict(n=len(t), scores=scores, best=best)
+    if "original" in forecasts:
+        from .validation import paired
+
+        old_t, _ = coordinates(old_table, state)
+        report["paired"] = paired(
+            state,
+            np.r_[old_t, t],
+            np.vstack((seen, x)),
+            len(old_t),
+            len(old_t) + len(t),
+            frozen=forecasts["original"],
+        )
+    return report

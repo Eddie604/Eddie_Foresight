@@ -1,0 +1,52 @@
+{
+  "script": "7a54eb681fce6624a000886ac9adc462bbfc6b88d317a166a27bed3499325b40",
+  "original": "12eb9bfe73900ba4643921f936e0754a25337bf6",
+  "development": [
+    1041750637
+  ],
+  "final": [
+    249262909,
+    130104123
+  ],
+  "families": [
+    "exchange",
+    "quadratic",
+    "independent",
+    "elastic",
+    "intervention"
+  ],
+  "modes": {
+    "clean": [
+      1,
+      0.0
+    ],
+    "sparse": [
+      3,
+      0.0
+    ],
+    "noisy": [
+      1,
+      0.025
+    ],
+    "both": [
+      3,
+      0.025
+    ]
+  },
+  "n_dense": 109,
+  "dt_dense": 0.082,
+  "horizon": 12,
+  "forecast": "free-run from source. All targets are clean underlying states, except independent interventions. RMSE divided by source standard deviation per variable. Penalty = min(NRMSE,10); missing/invalid = 10. Report unpenalized errors too.",
+  "transfer": "another trajectory of the SAME dynamics and grid, no adaptation. All methods get only its first two noisy rows. Forecast next H, no parameter refit. Different conditions use different dt and the same clean source span.",
+  "control": "Hidden random intervention immediately after the end of observed rows. Do not assign deterministic structural recovery to this control.",
+  "recovery": "Only ground-truth order qualifies. Undo learned scales/centers/time unit and expand products before comparison. Exact monomial support threshold 0.02 times maximum true absolute coefficient. Relative Frobenius parameter error on union of all terms, including false positives. Order mismatch or missing model fails both. Parameter recovery threshold 0.10.",
+  "methods": [
+    "persistence",
+    "VAR2",
+    "sparse_dynamics",
+    "original",
+    "modified"
+  ],
+  "professional": "SINDy-style standardized polynomial library and sequentially thresholded least squares. Select derivative order, degree and relative pruning via inner rollout. No known true orders supplied.",
+  "split": "Final seeds are for one post-development evaluation. Family forms and noise distributions overlap by design. Paired with the archived original checkout on identical inputs."
+}

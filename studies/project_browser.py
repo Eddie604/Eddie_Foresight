@@ -1,6 +1,7 @@
 """Visible data, real HTTP/browser, and a future kept out of the conversation until scoring."""
 
 import json
+from time import perf_counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -39,6 +40,7 @@ def run(n=61, h=20):
             def send(message):
                 box = page.get_by_role("textbox")
                 box.fill(message)
+                start = perf_counter()
                 with page.expect_response("**/api/cognition") as response:
                     box.press("Enter")
                 rep = response.value
@@ -53,7 +55,13 @@ def run(n=61, h=20):
                 page.get_by_role("log").get_by_text(
                     r["answer"], exact=True
                 ).last.wait_for()
-                record["turns"].append(dict(request=message, reply=r))
+                record["turns"].append(
+                    dict(
+                        request=message,
+                        reply=r,
+                        browser_ms=round((perf_counter() - start) * 1000, 3),
+                    )
+                )
                 print(r["answer"][:110], r["metrics"], flush=True)
                 return r["evidence"]
 
@@ -75,6 +83,14 @@ def run(n=61, h=20):
                 .count()
                 == h
             )
+            assert projected["paired"]["model_id"] == f["model_id"]
+            assert projected["stress"]["tests"]
+            assert "experiment" in projected
+            # Recreate the desk on disk, keeping the page and pending forecasts.
+            from rinko.cognition import ResearchDesk
+
+            s.desk = ResearchDesk(s.desk.path, planner="auto")
+            record["desk_reopened"] = True
             truth = np.column_stack((a[n:], b[n:]))
             record["future_rmse"] = {
                 key: np.sqrt(
@@ -84,6 +100,19 @@ def run(n=61, h=20):
             }
             labels = send("后来实际测得以下数值。核对原先的预测。\n" + table(n, n + h))
             assert labels["prospective_validation"]["n"] == h
+            report = labels["prospective_validation"]["paired"]
+            assert report["model_id"] == f["model_id"]
+            assert report["free"]["rows"] == f["rows"]
+            page.locator("summary").filter(has_text="同一公式逐步核验").last.click()
+            assert (
+                page.get_by_role("table", name="单步与自由递推核验")
+                .last.locator("tbody tr")
+                .count()
+                == h
+            )
+            applied = send("用推荐模型，从新的末两行出发向后算七步。")
+            assert len(applied["forecast"]["rows"]) == 7
+            assert applied["forecast"]["origin"] == float(t[-1])
             assert not errors, errors
         finally:
             browser.close()

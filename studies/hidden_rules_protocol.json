@@ -1,0 +1,16 @@
+{
+  "sha256": "d630ab6a2c98a5f1da875e742645e3b846fa25973fdbd3cba76525fd78431aa5",
+  "seed": 914763969,
+  "epsilon": [
+    0.0,
+    0.018
+  ],
+  "design": "16 independent runs per arm, comprising five smooth or nonsmooth nonlinear families, an affine control and identical-prefix interventions in two noise conditions with paired inputs. Paired conditions do not count as independent world draws.",
+  "visibility": "External worker receives 72 training pairs and bounded oracle access to [-1.7,1.7]^2, at most 56 calls and budget 384. Each arm uses fresh memory. Worker sees test locations only after model, rule and decision commitment. No test responses returned. Isolation is at the software interface, not a security sandbox.",
+  "noise": "Uniform independent per-component noise in [-epsilon,epsilon]. Calls at equal indices have equal error for each policy. Test labels are noise-free.",
+  "endpoint": "Per-component RMSE and combined NRMSE using per-component test standard deviation in each band. Aggregate equal-weight cases with a cap and failure penalty of 10; lower is better. Retain raw per-case metrics, largest residual examples and failed attempts. Separate bands and cases, no model selection on final labels.",
+  "bands": "96 inside, 96 in reachable outer region, 96 strictly outside allowed probes; paired interventions are unidentifiable from all possible allowed probes.",
+  "comparisons": "Adaptive, fixed, always, base. RBF kernel ridge with unpenalized intercept and analytic leave-one-out width and penalty selection on initial observed data. A second RBF uses the same observed labels including all adaptive probes.",
+  "runtime": "26 second learner subprocess watchdog, timeout or exception is a failure. Full elapsed wall time reported.",
+  "gate": "Stable superiority requires lower aggregate loss in every band against every comparator and no degradation on the affine control. Do not infer universal transfer or novel mathematics from a finite pass."
+}

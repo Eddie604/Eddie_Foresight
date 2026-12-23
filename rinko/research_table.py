@@ -1,6 +1,7 @@
 """Schema-aware research decisions, separate from the short dialogue classifier."""
 
 import re
+from .cost import timed
 import numpy as np
 
 from .discovery_table import compete, invariant
@@ -75,12 +76,12 @@ def _plan(table, request):
 def study(table, request="", memory=()):
     from .dialogue_model import infer
 
-    hint = infer(request or table.goal, "多变量观测，研究数据")
+    hint = timed("planning", infer, request or table.goal, "多变量观测，研究数据")
     programs = list(dict.fromkeys(list(memory) + hint["proposals"][:4]))[:8]
     data = table.data
     n, d = data.shape
     names = table.names
-    temporal, clock, target, steps = _plan(table, request)
+    temporal, clock, target, steps = timed("planning", _plan, table, request)
     indices = [i for i in range(d) if i != clock]
     if not indices:
         raise ValueError("只有时间列，没有观测变量。")
@@ -148,7 +149,9 @@ def study(table, request="", memory=()):
         steps.append("用当前状态和上一段变化率构造新项，预测下一段的平均变化率")
         for j in chosen:
             key = fields[j]
-            r = compete(
+            r = timed(
+                "search",
+                compete,
                 x,
                 keys,
                 values[2:, j],
@@ -160,7 +163,7 @@ def study(table, request="", memory=()):
             r["worst"]["row"] = r["worst"].pop("index") + 3
             r["equation"] = f"{key}[i+1] ≈ {key}[i] + Δt × ({r['rhs']})"
             models[key] = r
-        flow = flow_check(t, values, fields)
+        flow = timed("initial_flow", flow_check, t, values, fields)
         evidence["flow"] = flow
         if flow["status"] in ("supported", "failed"):
             verdict = "通过" if flow["status"] == "supported" else "未通过"
@@ -178,7 +181,7 @@ def study(table, request="", memory=()):
                 )
         else:
             lines.append(flow["reason"])
-        inv = invariant(values, fields)
+        inv = timed("search", invariant, values, fields)
         if inv:
             evidence["invariant"] = inv
         base = "沿用当前值"
@@ -194,7 +197,9 @@ def study(table, request="", memory=()):
         cols = [i for i in range(d) if i != target]
         y = data[:, target]
         cut = n - max(2, n // 5)
-        r = compete(
+        r = timed(
+            "search",
+            compete,
             data[:, cols],
             [names[i] for i in cols],
             y,
@@ -235,9 +240,78 @@ def study(table, request="", memory=()):
         and flow["status"] in ("failed", "unstable")
         and any(model["supported"] for model in models.values())
     ):
-        lines.append("单步预测与连续推演的证据不一致，暂不采纳为稳定的动力学规律。")
+        lines.append("连续候选未通过检验。离散公式的多步能力单独评分。")
     lines.append("单组观测不足以确定唯一物理定律或因果方向。")
     return answer("\n" + "\n".join(lines))
+
+
+def _joint_study(desk, table, goal, result):
+    """Passive shared-response analysis. Never infer an intervention oracle."""
+    from .goal_model import requirements
+
+    ev = result["evidence"]
+    names = table.names
+    if (
+        ev.get("mode") != "regression"
+        or len(names) < 4
+        or len(table.data) < 20
+        or any(CLOCK.match(n) for n in names)
+    ):
+        return
+    if requirements(goal)["scores"]["construct"] < 0.55 and not re.search(
+        r"多输出|共同|共享|多个响应|多个输出|multi.output|shared", goal, re.I
+    ):
+        return
+    # Prefer explicit input labels. Only use the first two columns as a stated
+    # convention if column roles are missing.
+    marked = re.search(
+        r"(?:输入|自变量|inputs?)\s*(?:为|是|=|:)?\s*(.+?)(?:作为|输出|响应|因变量|outputs?|[。；;]|$)",
+        goal,
+        re.I,
+    )
+    cols = []
+    if marked:
+        cols = [
+            i
+            for i, n in enumerate(names)
+            if re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", marked[1], re.I)
+        ]
+    if not cols:
+        cols = [0, 1]
+    if len(cols) != 2:
+        result["answer"] += "\n共享构造器需要两个明确的输入变量，本次保留普通回归。"
+        return
+    heads = [i for i in range(len(names)) if i not in cols]
+    # Bound the working matrix independently of the full-speed table fit.
+    data = table.data[:: max(1, (len(table.data) + 511) // 512)]
+    model = desk._induce(data[:, cols], data[:, heads])
+    x = [names[i] for i in cols]
+    y = [names[i] for i in heads]
+    ev["induction"] = dict(inputs=x, outputs=y, samples=len(data), model=model)
+    result["steps"].append("按多个响应的共同误差生成并核验候选")
+    lines = [
+        f"另按 {', '.join(x)} 为输入、{', '.join(y)} 为响应，使用 {len(data)} 行观测做联合拟合。没有可调用的干预实验，不能据此否定整个可加函数族。"
+    ]
+    if model["rule"]:
+        r = model["rule"]
+        pieces = [
+            f"{a:+.6g}·" + "·".join(x[j] for j in t)
+            for a, t in zip(r["weights"], r["terms"])
+        ]
+        lines.append(
+            "保留共享量 z = "
+            + r["op"]
+            + "("
+            + "".join(pieces).lstrip("+")
+            + ")。各输出独立估计系数。"
+        )
+        score = model["validation"]["reserved"]
+        lines.append(
+            f"保留段均方根误差从 {score['baseline']:.6g} 变为 {score['candidate']:.6g}。"
+        )
+    else:
+        lines.append("候选未达到增益门槛，保留基础表示。")
+    result["answer"] += "\n" + "\n".join(lines)
 
 
 def route_data(desk, message, history):
@@ -245,7 +319,10 @@ def route_data(desk, message, history):
     from . import workflow, goal_model, projection
 
     try:
-        table = parse(message)
+        raw = message
+        if history and "\n" not in raw:
+            raw = goal_model.without_grid(raw)
+        table = timed("parse", parse, raw)
     except ValueError as exc:
         return dict(
             answer=str(exc),
@@ -367,6 +444,7 @@ def route_data(desk, message, history):
     ev = result["evidence"]
     if not ev.get("models"):
         return result
+    _joint_study(desk, table, request or table.goal, result)
     state = workflow.capture(
         table, result, previous[1] if previous and not fresh else None
     )
