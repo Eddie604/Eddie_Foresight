@@ -234,6 +234,11 @@ def _summary(case):
 def respond(desk, m, history):
     from .cognition import NUMBER, PAIRS, SIM, infer
 
+    from .research_table import route_data
+
+    report = route_data(desk, m, history)
+    if report is not None:
+        return report
     points = [[float(x), float(y)] for x, y in PAIRS.findall(m)]
     prior = _find(desk.bank, history)
     old_kind, _ = infer(
@@ -253,7 +258,12 @@ def respond(desk, m, history):
             if len(a) != len(b):
                 raise ValueError("两列观测的长度不同。")
             points = [list(p) for p in zip(a, b)]
-    if old_kind == "series" and not points and not prior:
+    if (
+        old_kind == "series"
+        and not points
+        and not prior
+        and re.search(r"数列|递推|整数序列|下一项|sequence", m, re.I)
+    ):
         return desk._legacy(m, history)
     _check(points)
     start = len(points) >= 3

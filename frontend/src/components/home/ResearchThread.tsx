@@ -6,6 +6,7 @@ import { RinkoEmblem } from '../emblem/RinkoEmblem';
 import { useTheme } from '../../context/ThemeContext';
 
 const labels: Record<string, string> = {
+  columns: '列名', models: '候选与验证', summary: '数据摘要', invariant: '低漂移关系', mode: '研究方向', goal: '研究问题', layout: '数据布局', interval: '时间间隔', baseline: '对照', time: '时间列',
   elapsed_ms: '用时 (ms)', queries: '观测次数', candidates: '候选数', confidence: '意图模型分数',
   holdout: '留出观测', variables: '变量与单位', obligations: '证明义务', precondition: '适用条件',
   programs: '可执行结构', rules: '已学组合', exact_check: '精确数列检查', independent_conjecture: '独立猜想',
@@ -77,7 +78,7 @@ export const ResearchThread: React.FC = () => {
       <div role="log" aria-label="提问与研究结果" className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-1 py-5 [overflow-wrap:anywhere]">
         {turns.map(({ question, reply, error }, index) => (
           <div key={index} ref={index === turns.length - 1 ? latest : undefined} className="scroll-mt-4">
-            <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-[var(--bg-active)] px-4 py-2.5 text-[14px]">{question}</p>
+            <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-[var(--bg-active)] px-4 py-2.5 text-[14px]">{question.length > 1600 ? question.slice(0, 320) + '…（已发送 ' + question.length.toLocaleString() + ' 字符）' : question}</p>
             <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[var(--accent)]">
               <span className="h-2 w-2 rotate-45 rounded-[2px] bg-current" />
               凛子 {reply?.kind && <span className="text-[var(--text-muted)]">· {labels[reply.kind] ?? reply.kind}</span>}

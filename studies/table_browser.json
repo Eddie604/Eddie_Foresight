@@ -1,0 +1,38 @@
+[
+  {
+    "chars": 2713,
+    "bytes": 2850,
+    "rows": 61,
+    "columns": 3,
+    "mode": "dynamics",
+    "status": 200,
+    "elapsed_ms": 427.54
+  },
+  {
+    "chars": 15,
+    "bytes": 2468,
+    "rows": 61,
+    "columns": 3,
+    "mode": "dynamics",
+    "status": 200,
+    "elapsed_ms": 16.99
+  },
+  {
+    "chars": 113653,
+    "bytes": 119669,
+    "rows": 2500,
+    "columns": 3,
+    "mode": "dynamics",
+    "status": 200,
+    "elapsed_ms": 323.73
+  },
+  {
+    "chars": 17,
+    "bytes": 5896,
+    "rows": 2500,
+    "columns": 3,
+    "mode": "regression",
+    "status": 200,
+    "elapsed_ms": 13.75
+  }
+]

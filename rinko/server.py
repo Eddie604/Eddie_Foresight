@@ -262,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/run":
             max_len = 2048
         elif path == "/api/cognition":
-            max_len = 98304
+            max_len = 12 * 1024 * 1024
         elif path.startswith("/api/science/"):
             max_len = 262144
         else:

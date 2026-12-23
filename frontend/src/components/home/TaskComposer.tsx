@@ -136,7 +136,7 @@ export const TaskComposer: React.FC = () => {
     return { unrecognized, command, model, task, seed, rounds, path, generation };
   };
 
-  const structured = useMemo(() => parseStructuredInput(text.trim()), [text]);
+  const structured = useMemo(() => parseStructuredInput(text.length > 2048 ? "research" : text.trim()), [text]);
   const numericPrompt = /^\d+(?:\s+\d+)+$/.test(text.trim()) || (chatting && /^\d+$/.test(text.trim()));
   const isRun = !numericPrompt && !structured.unrecognized && !structured.command &&
     (structured.model !== undefined || structured.task !== undefined ||
@@ -144,6 +144,30 @@ export const TaskComposer: React.FC = () => {
       structured.generation !== undefined);
   const ask = !!text.trim() && !structured.command && !isRun;
   const researchMode = ask || (chatting && !text.trim());
+  const dataPicker = (
+    <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+      title="把 CSV、TSV、TXT、Markdown 或 JSON 追加到输入框，确认后一起发送">
+      <FileUp size={13.5} /> 添加数据
+      <input type="file" className="hidden" accept=".csv,.tsv,.txt,.md,.json" disabled={locked}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            if (file.size > 8_000_000) throw new Error('文件过大，请分批分析。');
+            const data = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+            const next = [textareaRef.current?.value, data].filter(Boolean).join('\n');
+            if (next.length > 2_000_000) throw new Error('问题和观测合计超过 200 万字符，请分批分析。');
+            setText(next);
+            setFeedback(null);
+            requestAnimationFrame(() => { if (textareaRef.current) autoResize(textareaRef.current); });
+          } catch (err) {
+            setFeedback({kind:'error',text:err instanceof TypeError ? '请使用 UTF-8 文本文件。' : String(err)});
+          }
+        }} />
+    </label>
+  );
+
   const handleSubmit = async () => {
     if (locked) return;
     setErrorMsg(null);
@@ -156,6 +180,10 @@ export const TaskComposer: React.FC = () => {
       return;
     }
 
+    if (trimmed.length > 2_000_000) {
+      setFeedback({ kind: 'error', text: '问题和观测合计超过 200 万字符，未发送。请分批分析。' });
+      return;
+    }
     if (ask) {
       void research.send(trimmed);
       if (textareaRef.current) textareaRef.current.style.height = '56px';
@@ -303,8 +331,7 @@ export const TaskComposer: React.FC = () => {
               }
             }}
             aria-label="向凛子提问或输入实验指令"
-            maxLength={1600}
-            placeholder={chatting ? '继续追问，或输入新观测…' : '问凛子一个数学或物理问题，输入 / 查看实验指令…'}
+            placeholder={chatting ? '继续追问，或输入新观测…' : '描述研究问题，粘贴观测或添加数据文件…'}
             className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
           />
         </div>
@@ -312,11 +339,15 @@ export const TaskComposer: React.FC = () => {
         {/* Bottom Toolbar — Quiet borderless ghost controls + right-pinned Run button */}
         <div className="flex items-center justify-between gap-2 px-3.5 pb-3 pt-1">
           {researchMode ? (
-            <span className="pl-1.5 text-xs text-[var(--text-muted)]">
-              本地研究 {text.length > 1350 && ' · ' + text.length + '/1600'}
-            </span>
+            <div className="flex items-center gap-1">
+              {dataPicker}
+              <span className="text-xs text-[var(--text-muted)]">
+                本地研究 {text.length > 500 && ' · ' + text.length.toLocaleString() + ' 字符'}
+              </span>
+            </div>
           ) : (
             <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
+              {dataPicker}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -327,7 +358,7 @@ export const TaskComposer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="导入已导出的 rinko-runs.json 记录（仅作复查；通用文件理解尚未接入）"
+                title="导入已导出的 rinko-runs.json 记录，仅作复查"
                 className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <FileUp size={13.5} />

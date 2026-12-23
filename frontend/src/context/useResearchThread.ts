@@ -28,7 +28,7 @@ export function useResearchThread() {
     active.current = controller;
     const previous = turns.filter(t => t.reply).slice(-4);
     const history = previous.flatMap(({ question, reply }) => [
-      { role: 'user', text: question },
+      { role: 'user', text: question.slice(0, 1200) },
       { role: 'assistant', text: reply!.answer.slice(0, 1600) },
     ]);
     const update = (result: Partial<Turn>) => {
@@ -46,6 +46,7 @@ export function useResearchThread() {
         body: JSON.stringify({ message, history }),
         signal: controller.signal,
       });
+      if (response.status === 413) throw new Error('观测数据超出接口容量，未截断数据。请分批分析。');
       const data = await response.json().catch(() => null);
       if (!response.ok || typeof data?.answer !== 'string' || !data.answer.trim()) {
         update({ error: typeof data?.error === 'string' ? data.error : '本地研究服务没有返回有效结果，请检查服务版本。' });

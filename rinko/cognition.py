@@ -36,6 +36,7 @@ class ResearchDesk:
         self.path = Path(path) if path else None
         self.bank = {}
         self.context = {}
+        self.datasets = {}
         if self.path and self.path.exists():
             self.bank = json.loads(self.path.read_text(encoding="utf8"))
 
@@ -47,8 +48,12 @@ class ResearchDesk:
         self.bank = bank
 
     def ask(self, message, history=()):
-        if not isinstance(message, str) or not 0 < len(message.strip()) <= 1600:
-            raise ValueError("请输入 1 到 1600 个字符。")
+        from .observations import MAX_CHARS
+
+        if not isinstance(message, str) or not 0 < len(message.strip()) <= MAX_CHARS:
+            raise ValueError(
+                "研究问题和数据合计应为 1 到 200 万个字符。没有截取部分数据。"
+            )
         if (
             not isinstance(history, (tuple, list))
             or len(history) > 16
@@ -164,6 +169,12 @@ class ResearchDesk:
                     + ("条件为 " + cert.precondition if cert.precondition else "")
                 )
             return reply("未得到有效证明。请检查定义域和等式。")
+        if kind == "series" and not re.search(
+            r"数列|递推|整数序列|下一项|sequence", m, re.I
+        ):
+            return reply(
+                "我还不能确定要解释的变量。可以把现象和原始观测一起发来，我会先检查数据结构和可检验的关系。"
+            )
         if kind == "memory":
             evidence["数值学习轮数"] = self.bank.get("feedback", {}).get("tick", 0)
             rows = self.bank.get("rows", [])
@@ -227,7 +238,9 @@ class ResearchDesk:
                     or any(not re.fullmatch(r"-?\d{1,9}", n) for n in numbers)
                     or "/" in m
                 ):
-                    return reply("请提供 5 到 32 个整数，每项不超过 9 位。")
+                    return reply(
+                        "目前无法确认这些数字是否构成完整的整数数列。请说明数字代表的观测量和研究目标。"
+                    )
                 y = np.array([int(n) for n in numbers], float)
                 x = np.arange(1, len(y) + 1, dtype=float)
                 label = "数列（从第 1 项开始）"
