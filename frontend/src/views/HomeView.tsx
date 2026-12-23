@@ -1,3 +1,4 @@
+import { ResearchThread } from '../components/home/ResearchThread';
 import React, { useEffect, useState } from 'react';
 import { Activity, BrainCircuit, ExternalLink, Play } from 'lucide-react';
 import { RinkoEmblem } from '../components/emblem/RinkoEmblem';
@@ -24,7 +25,7 @@ function getTimeGreeting(name: string): { greeting: string; sub: string } {
 
 export const HomeView: React.FC = () => {
   const { prefs, effectiveTheme, effectiveMode, effectiveReducedMotion } = useTheme();
-  const { emblemState, runExperiment, setPage, sessionRuns, busy } = useWorkspace();
+  const { research, emblemState, runExperiment, setPage, sessionRuns, busy } = useWorkspace();
   const [emblemSize, setEmblemSize] = useState(() =>
     typeof window !== 'undefined' && window.innerWidth < 640 ? 136 : 172
   );
@@ -62,6 +63,15 @@ export const HomeView: React.FC = () => {
     },
   ];
 
+  if (research.turns.length) {
+    return (
+      <div className="flex h-[calc(100dvh-3rem)] min-h-[390px] flex-col items-center px-3 pb-4 sm:px-6 sm:pb-6">
+        <ResearchThread />
+        <TaskComposer />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center px-4 pb-12 pt-4">
       {/* Layer 1: Dynamic Original Rinko Crystal Emblem */}
@@ -93,7 +103,7 @@ export const HomeView: React.FC = () => {
       <TaskComposer />
 
       {/* Layer 4: Four Lightweight Action Pills (2x2 balanced grid on mobile) */}
-      <div className="mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 w-full max-w-[340px] sm:max-w-none">
+      <div className="mt-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 w-full max-w-[340px] sm:max-w-none">
         {quickActions.map((act) => (
           <button
             key={act.label}

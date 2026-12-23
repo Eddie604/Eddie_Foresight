@@ -1,3 +1,4 @@
+import { Examples } from './ResearchThread';
 import React, { useMemo, useRef, useState } from 'react';
 import { ArrowUp, Cpu, FileUp, FlaskConical, Info, Loader2, RefreshCw } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -24,6 +25,8 @@ const TASK_IDS: TaskId[] = ['boundary', 'switch', 'pair'];
 
 export const TaskComposer: React.FC = () => {
   const {
+    research,
+    setErrorMsg,
     meta,
     config,
     setConfig,
@@ -40,10 +43,12 @@ export const TaskComposer: React.FC = () => {
     errorMsg,
   } = useWorkspace();
 
-  const [text, setText] = useState('');
+  const { draft: text, setDraft: setText, pending } = research;
+  const chatting = research.turns.length > 0;
+  const locked = busy || pending;
   const [focused, setFocused] = useState(false);
   const [feedback, setFeedback] = useState<{
-    kind: 'info' | 'boundary' | 'error';
+    kind: 'info' | 'error';
     text: string;
   } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -73,10 +78,11 @@ export const TaskComposer: React.FC = () => {
     let path: number | undefined;
     let generation: number | undefined;
     let command: string | null = null;
+    let unrecognized = false;
 
     for (const tok of tokens) {
       const low = tok.toLowerCase();
-      if (low.startsWith('/')) {
+      if (low.startsWith('/') && tok === tokens[0]) {
         command = low;
         continue;
       }
@@ -125,21 +131,37 @@ export const TaskComposer: React.FC = () => {
         generation = Number(mGen[1]);
         continue;
       }
+      unrecognized = true;
     }
-    return { command, model, task, seed, rounds, path, generation };
+    return { unrecognized, command, model, task, seed, rounds, path, generation };
   };
 
+  const structured = useMemo(() => parseStructuredInput(text.trim()), [text]);
+  const numericPrompt = /^\d+(?:\s+\d+)+$/.test(text.trim()) || (chatting && /^\d+$/.test(text.trim()));
+  const isRun = !numericPrompt && !structured.unrecognized && !structured.command &&
+    (structured.model !== undefined || structured.task !== undefined ||
+      structured.seed !== undefined || structured.path !== undefined ||
+      structured.generation !== undefined);
+  const ask = !!text.trim() && !structured.command && !isRun;
+  const researchMode = ask || (chatting && !text.trim());
   const handleSubmit = async () => {
-    if (busy) return;
+    if (locked) return;
+    setErrorMsg(null);
     setFeedback(null);
     const trimmed = text.trim();
 
     if (!trimmed) {
+      if (chatting) return;
       await runExperiment({ navigateToLab: true });
       return;
     }
 
-    const parsed = parseStructuredInput(trimmed);
+    if (ask) {
+      void research.send(trimmed);
+      if (textareaRef.current) textareaRef.current.style.height = '56px';
+      return;
+    }
+    const parsed = structured;
 
     if (parsed.command === '/science') {
       setPage('science');
@@ -163,21 +185,13 @@ export const TaskComposer: React.FC = () => {
     }
     if (parsed.command === '/reset') {
       resetSession();
+      research.reset();
       setText('');
-      setFeedback({ kind: 'info', text: '已重置当前进程会话与学习记忆。' });
+      setFeedback({ kind: 'info', text: '已清空本页对话并重置实验会话，保留已学工具。' });
       return;
     }
 
-    const recognizedStructured =
-      parsed.command === '/run' ||
-      parsed.command === '/continue' ||
-      parsed.model !== undefined ||
-      parsed.task !== undefined ||
-      parsed.seed !== undefined ||
-      parsed.path !== undefined ||
-      parsed.generation !== undefined;
-
-    if (recognizedStructured) {
+    if (parsed.command === '/run' || parsed.command === '/continue' || isRun) {
       await runExperiment({
         model: parsed.model ?? config.model,
         task: parsed.task ?? config.task,
@@ -190,10 +204,7 @@ export const TaskComposer: React.FC = () => {
       return;
     }
 
-    setFeedback({
-      kind: 'boundary',
-      text: '当前版本的凛子（Rinko）尚未接入通用自然语言对话模型，无法自由回答开放式文本提问。您可以使用下方选定的引擎与模拟任务启动真实实验，或输入 /run、/continue、/report 等结构化指令。',
-    });
+    setFeedback({ kind: 'error', text: '指令未识别。输入 / 查看可用指令。' });
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -213,7 +224,7 @@ export const TaskComposer: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-[760px]">
+    <div className="relative w-full max-w-[760px] shrink-0">
       {/* Slash Command Floating Menu */}
       {showSlashMenu && filteredCommands.length > 0 && (
         <div
@@ -274,135 +285,156 @@ export const TaskComposer: React.FC = () => {
             value={text}
             onFocus={() => {
               setFocused(true);
-              if (!busy) setEmblemState('input');
+              if (!locked) setEmblemState('input');
             }}
             onBlur={() => {
               setFocused(false);
-              if (!busy) setEmblemState(sessionRuns.length > 0 ? 'waiting' : 'idle');
+              if (!locked) setEmblemState(sessionRuns.length > 0 ? 'waiting' : 'idle');
             }}
             onChange={(e) => {
               setText(e.target.value);
               autoResize(e.target);
             }}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
                 e.preventDefault();
                 handleSubmit();
               }
             }}
-            placeholder="选择一个实验，或输入结构化任务与参数（例如 tri boundary 727，输入 / 查看指令）…"
+            aria-label="向凛子提问或输入实验指令"
+            maxLength={1600}
+            placeholder={chatting ? '继续追问，或输入新观测…' : '问凛子一个数学或物理问题，输入 / 查看实验指令…'}
             className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
           />
         </div>
 
         {/* Bottom Toolbar — Quiet borderless ghost controls + right-pinned Run button */}
         <div className="flex items-center justify-between gap-2 px-3.5 pb-3 pt-1">
-          <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              title="导入已导出的 rinko-runs.json 记录（仅作复查；通用文件理解尚未接入）"
-              className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            >
-              <FileUp size={13.5} />
-              <span className="hidden sm:inline">导入记录</span>
-            </button>
-
-            <span className="h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-
-            {/* Task Ghost Selector */}
-            <label className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer">
-              <FlaskConical size={13} className="shrink-0 text-[var(--text-muted)]" />
-              <select
-                aria-label="模拟任务"
-                value={config.task}
-                onChange={(e) => setConfig({ task: e.target.value as TaskId })}
-                className="bg-transparent text-[12.5px] text-[var(--text-primary)] outline-none cursor-pointer"
+          {researchMode ? (
+            <span className="pl-1.5 text-xs text-[var(--text-muted)]">
+              本地研究 {text.length > 1350 && ' · ' + text.length + '/1600'}
+            </span>
+          ) : (
+            <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="导入已导出的 rinko-runs.json 记录（仅作复查；通用文件理解尚未接入）"
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                {(meta?.tasks ?? [
-                  { id: 'boundary', name: '边界判断' },
-                  { id: 'switch', name: '条件切换' },
-                  { id: 'pair', name: '三值组合' },
-                ]).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <FileUp size={13.5} />
+                <span className="hidden sm:inline">导入记录</span>
+              </button>
 
-            <span className="h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
 
-            {/* Engine Ghost Selector */}
-            <label className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer">
-              <Cpu size={13} className="shrink-0 text-[var(--text-muted)]" />
-              <select
-                aria-label="计算引擎"
-                value={config.model}
-                onChange={(e) => setConfig({ model: e.target.value as ModelId })}
-                className="bg-transparent text-[12.5px] text-[var(--text-primary)] outline-none cursor-pointer max-w-[130px] sm:max-w-none"
-              >
-                {(meta?.models ?? [
-                  { id: 'tri', name: 'Triad · 在线构造' },
-                  { id: 'probe', name: 'Probe · 分歧实验' },
-                  { id: 'court', name: 'Court · 表示选择' },
-                  { id: 'kernel', name: 'Kernel · 核预测' },
-                  { id: 'rules', name: 'Rules · 规则搜索' },
-                  { id: 'transplant', name: 'Transplant · 冻结迁移' },
-                ]).map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+              {/* Task Ghost Selector */}
+              <label className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer">
+                <FlaskConical size={13} className="shrink-0 text-[var(--text-muted)]" />
+                <select
+                  aria-label="模拟任务"
+                  value={config.task}
+                  onChange={(e) => setConfig({ task: e.target.value as TaskId })}
+                  className="bg-transparent text-[12.5px] text-[var(--text-primary)] outline-none cursor-pointer"
+                >
+                  {(meta?.tasks ?? [
+                    { id: 'boundary', name: '边界判断' },
+                    { id: 'switch', name: '条件切换' },
+                    { id: 'pair', name: '三值组合' },
+                  ]).map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
+              <span className="h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+
+              {/* Engine Ghost Selector */}
+              <label className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer">
+                <Cpu size={13} className="shrink-0 text-[var(--text-muted)]" />
+                <select
+                  aria-label="计算引擎"
+                  value={config.model}
+                  onChange={(e) => setConfig({ model: e.target.value as ModelId })}
+                  className="bg-transparent text-[12.5px] text-[var(--text-primary)] outline-none cursor-pointer max-w-[130px] sm:max-w-none"
+                >
+                  {(meta?.models ?? [
+                    { id: 'tri', name: 'Triad · 在线构造' },
+                    { id: 'probe', name: 'Probe · 分歧实验' },
+                    { id: 'court', name: 'Court · 表示选择' },
+                    { id: 'kernel', name: 'Kernel · 核预测' },
+                    { id: 'rules', name: 'Rules · 规则搜索' },
+                    { id: 'transplant', name: 'Transplant · 冻结迁移' },
+                  ]).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           <div className="ml-auto flex shrink-0 items-center gap-2">
+            {!researchMode && (
+              <button
+                type="button"
+                onClick={randomizeSeed}
+                title="点击随机切换实验种子"
+                className="hidden sm:inline-flex h-7 items-center gap-1 rounded-lg px-2 font-mono text-[11.5px] tabular-nums text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              >
+                <RefreshCw size={11} />
+                <span>
+                  {canContinueSession
+                    ? `第 ${(sessionRuns.at(-1)?.round ?? 0) + 1} 轮`
+                    : `#${config.seed}`}
+                </span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={randomizeSeed}
-              title="点击随机切换实验种子"
-              className="hidden sm:inline-flex h-7 items-center gap-1 rounded-lg px-2 font-mono text-[11.5px] tabular-nums text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            >
-              <RefreshCw size={11} />
-              <span>
-                {canContinueSession
-                  ? `第 ${(sessionRuns.at(-1)?.round ?? 0) + 1} 轮`
-                  : `#${config.seed}`}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={busy}
+              disabled={locked || (chatting && !text.trim())}
               onClick={handleSubmit}
-              aria-label="运行实验"
+              aria-label={researchMode ? '发送问题' : '运行实验'}
               className="inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-transform active:scale-95"
               style={{
                 backgroundColor: 'var(--accent)',
                 color: 'var(--accent-fg)',
               }}
             >
-              {busy ? (
+              {locked ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
                 <ArrowUp size={14} strokeWidth={2.1} />
               )}
-              <span>{busy ? '推理中' : '运行'}</span>
+              <span>{locked ? '推理中' : researchMode ? '发送' : '运行'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Honest Boundary / Error / Import Feedback */}
+      {!locked && !text && (
+        <Examples fill={(message) => {
+          setText(message);
+          requestAnimationFrame(() => {
+            const el = textareaRef.current;
+            if (el) {
+              el.focus();
+              autoResize(el);
+            }
+          });
+        }} />
+      )}
+
       {(feedback || errorMsg) && (
         <div
           role="status"
@@ -421,19 +453,6 @@ export const TaskComposer: React.FC = () => {
             <Info size={15} className="mt-0.5 shrink-0" />
             <span>{errorMsg || feedback?.text}</span>
           </div>
-          {feedback?.kind === 'boundary' && (
-            <button
-              type="button"
-              onClick={() => runExperiment({ navigateToLab: true })}
-              className="shrink-0 rounded-full px-3 py-1 text-[12px] font-medium"
-              style={{
-                backgroundColor: 'var(--bg-active)',
-                color: 'var(--accent)',
-              }}
-            >
-              立即运行当前实验
-            </button>
-          )}
         </div>
       )}
     </div>

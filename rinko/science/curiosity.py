@@ -236,7 +236,7 @@ class CuriosityEngine:
 class EvolutionEvaluator:
     """Longitudinal meta-evaluation using unified ResourceAccount, hint-free remediation, and causal pruning."""
 
-    def run_longitudinal_evaluation(self, *, seed: int = 727) -> dict[str, Any]:
+    def run_longitudinal_evaluation(self, *, seed: int = 727, exhaustive: bool = False, reuse_source: bool = True) -> dict[str, Any]:
         t0 = perf_counter()
         sources, targets, _aliens = _build_audit_suites()
         lib = ScienceLibrary()
@@ -324,6 +324,7 @@ class EvolutionEvaluator:
 
         # Phase 2: Source Discovery & Wake-Sleep Consolidation
         source_acc = ResourceAccount()
+        paid_validation = {}
         source_costs: list[float] = []
         for st in sources:
             rec = _solve_task_counted(st, base_seed=seed, seed_tag=f"evo_src:{st.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
@@ -334,6 +335,7 @@ class EvolutionEvaluator:
             ood_b = list(st.ood_bounds) if st.ood_bounds else [v.bounds for v in st.var_specs]
             X_ood = np.column_stack([ood_rng.uniform(lo, hi, size=24) for lo, hi in ood_b])
             y_ood = st.fn(X_ood)
+            paid_validation[st.id] = (X_ood, y_ood)
             if rec["dimless_ast"] is not None:
                 buck = buckingham_pi(st.var_specs, st.target_dim)
                 try:
@@ -370,23 +372,78 @@ class EvolutionEvaluator:
             )
         )
 
+        # Choose on a prefix of each source family. Hold out all compositions.
+        cached = reuse_source and not exhaustive
+        calibration = sources if cached else [targets[i] for i in (0, 1, 5, 6)]
+        future = [t for t in targets if t not in calibration]
+        trial_account = ResourceAccount()
+
         def _solve_subset(c_sub: Sequence[LearnedConcept]) -> dict[str, Any]:
+            nonlocal trial_account
             rws = [
                 _solve_task_counted(
                     tt,
                     learned_concepts=c_sub,
                     selective_concepts=True,
                     base_seed=seed,
-                    seed_tag=f"evo_tgt:{tt.id}",
+                    seed_tag=f"calibration:{tt.id}",
                     max_depth=3,
                     max_candidates=4000,
                     beam_per_dim=35,
                 )
-                for tt in targets
+                for tt in calibration
             ]
+            for row in rws:
+                trial_account = trial_account + row["account"]
             return {"solved": sum(1 for r in rws if r["solved"]), "evals": sum(r["evals"] for r in rws)}
 
-        causal_before = evaluate_concept_causal_contributions(lib.concepts, targets, _solve_subset)
+        before = list(lib.concepts)
+        if exhaustive:
+            causal_before = evaluate_concept_causal_contributions(before, calibration, _solve_subset)
+        else:
+            # Fit cheap probe readouts on the calibration stream. Never inspect a future response.
+            from .selector import _safe_transforms
+
+            started = perf_counter()
+            wins = {c.name: 0 for c in before}
+            attempts = {c.name: 0 for c in before}
+            for task in calibration:
+                if cached:
+                    X, observed = paid_validation[task.id]
+                else:
+                    rg = np.random.default_rng(stable_seed(seed, f"calibration:{task.id}"))
+                    X = np.column_stack([rg.uniform(*v.bounds, 24) for v in task.var_specs])
+                    observed = task.fn(X)
+                    trial_account.experiment_samples += len(X)
+                buck = buckingham_pi(task.var_specs, task.target_dim)
+                pi = buck.transform_X(X)
+                y = buck.transform_y(X, observed)
+                if pi.shape[1] != 1:
+                    continue
+                u = pi[:, 0]
+                for c in before:
+                    if c.arity != 1:
+                        continue
+                    z = eval_expr(c.body, pi)
+                    attempts[c.name] += 1
+                    for col in _safe_transforms(z, u):
+                        attempts[c.name] += 1
+                        design = np.column_stack((np.ones(len(u)), col))
+                        w = np.linalg.lstsq(design[:16], y[:16], rcond=None)[0]
+                        err = np.std(y[16:]) * 1e-3 + 1e-10
+                        if np.max(abs(design[16:] @ w - y[16:])) <= err:
+                            wins[c.name] += 1
+                            break
+            trial_account.candidate_evals = sum(attempts.values())
+            trial_account.model_selection_evals = sum(attempts.values())
+            trial_account.wall_time_ms = 1000 * (perf_counter() - started)
+            # Calibration support is a proxy, not a causal measurement.
+            causal_before = dict(
+                concept_discovery_precision=sum(n > 0 for n in wins.values()) / max(1, len(before)),
+                per_concept=[dict(name=k, solo_solved_gain=n, marginal_dropout_loss=0,
+                                  eval_delta=attempts[k], has_positive_causal_value=n > 0)
+                             for k, n in wins.items()])
+
         self_mod = apply_self_modification(lib, causal_before)
 
         # Phase 3: Target Evaluation AFTER self-modification
@@ -394,7 +451,7 @@ class EvolutionEvaluator:
         adapt_acc = ResourceAccount()
         cross_family_solved = 0
         cross_family_total = 0
-        for tt in targets:
+        for tt in future:
             b_rec = _solve_task_counted(tt, base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
             t_rec = _solve_task_counted(tt, learned_concepts=lib.concepts, selective_concepts=True, base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
             base_acc = base_acc + b_rec["account"]
@@ -404,8 +461,36 @@ class EvolutionEvaluator:
                 if t_rec["solved"]:
                     cross_family_solved += 1
 
-        overhead_acc = source_acc + con_acc + remediation_acc
-        unified = compare_ledgers_multi_pricing(base_acc, overhead_acc, adapt_acc, len(targets))
+        # Frozen held-out ablations are evaluation-only and never used to modify the library.
+        evaluation_account = ResourceAccount()
+        active = [c for c in lib.concepts if c.active]
+        # Independent paired control retains the original library including the distractor.
+        frozen_acc = ResourceAccount()
+        for tt in future:
+            pair = _solve_task_counted(tt, learned_concepts=before, selective_concepts=True,
+                base_seed=seed, seed_tag=f"evo_tgt:{tt.id}", max_depth=3, max_candidates=4000, beam_per_dim=35)
+            frozen_acc = frozen_acc + pair["account"]
+        self_mod["frozen_control"] = frozen_acc.to_dict()
+        self_mod["incremental_net_vs_frozen"] = score_account(frozen_acc) - score_account(adapt_acc + trial_account)
+        self_mod["selection_mode"] = "exhaustive" if exhaustive else ("reuse_source" if cached else "prediction_proxy")
+        marginal = {}
+        for c in active:
+            without = ResourceAccount()
+            for tt in future:
+                row = _solve_task_counted(tt, learned_concepts=[u for u in active if u.name != c.name],
+                    selective_concepts=True, base_seed=seed, seed_tag=f"evo_tgt:{tt.id}",
+                    max_depth=3, max_candidates=4000, beam_per_dim=35)
+                without = without + row["account"]
+            evaluation_account = evaluation_account + without
+            marginal[c.name] = score_account(without) - score_account(adapt_acc)
+        self_mod["precision_after"] = sum(v > 0 for v in marginal.values()) / max(1, len(active))
+        self_mod["future_marginal_cost_reduction"] = marginal
+        self_mod["trial_resources"] = trial_account.to_dict()
+        self_mod["independent_grading_resources"] = evaluation_account.to_dict()
+        self_mod["calibration_tasks"] = [t.id for t in calibration]
+        self_mod["future_tasks"] = [t.id for t in future]
+        overhead_acc = source_acc + con_acc + remediation_acc + trial_account
+        unified = compare_ledgers_multi_pricing(base_acc, overhead_acc, adapt_acc, len(future))
         bal = unified["pricing_schedules"]["balanced_scientific"]
 
         x_sp = prove_algebraic_identity("(x**2 - 1)/(x - 1)", "x + 1")

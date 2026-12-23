@@ -258,6 +258,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/run":
             max_len = 2048
+        elif path == "/api/cognition":
+            max_len = 98304
         elif path.startswith("/api/science/"):
             max_len = 262144
         else:
@@ -269,6 +271,11 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(n))
             if path == "/run":
                 body = self.server.lab.run(req)
+            elif path == "/api/cognition":
+                if not isinstance(req, dict):
+                    raise ValueError("Expected an object")
+                result = self.server.desk.ask(req["message"], req.get("history", []))
+                body = json.dumps(result, ensure_ascii=False, allow_nan=False).encode()
             elif path == "/api/science/theorize":
                 body = self.server.science_lab.theorize(req)
             elif path == "/api/science/prove":
@@ -453,6 +460,10 @@ class ScienceLab:
 
 def server(port=0, science_library_path=".rinko_science_library.json"):
     http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    from .cognition import ResearchDesk
+
+    path = Path(science_library_path).with_suffix(".cognition.local.json") if science_library_path else None
+    http.desk = ResearchDesk(path)
     http.lab = Lab()
     http.science_lab = ScienceLab(library_path=science_library_path)
     return http

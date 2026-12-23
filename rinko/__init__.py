@@ -16,6 +16,13 @@ class Rinko(_CoreRinko):
             self._science = ScienceEngine()
         return self._science
 
+    def ask(self, message, history=()):
+        """Run a local research turn. Reuse this agent for in-memory learning."""
+        if not hasattr(self, "_desk"):
+            from .cognition import ResearchDesk
+            self._desk = ResearchDesk()
+        return self._desk.ask(message, history)
+
     def theorize(self, X, y, var_specs, target_dim, **options):
         return self.science.theorize(X, y, var_specs, target_dim, **options)
 

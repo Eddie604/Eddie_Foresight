@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from time import perf_counter
 from typing import Any, Callable, Sequence
 
 import numpy as np
@@ -58,6 +59,9 @@ class ConceptSelector:
         Pi: np.ndarray,
         y_tilde: np.ndarray,
         concepts: Sequence[LearnedConcept],
+        *,
+        max_evals: int | None = None,
+        deadline: float | None = None,
     ) -> tuple[tuple[ConceptCall, ...], int, dict[str, Any]]:
         """Return (selected_ConceptCalls, probe_evals_charged, diagnostics)."""
         active = [c for c in concepts if c.active]
@@ -82,6 +86,12 @@ class ConceptSelector:
         rss_0 = max(1e-18, _safe_lstsq_rss(Psi_0, y_tilde))
 
         probe_evals = 0
+
+        def exhausted() -> bool:
+            return (max_evals is not None and probe_evals >= max_evals) or (
+                deadline is not None and perf_counter() >= deadline
+            )
+
         u0 = Pi[:, 0]
         unary_concepts = [c for c in active if c.arity == 1 and c.arg_dims[0].is_dimensionless]
 
@@ -90,6 +100,8 @@ class ConceptSelector:
         single_z: dict[str, np.ndarray] = {}
 
         for c in unary_concepts:
+            if exhausted():
+                return (), probe_evals, {"reason": "probe_budget_exhausted"}
             z = np.asarray(eval_expr(c.body, Pi[:, 0:1]), dtype=float)
             probe_evals += 1
             if not np.all(np.isfinite(z)):
@@ -99,6 +111,8 @@ class ConceptSelector:
             single_z[c.name] = z
             best_rss = rss_0
             for col in _safe_transforms(z, u0 if Pi.shape[1] == 1 else None):
+                if exhausted():
+                    return (), probe_evals, {"reason": "probe_budget_exhausted"}
                 probe_evals += 1
                 A = np.column_stack([Psi_0, col])
                 r = _safe_lstsq_rss(A, y_tilde)
@@ -124,9 +138,13 @@ class ConceptSelector:
                     if np.all(zk >= 0.0):
                         candidates_in.append(np.sqrt(zk))
                     for z_in in candidates_in:
+                        if exhausted():
+                            return (), probe_evals, {"reason": "probe_budget_exhausted"}
                         z_comp = np.asarray(eval_expr(cj.body, z_in[:, None]), dtype=float)
                         probe_evals += 1
                         for col in _safe_transforms(z_comp, None)[:4]:
+                            if exhausted():
+                                return (), probe_evals, {"reason": "probe_budget_exhausted"}
                             probe_evals += 1
                             A = np.column_stack([Psi_0, col])
                             r = max(rss_floor, _safe_lstsq_rss(A, y_tilde))
@@ -246,7 +264,7 @@ def apply_self_modification(
     library.concepts = updated_concepts
     precision_before = float(causal_report.get("concept_discovery_precision", 0.0))
     active_after = sum(1 for c in library.concepts if c.active)
-    precision_after = 1.0 if active_after > 0 else 0.0
+    precision_after = None  # No future evidence at the point of modification.
     recommended_min_mdl = 6.0 if precision_before < 1.0 else 3.0
 
     return {

@@ -1,0 +1,623 @@
+{
+  "seed": 604,
+  "protocol": "Synthetic intent labels and separate author-written probes. Not an external language benchmark.",
+  "train_count": 1129,
+  "train_unique": 1129,
+  "vocabulary": 2265,
+  "abstention_threshold": 0.65,
+  "parameters": 72842,
+  "checkpoint_bytes": 277521,
+  "fit_cpu_s": 2.484375,
+  "fit_wall_s": 2.6924073000554927,
+  "probes": 60,
+  "correct": {
+    "predicted": 50,
+    "nearest": 46,
+    "no_context": 47
+  },
+  "ood_false_accepts": 5,
+  "ood_total": 15,
+  "inference_wall_ms_including_load": 35.9568,
+  "rows": [
+    {
+      "message": "猜一猜下面的数列有何规律 2、5、10、17、26",
+      "context": "",
+      "expected": "series",
+      "predicted": "series",
+      "no_context": "series",
+      "score": 0.99998,
+      "nearest": "series",
+      "inference_ns": 24553300
+    },
+    {
+      "message": "帮我找这个序列的下一项",
+      "context": "",
+      "expected": "series",
+      "predicted": "series",
+      "no_context": "series",
+      "score": 0.99988,
+      "nearest": "series",
+      "inference_ns": 224000
+    },
+    {
+      "message": "can we extrapolate an integer series?",
+      "context": "",
+      "expected": "series",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.90446,
+      "nearest": "unknown",
+      "inference_ns": 215500
+    },
+    {
+      "message": "what comes after 0,1,1,2,3,5,8?",
+      "context": "",
+      "expected": "series",
+      "predicted": "series",
+      "no_context": "series",
+      "score": 0.99983,
+      "nearest": "series",
+      "inference_ns": 218000
+    },
+    {
+      "message": "递推式能从 3 9 27 81 推出来吗",
+      "context": "",
+      "expected": "series",
+      "predicted": "series",
+      "no_context": "series",
+      "score": 0.99468,
+      "nearest": "series",
+      "inference_ns": 215300
+    },
+    {
+      "message": "测出了 (1,4) (2,7) (3,10)，能找到关系吗",
+      "context": "",
+      "expected": "samples",
+      "predicted": "samples",
+      "no_context": "samples",
+      "score": 0.99995,
+      "nearest": "samples",
+      "inference_ns": 256800
+    },
+    {
+      "message": "给一堆散点找拟合函数",
+      "context": "",
+      "expected": "samples",
+      "predicted": "samples",
+      "no_context": "samples",
+      "score": 0.99986,
+      "nearest": "samples",
+      "inference_ns": 181500
+    },
+    {
+      "message": "infer a curve from the experimental data",
+      "context": "",
+      "expected": "samples",
+      "predicted": "samples",
+      "no_context": "samples",
+      "score": 0.99383,
+      "nearest": "fall",
+      "inference_ns": 286500
+    },
+    {
+      "message": "what fits (0,3) (1,7) (2,11)?",
+      "context": "",
+      "expected": "samples",
+      "predicted": "samples",
+      "no_context": "samples",
+      "score": 0.99986,
+      "nearest": "samples",
+      "inference_ns": 216500
+    },
+    {
+      "message": "从观测中找出自变量和因变量之间的关系",
+      "context": "",
+      "expected": "samples",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.56322,
+      "nearest": "spring",
+      "inference_ns": 194400
+    },
+    {
+      "message": "加长钟摆会改变周期吗",
+      "context": "",
+      "expected": "pendulum",
+      "predicted": "pendulum",
+      "no_context": "pendulum",
+      "score": 0.99937,
+      "nearest": "pendulum",
+      "inference_ns": 156200
+    },
+    {
+      "message": "探索一下单摆的运动吧",
+      "context": "",
+      "expected": "pendulum",
+      "predicted": "pendulum",
+      "no_context": "pendulum",
+      "score": 0.99997,
+      "nearest": "pendulum",
+      "inference_ns": 160100
+    },
+    {
+      "message": "measure the period of a swinging pendulum",
+      "context": "",
+      "expected": "pendulum",
+      "predicted": "pendulum",
+      "no_context": "pendulum",
+      "score": 0.99999,
+      "nearest": "pendulum",
+      "inference_ns": 201600
+    },
+    {
+      "message": "why does the length of a pendulum matter",
+      "context": "",
+      "expected": "pendulum",
+      "predicted": "pendulum",
+      "no_context": "pendulum",
+      "score": 0.99996,
+      "nearest": "pendulum",
+      "inference_ns": 161500
+    },
+    {
+      "message": "想了解小球来回摆动的快慢",
+      "context": "",
+      "expected": "pendulum",
+      "predicted": "pendulum",
+      "no_context": "pendulum",
+      "score": 0.95394,
+      "nearest": "pendulum",
+      "inference_ns": 163700
+    },
+    {
+      "message": "把弹簧拉长需要多大的力",
+      "context": "",
+      "expected": "spring",
+      "predicted": "spring",
+      "no_context": "spring",
+      "score": 0.99619,
+      "nearest": "spring",
+      "inference_ns": 237700
+    },
+    {
+      "message": "能帮我测一下劲度系数吗",
+      "context": "",
+      "expected": "spring",
+      "predicted": "spring",
+      "no_context": "spring",
+      "score": 0.99813,
+      "nearest": "spring",
+      "inference_ns": 164400
+    },
+    {
+      "message": "how much does a loaded spring stretch",
+      "context": "",
+      "expected": "spring",
+      "predicted": "spring",
+      "no_context": "spring",
+      "score": 0.99968,
+      "nearest": "spring",
+      "inference_ns": 212300
+    },
+    {
+      "message": "check the force extension relation",
+      "context": "",
+      "expected": "spring",
+      "predicted": "spring",
+      "no_context": "spring",
+      "score": 0.99989,
+      "nearest": "spring",
+      "inference_ns": 201000
+    },
+    {
+      "message": "探究橡皮筋的弹力",
+      "context": "",
+      "expected": "spring",
+      "predicted": "spring",
+      "no_context": "spring",
+      "score": 0.99784,
+      "nearest": "spring",
+      "inference_ns": 123400
+    },
+    {
+      "message": "一块石头自由下落有多快",
+      "context": "",
+      "expected": "fall",
+      "predicted": "fall",
+      "no_context": "fall",
+      "score": 0.99998,
+      "nearest": "fall",
+      "inference_ns": 128100
+    },
+    {
+      "message": "你能测下重力加速度吗",
+      "context": "",
+      "expected": "fall",
+      "predicted": "fall",
+      "no_context": "fall",
+      "score": 0.99038,
+      "nearest": "fall",
+      "inference_ns": 136200
+    },
+    {
+      "message": "how far does a ball fall under gravity",
+      "context": "",
+      "expected": "fall",
+      "predicted": "fall",
+      "no_context": "fall",
+      "score": 0.99998,
+      "nearest": "fall",
+      "inference_ns": 163000
+    },
+    {
+      "message": "simulate a dropped object's free fall",
+      "context": "",
+      "expected": "fall",
+      "predicted": "fall",
+      "no_context": "fall",
+      "score": 0.99997,
+      "nearest": "fall",
+      "inference_ns": 241300
+    },
+    {
+      "message": "高空抛物的轨迹",
+      "context": "",
+      "expected": "fall",
+      "predicted": "fall",
+      "no_context": "fall",
+      "score": 0.82047,
+      "nearest": "pendulum",
+      "inference_ns": 118300
+    },
+    {
+      "message": "那换成11呢",
+      "context": "series",
+      "expected": "predict",
+      "predicted": "predict",
+      "no_context": "unknown",
+      "score": 0.99984,
+      "nearest": "predict",
+      "inference_ns": 123900
+    },
+    {
+      "message": "and 6?",
+      "context": "samples",
+      "expected": "predict",
+      "predicted": "predict",
+      "no_context": "unknown",
+      "score": 0.99967,
+      "nearest": "predict",
+      "inference_ns": 183400
+    },
+    {
+      "message": "what about 18?",
+      "context": "spring",
+      "expected": "predict",
+      "predicted": "predict",
+      "no_context": "unknown",
+      "score": 0.99977,
+      "nearest": "predict",
+      "inference_ns": 188800
+    },
+    {
+      "message": "predict the outcome for x=−12",
+      "context": "",
+      "expected": "predict",
+      "predicted": "predict",
+      "no_context": "predict",
+      "score": 0.99999,
+      "nearest": "predict",
+      "inference_ns": 841800
+    },
+    {
+      "message": "给我算下 f(25) 的值",
+      "context": "",
+      "expected": "predict",
+      "predicted": "predict",
+      "no_context": "predict",
+      "score": 0.99978,
+      "nearest": "predict",
+      "inference_ns": 177500
+    },
+    {
+      "message": "告诉我你掌握了哪些工具",
+      "context": "",
+      "expected": "memory",
+      "predicted": "memory",
+      "no_context": "memory",
+      "score": 0.99998,
+      "nearest": "memory",
+      "inference_ns": 184900
+    },
+    {
+      "message": "查看凛子的知识库",
+      "context": "",
+      "expected": "memory",
+      "predicted": "memory",
+      "no_context": "memory",
+      "score": 0.99741,
+      "nearest": "hello",
+      "inference_ns": 177600
+    },
+    {
+      "message": "what have you learned so far?",
+      "context": "",
+      "expected": "memory",
+      "predicted": "memory",
+      "no_context": "memory",
+      "score": 0.99999,
+      "nearest": "memory",
+      "inference_ns": 169300
+    },
+    {
+      "message": "display your saved equations",
+      "context": "",
+      "expected": "memory",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.63585,
+      "nearest": "memory",
+      "inference_ns": 143500
+    },
+    {
+      "message": "我前天教过你什么",
+      "context": "",
+      "expected": "memory",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.92374,
+      "nearest": "hello",
+      "inference_ns": 128900
+    },
+    {
+      "message": "上面的结果怎么推的",
+      "context": "samples",
+      "expected": "explain",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.97808,
+      "nearest": "predict",
+      "inference_ns": 164100
+    },
+    {
+      "message": "为什么这样判断",
+      "context": "series",
+      "expected": "explain",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.99979,
+      "nearest": "explain",
+      "inference_ns": 150800
+    },
+    {
+      "message": "what led to that conclusion",
+      "context": "spring",
+      "expected": "explain",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.45361,
+      "nearest": "predict",
+      "inference_ns": 185000
+    },
+    {
+      "message": "why should I trust the result",
+      "context": "",
+      "expected": "explain",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.99993,
+      "nearest": "explain",
+      "inference_ns": 189500
+    },
+    {
+      "message": "能否讲一下推理的证据",
+      "context": "",
+      "expected": "explain",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.9988,
+      "nearest": "explain",
+      "inference_ns": 231300
+    },
+    {
+      "message": "凛子晚上好呀",
+      "context": "",
+      "expected": "hello",
+      "predicted": "hello",
+      "no_context": "hello",
+      "score": 1.0,
+      "nearest": "hello",
+      "inference_ns": 154300
+    },
+    {
+      "message": "介绍一下你的能力",
+      "context": "",
+      "expected": "hello",
+      "predicted": "hello",
+      "no_context": "hello",
+      "score": 0.99969,
+      "nearest": "hello",
+      "inference_ns": 204600
+    },
+    {
+      "message": "good afternoon Rinko",
+      "context": "",
+      "expected": "hello",
+      "predicted": "hello",
+      "no_context": "hello",
+      "score": 0.99972,
+      "nearest": "hello",
+      "inference_ns": 141600
+    },
+    {
+      "message": "hello there",
+      "context": "",
+      "expected": "hello",
+      "predicted": "hello",
+      "no_context": "hello",
+      "score": 0.99986,
+      "nearest": "hello",
+      "inference_ns": 117300
+    },
+    {
+      "message": "你好，你都会做些什么",
+      "context": "",
+      "expected": "hello",
+      "predicted": "hello",
+      "no_context": "hello",
+      "score": 0.99912,
+      "nearest": "hello",
+      "inference_ns": 344400
+    },
+    {
+      "message": "南京今天会下雨吗",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.99966,
+      "nearest": "unknown",
+      "inference_ns": 174500
+    },
+    {
+      "message": "你知道洛伦兹变换吗",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.89018,
+      "nearest": "explain",
+      "inference_ns": 164000
+    },
+    {
+      "message": "给我编一首童谣",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.99669,
+      "nearest": "unknown",
+      "inference_ns": 165200
+    },
+    {
+      "message": "如何烤面包",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.99938,
+      "nearest": "explain",
+      "inference_ns": 152200
+    },
+    {
+      "message": "麻烦评价一下新款电脑",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.99998,
+      "nearest": "unknown",
+      "inference_ns": 191900
+    },
+    {
+      "message": "book me a flight",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.88954,
+      "nearest": "unknown",
+      "inference_ns": 164800
+    },
+    {
+      "message": "find the derivative of a sine wave",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "explain",
+      "no_context": "explain",
+      "score": 0.94754,
+      "nearest": "explain",
+      "inference_ns": 310100
+    },
+    {
+      "message": "let us play chess",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.0,
+      "nearest": "unknown",
+      "inference_ns": 122700
+    },
+    {
+      "message": "what is an operating system",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.32185,
+      "nearest": "explain",
+      "inference_ns": 198600
+    },
+    {
+      "message": "how to get a good night's sleep",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.46135,
+      "nearest": "spring",
+      "inference_ns": 156800
+    },
+    {
+      "message": "x86 processor",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "predict",
+      "no_context": "predict",
+      "score": 0.99223,
+      "nearest": "predict",
+      "inference_ns": 158900
+    },
+    {
+      "message": "what about 18?",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.83315,
+      "nearest": "unknown",
+      "inference_ns": 168200
+    },
+    {
+      "message": "给我搜索相关论文",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.93691,
+      "nearest": "unknown",
+      "inference_ns": 184500
+    },
+    {
+      "message": "请解释量子色动力学",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "no_context": "unknown",
+      "score": 0.93151,
+      "nearest": "unknown",
+      "inference_ns": 160400
+    },
+    {
+      "message": "计算 37 × 28",
+      "context": "",
+      "expected": "unknown",
+      "predicted": "predict",
+      "no_context": "predict",
+      "score": 0.91118,
+      "nearest": "unknown",
+      "inference_ns": 150900
+    }
+  ]
+}

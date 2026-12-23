@@ -704,17 +704,22 @@ class TypedEnumerator:
         max_candidates: int = 1200,
         max_evals: int | None = None,
         timeout_ms: float | None = None,
+        deadline: float | None = None,
         stop_callback: Callable[[Expr, np.ndarray, int], bool] | None = None,
         return_vectors: bool = False,
     ) -> tuple[list[Expr], EnumerationStats] | tuple[list[Expr], EnumerationStats, dict[int, np.ndarray]]:
-        t_start = perf_counter()
+        if timeout_ms is not None:
+            if not math.isfinite(timeout_ms) or timeout_ms < 0:
+                raise ValueError("timeout_ms must be finite and non-negative")
+            local_end = perf_counter() + timeout_ms / 1000.0
+            deadline = local_end if deadline is None else min(deadline, local_end)
         X = np.asarray(X_obs, dtype=float)
         if X.ndim == 1:
             X = X[None, :]
         seen_fp: dict[tuple[Dimension, tuple[int, ...]], float] = {}
         buckets: dict[int, dict[Dimension, list[Expr]]] = {}
         all_kept: list[Expr] = []
-        all_alive: list[Expr] = []
+        filtered: list[Expr] = []
         vec_cache: dict[int, np.ndarray] = {}
 
         raw_considered = 0
@@ -730,7 +735,7 @@ class TypedEnumerator:
                 return True
             if max_evals is not None and evaluated_count >= max_evals:
                 return True
-            if timeout_ms is not None and (perf_counter() - t_start) * 1000.0 >= timeout_ms:
+            if deadline is not None and perf_counter() >= deadline:
                 return True
             return False
 
@@ -751,20 +756,24 @@ class TypedEnumerator:
                 obs_pruned += 1
                 return False
             seen_fp[fp] = dl
-            all_alive.append(expr)
             vec_cache[id(expr)] = vec
             buckets.setdefault(depth, {}).setdefault(dim, []).append(expr)
             all_kept.append(expr)
-            if stop_callback is not None and (target_dim is None or dim == target_dim):
-                if stop_callback(expr, vec, evaluated_count):
+            if target_dim is None or dim == target_dim:
+                filtered.append(expr)
+                if stop_callback is not None and stop_callback(expr, vec, evaluated_count):
                     stop_requested = True
             return True
 
         # Depth 0: Variables and Constants
         for i, d in enumerate(self.var_dims):
+            if budget_exhausted():
+                break
             raw_considered += 1
             try_admit(Var(i, self.var_names[i], d), 0)
         for c in self.constants:
+            if budget_exhausted():
+                break
             raw_considered += 1
             try_admit(Const(c, DIMLESS), 0)
 
@@ -921,6 +930,8 @@ class TypedEnumerator:
                         except DimensionTypeError:
                             type_rejected += 1
 
+            if budget_exhausted():
+                break
             if self.beam_per_dim is not None and depth < max_depth and depth in buckets:
                 for d_key, expr_list in buckets[depth].items():
                     if len(expr_list) > self.beam_per_dim:
@@ -945,11 +956,6 @@ class TypedEnumerator:
                             rem = self.beam_per_dim - len(kept_p)
                             kept_c = concept_exprs[:rem]
                             buckets[depth][d_key] = (kept_c + kept_p)[: self.beam_per_dim]
-
-        if target_dim is not None:
-            filtered = [e for e in all_kept if infer_dim(e) == target_dim]
-        else:
-            filtered = list(all_kept)
 
         stats = EnumerationStats(
             raw_candidates_considered=raw_considered,

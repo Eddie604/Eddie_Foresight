@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 import math
 from time import perf_counter
@@ -447,8 +447,54 @@ def discover_pareto_symbolic(
     unary_ops: Sequence[str] = ("neg", "inv", "sq", "sqrt", "sin", "cos", "exp", "log"),
     beam_per_dim: int | None = None,
 ) -> PhysicsDiscoveryResult:
-    """Pareto-MDL symbolic regression in dimensionally-reduced Pi space with ConceptSelector."""
+    """Fit models under one evaluation cap and one cooperative wall-clock deadline.
+
+    One power-law proposal, selector probes, extra proposals and both enumerators
+    share max_evals. Scoring variants are tracked separately. Native calls in
+    progress cannot be interrupted. Never issue a successful result after expiry.
+    """
     t_start = perf_counter()
+    if max_evals is not None and (isinstance(max_evals, bool) or not isinstance(max_evals, int) or max_evals < 0):
+        raise ValueError("max_evals must be a non-negative integer")
+    if timeout_ms is not None and (not math.isfinite(timeout_ms) or timeout_ms < 0):
+        raise ValueError("timeout_ms must be finite and non-negative")
+    deadline = None if timeout_ms is None else t_start + timeout_ms / 1000.0
+    # Leave a small finalization window for formatting the best result.
+    search_end = None if deadline is None else deadline - min(0.180, timeout_ms / 10000.0)
+    power_evals = proposal_evals = enum_evals = probe_evals = model_sel_evals = 0
+
+    def expired() -> bool:
+        return search_end is not None and perf_counter() >= search_end
+
+    def remaining() -> int | None:
+        if max_evals is None:
+            return None
+        return max_evals - power_evals - proposal_evals - enum_evals - probe_evals
+
+    def finish(result: PhysicsDiscoveryResult | None = None) -> PhysicsDiscoveryResult:
+        now = perf_counter()
+        late = deadline is not None and now >= deadline
+        extra = {
+            **(result.extra if result and result.extra else {}),
+            "enumerator_evals": power_evals + probe_evals + proposal_evals + enum_evals,
+            "power_law_evals": power_evals,
+            "selector_probe_evals": probe_evals,
+            "extra_proposal_evals": proposal_evals,
+            "model_selection_evals": model_sel_evals,
+            "wall_time_ms": round((now - t_start) * 1000, 3),
+            "timed_out": late,
+        }
+        if result is None or late:
+            return PhysicsDiscoveryResult(
+                status="FAILED", formula="", sympy_expr="",
+                method="deadline" if late else "evaluation-budget",
+                mse=float("inf"), r2=0.0, mdl_score=float("inf"), dl=0.0,
+                noise_sigma_est=0.0, extra=extra,
+            )
+        return replace(result, extra=extra)
+
+    if max_evals == 0 or expired():
+        return finish()
     X_arr = np.asarray(X, dtype=float)
     y_arr = np.asarray(y, dtype=float)
     if X_arr.ndim == 1:
@@ -459,11 +505,14 @@ def discover_pareto_symbolic(
     y_var = max(1e-12, float(np.var(y_arr)))
 
     # 1. Fast path: power-law lock (also handles MissingConstantWitness)
+    if expired():
+        return finish()
+    power_evals = 1
     fast = discover_power_law(X_arr, y_arr, specs, target_dim, noise_std=noise_std)
-    if fast.status == "MISSING_CONSTANT":
-        return fast
+    if fast.status == "MISSING_CONSTANT" or expired() or remaining() == 0:
+        return finish(fast)
     if fast.status == "DISCOVERED" and fast.mse <= 4.0 * sigma2:
-        return fast
+        return finish(fast)
 
     buck = fast.buckingham or buckingham_pi(specs, target_dim)
     Pi = buck.transform_X(X_arr)
@@ -475,9 +524,11 @@ def discover_pareto_symbolic(
     probe_evals = 0
     selector_info: dict[str, Any] = {}
     active_calls: tuple[ConceptCall, ...] = tuple(concepts)
-    if learned_concepts and selective_concepts and not active_calls:
+    if learned_concepts and selective_concepts and not active_calls and not expired():
         selector = ConceptSelector()
-        active_calls, probe_evals, selector_info = selector.select(Pi, y_tilde, learned_concepts)
+        active_calls, probe_evals, selector_info = selector.select(
+            Pi, y_tilde, learned_concepts, max_evals=remaining(), deadline=search_end
+        )
 
     candidates_eval: list[tuple[Expr, bool, float, float, float, float]] = []
     model_sel_evals = 0
@@ -513,15 +564,17 @@ def discover_pareto_symbolic(
 
     # Score extra proposer candidates directly in physical space
     for ex in extra_candidates:
+        if expired() or remaining() == 0:
+            break
         try:
             if infer_dim(ex) == target_dim:
+                proposal_evals += 1
                 score_prediction(ex, False, eval_expr(ex, X_arr), allow_scale=True)
         except Exception:
             pass
 
     # Enumerate in dimensionless Pi space if n_pi >= 1
-    enum_evals = 0
-    if buck.n_pi >= 1:
+    if buck.n_pi >= 1 and not expired() and remaining() != 0:
         pi_dims = [DIMLESS] * buck.n_pi
         pi_enum = TypedEnumerator(
             pi_dims,
@@ -538,6 +591,12 @@ def discover_pareto_symbolic(
 
         def _mdl_stop_cb(pe: Expr, val_pi: np.ndarray, _cnt: int) -> bool:
             nonlocal hit_grace, found_exact, model_sel_evals
+            # With a deadline, score in the enumeration loop. Otherwise the
+            # enumerator could consume the entire deadline ahead of scoring.
+            if search_end is not None:
+                if expired():
+                    return True
+                score_prediction(pe, True, val_pi * scale_vec)
             if not mdl_early_stop or not np.all(np.isfinite(val_pi)):
                 return False
             pred = val_pi * scale_vec
@@ -551,26 +610,32 @@ def discover_pareto_symbolic(
                     return True
             return False
 
-        rem_evals = max(1, max_evals - probe_evals) if max_evals is not None else None
         pi_exprs, pi_stats, pi_vecs = pi_enum.enumerate(
             Pi,
             target_dim=DIMLESS,
             max_depth=max_depth,
             max_candidates=max_candidates,
-            max_evals=rem_evals,
-            timeout_ms=timeout_ms,
-            stop_callback=_mdl_stop_cb if mdl_early_stop else None,
+            max_evals=remaining(),
+            deadline=search_end,
+            stop_callback=_mdl_stop_cb if mdl_early_stop or search_end is not None else None,
             return_vectors=True,
         )
         enum_evals += pi_stats.evaluated_count
-        for pe in pi_exprs:
+        for pe in (pi_exprs if search_end is None else ()):
             val_pi = pi_vecs[id(pe)]
             if not np.all(np.isfinite(val_pi)):
                 continue
             score_prediction(pe, True, val_pi * scale_vec, allow_scale=True)
 
     # Also run direct physical enumerator when Buckingham Pi did not reduce dimension
-    if len(specs) <= 4 and not (1 <= buck.n_pi < len(specs)):
+    if (len(specs) <= 4 and not (1 <= buck.n_pi < len(specs))
+            and not expired() and remaining() != 0):
+        def score_direct(node: Expr, vec: np.ndarray, _count: int) -> bool:
+            if expired():
+                return True
+            score_prediction(node, False, vec)
+            return False
+
         phys_enum = TypedEnumerator(
             [v.dim for v in specs],
             vnames,
@@ -584,40 +649,22 @@ def discover_pareto_symbolic(
             target_dim=target_dim,
             max_depth=min(max_depth, 3),
             max_candidates=min(max_candidates, 600),
+            max_evals=remaining(),
+            deadline=search_end,
+            stop_callback=score_direct if search_end is not None else None,
             return_vectors=True,
         )
         enum_evals += p_stats.evaluated_count
-        for pe in p_exprs:
+        for pe in (p_exprs if search_end is None else ()):
             score_prediction(pe, False, p_vecs[id(pe)], allow_scale=True)
 
-    total_evals = enum_evals + probe_evals
-    wall_ms = (perf_counter() - t_start) * 1000.0
+    extra_payload = {
+        "selected_concepts": [c.name for c in active_calls],
+        "selector_info": selector_info,
+    }
 
     if not candidates_eval:
-        return PhysicsDiscoveryResult(
-            status=fast.status,
-            formula=fast.formula,
-            sympy_expr=fast.sympy_expr,
-            method=fast.method,
-            mse=fast.mse,
-            r2=fast.r2,
-            mdl_score=fast.mdl_score,
-            dl=fast.dl,
-            noise_sigma_est=sigma,
-            buckingham=buck,
-            pareto_frontier=fast.pareto_frontier,
-            extra={
-                "enumerator_evals": total_evals,
-                "selector_probe_evals": probe_evals,
-                "model_selection_evals": model_sel_evals,
-                "selected_concepts": [c.name for c in active_calls],
-                "selector_info": selector_info,
-                "wall_time_ms": round(wall_ms, 2),
-            },
-            ast_expr=fast.ast_expr,
-            dimless_ast=fast.dimless_ast,
-            delta_mdl_bits=fast.delta_mdl_bits,
-        )
+        return finish(replace(fast, extra=extra_payload))
 
     bucket_best: dict[int, tuple[Expr, bool, float, float, float, float]] = {}
     for item in candidates_eval:
@@ -660,38 +707,14 @@ def discover_pareto_symbolic(
     best_simpler_score = min([*simpler_scores, null_score])
     delta_mdl_bits = max(0.0, (best_simpler_score - w_score) / math.log(2.0))
 
-    extra_payload = {
-        "enumerator_evals": total_evals,
-        "selector_probe_evals": probe_evals,
-        "model_selection_evals": model_sel_evals,
-        "selected_concepts": [c.name for c in active_calls],
-        "selector_info": selector_info,
-        "wall_time_ms": round(wall_ms, 2),
-    }
-
     if fast.status == "DISCOVERED" and fast.mdl_score <= w_score:
-        return PhysicsDiscoveryResult(
-            status="DISCOVERED",
-            formula=fast.formula,
-            sympy_expr=fast.sympy_expr,
-            method=fast.method,
-            mse=fast.mse,
-            r2=fast.r2,
-            mdl_score=fast.mdl_score,
-            dl=fast.dl,
-            noise_sigma_est=sigma,
-            buckingham=buck,
-            pareto_frontier=pareto_pts,
-            extra=extra_payload,
-            ast_expr=fast.ast_expr,
-            dimless_ast=fast.dimless_ast,
-            delta_mdl_bits=fast.delta_mdl_bits,
-        )
+        return finish(replace(fast, pareto_frontier=pareto_pts, extra=extra_payload))
 
-    return PhysicsDiscoveryResult(
+    symbolic = to_sympy(w_expr, vnames)
+    return finish(PhysicsDiscoveryResult(
         status="DISCOVERED" if w_r2 > 0.85 or w_mse <= 9.0 * sigma2 else "FAILED",
         formula=expr_to_str(w_expr, vnames),
-        sympy_expr=str(sp.simplify(to_sympy(w_expr, vnames))),
+        sympy_expr=str(symbolic if deadline is not None else sp.simplify(symbolic)),
         method="pareto-mdl-symbolic",
         mse=w_mse,
         r2=w_r2,
@@ -704,7 +727,7 @@ def discover_pareto_symbolic(
         ast_expr=w_expr,
         dimless_ast=w_dimless,
         delta_mdl_bits=delta_mdl_bits,
-    )
+    ))
 
 
 # ---------------------------------------------------------------------------

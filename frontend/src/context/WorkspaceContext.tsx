@@ -1,3 +1,4 @@
+import { useResearchThread } from './useResearchThread';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type {
   ApiMeta,
@@ -25,6 +26,7 @@ interface RunConfig {
 }
 
 interface WorkspaceContextValue {
+  research: ReturnType<typeof useResearchThread>;
   meta: ApiMeta | null;
   page: NavPage;
   setPage: (p: NavPage) => void;
@@ -75,6 +77,7 @@ function loadJson<T>(key: string, fallback: T): T {
 }
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const research = useResearchThread();
   const { prefs, updatePrefs } = useTheme();
   const [meta, setMeta] = useState<ApiMeta | null>(null);
   const [page, setPage] = useState<NavPage>('home');
@@ -413,6 +416,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   return (
     <WorkspaceContext.Provider
       value={{
+        research,
         meta,
         page,
         setPage,

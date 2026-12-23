@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from copy import deepcopy
+from functools import wraps
+from graphlib import TopologicalSorter, CycleError
 import hashlib
 import json
 import math
@@ -588,6 +591,19 @@ def _total_corpus_dl(
     return concept_bits + entry_bits
 
 
+def _atomic_write(operation):
+    """Publish all changes together only after the staged library passes validation."""
+    @wraps(operation)
+    def commit(self, *args, **kwargs):
+        staged = deepcopy(self)
+        result = operation(staged, *args, **kwargs)
+        staged._validate_commit()
+        self.__dict__ = staged.__dict__
+        return result
+
+    return commit
+
+
 class ScienceLibrary:
     """Four-tier epistemically isolated Wake-Sleep knowledge library with strict lifecycle state."""
 
@@ -624,6 +640,35 @@ class ScienceLibrary:
         """Enforce single-state lifecycle invariant and absence of dangling active dependencies."""
         active_ids = self.active_knowledge_ids()
         seen_ids: set[str] = set()
+        graph = TopologicalSorter()
+        for concept in self.concepts:
+            cid = f"concept:{concept.name}"
+            if cid in seen_ids:
+                raise AssertionError(f"Duplicate concept: {cid}")
+            seen_ids.add(cid)
+            if concept.active:
+                for dep in concept.depends_on:
+                    if dep not in active_ids:
+                        raise AssertionError(f"Active concept {cid} depends on inactive/revoked {dep!r}")
+
+        # Compression rewrites sources with macros learned from those same sources.
+        # These bidirectional storage links are not logical derivation edges.
+        for prefix, pool in (("law", self.validated_laws), ("thm", self.verified_theorems)):
+            for entry in pool:
+                eid = f"{prefix}:{entry['task']}"
+                if entry.get("id", eid) != eid:
+                    raise AssertionError(f"ID does not match task: {eid}")
+                dependencies = entry.get("depends_on", ())
+                if any(not isinstance(d, str) for d in dependencies):
+                    raise AssertionError(f"Invalid dependency for {eid}")
+                graph.add(eid, *(d for d in dependencies if not d.startswith("concept:")))
+                for name in _collect_used_concepts(entry["expr"]):
+                    if f"concept:{name}" not in dependencies:
+                        raise AssertionError(f"Missing concept dependency: {eid} -> {name}")
+        try:
+            graph.prepare()
+        except CycleError as exc:
+            raise AssertionError("Circular knowledge dependency") from exc
         for th in self.verified_theorems:
             tid = th.get("id", f"thm:{th['task']}")
             if tid in seen_ids:
@@ -652,11 +697,19 @@ class ScienceLibrary:
             pid = pv.get("id", f"pv:{pv.get('task')}")
             if pid in seen_ids:
                 raise AssertionError(f"Entry {pid} is simultaneously active and quarantined")
+            seen_ids.add(pid)
             if pv.get("lifecycle_state") != "QUARANTINED":
                 raise AssertionError(f"Pending entry {pid} has lifecycle_state={pv.get('lifecycle_state')!r}")
             if pv.get("revocation_record", {}).get("active", False) is not False:
                 raise AssertionError(f"Quarantined entry {pid} has active!=False")
 
+    def _validate_commit(self) -> None:
+        try:
+            self.assert_lifecycle_consistency()
+        except AssertionError as exc:
+            raise ValueError(str(exc)) from exc
+
+    @_atomic_write
     def admit_verified_theorem(
         self,
         task_name: str,
@@ -705,9 +758,9 @@ class ScienceLibrary:
             "revocation_record": {"active": True, "history": []},
         }
         self.verified_theorems.append(entry)
-        self.assert_lifecycle_consistency()
         return entry
 
+    @_atomic_write
     def admit_validated_law(
         self,
         task_name: str,
@@ -761,7 +814,6 @@ class ScienceLibrary:
             "revocation_record": {"active": True, "history": []},
         }
         self.validated_laws.append(entry)
-        self.assert_lifecycle_consistency()
         return entry
 
     def record_ephemeral(
@@ -779,6 +831,7 @@ class ScienceLibrary:
         if len(self.ephemeral_conjectures) > 32:
             self.ephemeral_conjectures = self.ephemeral_conjectures[-32:]
 
+    @_atomic_write
     def invalidate_knowledge(
         self,
         target: str,
@@ -899,7 +952,6 @@ class ScienceLibrary:
                 "quarantined_dependents": quarantined_count,
             }
         )
-        self.assert_lifecycle_consistency()
         return {
             "removed_laws": len(removed_laws),
             "removed_theorems": len(removed_thms),
@@ -911,6 +963,7 @@ class ScienceLibrary:
         """Revoke a falsified law and cascade revocation to any dependent concepts/theorems."""
         return self.invalidate_knowledge(task_name, reason="counterexample")
 
+    @_atomic_write
     def reverify_pending(self) -> dict[str, int]:
         """Re-verify quarantined theorems that carry a self-contained proof_record; sever dead dependencies."""
         still_pending: list[dict[str, Any]] = []
@@ -961,7 +1014,6 @@ class ScienceLibrary:
             still_pending.append(item)
 
         self.pending_verification = still_pending
-        self.assert_lifecycle_consistency()
         return {"restored": restored, "remaining_pending": len(still_pending)}
 
     def as_calls(self, *, only_active: bool = True) -> tuple[ConceptCall, ...]:
@@ -969,6 +1021,7 @@ class ScienceLibrary:
             return tuple(c.to_call() for c in self.concepts if c.active)
         return tuple(c.to_call() for c in self.concepts)
 
+    @_atomic_write
     def wake_sleep_consolidate(
         self,
         *,
@@ -1362,6 +1415,7 @@ class ScienceLibrary:
             q_item["revocation_record"] = {"active": False, "history": pv.get("revocation_record", {}).get("history", [])}
             lib.pending_verification.append(q_item)
 
+        lib._validate_commit()
         return lib
 
     @classmethod

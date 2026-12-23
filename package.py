@@ -10,6 +10,7 @@ def build():
     path.parent.mkdir(exist_ok=True)
     parts = [
         *root.glob("rinko/*.py"),
+        *root.glob("rinko/*.npz"),
         *root.glob("rinko/science/*.py"),
         *(p for p in (root / "rinko" / "web").rglob("*") if p.is_file()),
         *root.glob("research/solvers/*.py"),

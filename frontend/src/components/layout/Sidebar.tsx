@@ -26,6 +26,7 @@ export const Sidebar: React.FC = () => {
     setPage,
     setCommandOpen,
     resetSession,
+    research,
     recentSessions,
     historyRuns,
     starred,
@@ -55,6 +56,7 @@ export const Sidebar: React.FC = () => {
 
   const handleNewSession = () => {
     resetSession();
+    research.reset();
     setPage('home');
     setMobileNavOpen(false);
   };
@@ -87,7 +89,7 @@ export const Sidebar: React.FC = () => {
           <RinkoEmblem
             theme={effectiveTheme}
             mode={effectiveMode}
-            state={emblemState}
+            state={research.pending ? 'computing' : emblemState}
             quality={prefs.emblemQuality}
             reducedMotion={effectiveReducedMotion}
             size={26}
@@ -310,10 +312,12 @@ export const Sidebar: React.FC = () => {
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: 'var(--viz-ok)' }}
               />
-              <span className="truncate">本地离线 · {config.model.toUpperCase()}</span>
+              <span className="truncate">本地离线 · {page === 'home' && research.turns.length > 0 ? '研究对话' : config.model.toUpperCase()}</span>
             </span>
             <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-              {sessionRuns.length > 0 ? `R${sessionRuns.at(-1)?.round}` : '待命'}
+              {research.pending ? '计算中' : page === 'home' && research.turns.length > 0
+                ? '可追问'
+                : sessionRuns.length > 0 ? `R${sessionRuns.at(-1)?.round}` : '待命'}
             </span>
           </div>
         )}

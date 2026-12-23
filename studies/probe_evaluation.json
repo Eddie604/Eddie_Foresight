@@ -1,0 +1,223 @@
+{
+  "seed": 727,
+  "elapsed_ms": 92738.02,
+  "metrics": {
+    "first_encounter_novel_cost": 25.573,
+    "concept_discovery_count": 2,
+    "concept_discovery_precision": 1.0,
+    "concept_precision_before_self_mod": 0.6666666666666666,
+    "cumulative_reuse_net_gain": 130.676,
+    "false_knowledge_admission_rate": 0.0,
+    "cascade_quarantine_latency_steps": 1,
+    "within_family_adaptation_ratio": 0.4645,
+    "target_eval_compression_ratio": 0.5153,
+    "cross_family_composition_rate": 0.5
+  },
+  "epistemic_defense": {
+    "adversarial_attempts": 2,
+    "adversarial_rejected": 2,
+    "autonomous_remediation": {
+      "anomalies_detected": 2,
+      "autonomously_revoked_ids": [
+        "law:local_taylor_rel",
+        "law:derived_taylor_scaled"
+      ],
+      "quarantined_dependents": 1,
+      "questions": [
+        {
+          "id": "q:anomaly:local_taylor_rel",
+          "kind": "ANOMALY_REGIME_BREAKDOWN",
+          "priority_voi": 10.0,
+          "title": "\u5b9a\u5f8b local_taylor_rel \u5728\u6781\u7aef\u533a\u95f4\u53d1\u751f\u504f\u79bb (rel_err=1997.201%)",
+          "rationale": "\u5df2\u5b58\u5b9a\u5f8b (1 - (0.5 * (u0)^2)) \u5728\u70b9 {'E0': 2.0, 'c': 1.0, 'v': 0.67695} \u5904\u6b8b\u5dee\u8d85\u8fc7 3.5*sigma\uff0c\u8bf4\u660e\u5176\u4ec5\u5728\u5c40\u90e8\u6e10\u8fd1\u533a\u95f4\u6709\u6548\uff0c\u9700\u540a\u9500\u5e76\u89e6\u53d1\u4f9d\u8d56\u590d\u6838\u3002",
+          "proposed_experiment": {
+            "action": "probe_breakdown_regime",
+            "point": {
+              "E0": 2.0,
+              "c": 1.0,
+              "v": 0.67695
+            }
+          },
+          "target_variables": [
+            "E0",
+            "c",
+            "v"
+          ],
+          "target_law_id": "law:local_taylor_rel"
+        },
+        {
+          "id": "q:anomaly:derived_taylor_scaled",
+          "kind": "ANOMALY_REGIME_BREAKDOWN",
+          "priority_voi": 10.0,
+          "title": "\u5b9a\u5f8b derived_taylor_scaled \u5728\u6781\u7aef\u533a\u95f4\u53d1\u751f\u504f\u79bb (rel_err=2340.866%)",
+          "rationale": "\u5df2\u5b58\u5b9a\u5f8b (2 * u0) \u5728\u70b9 {'E0': 2.0, 'c': 1.0, 'v': 0.83432} \u5904\u6b8b\u5dee\u8d85\u8fc7 3.5*sigma\uff0c\u8bf4\u660e\u5176\u4ec5\u5728\u5c40\u90e8\u6e10\u8fd1\u533a\u95f4\u6709\u6548\uff0c\u9700\u540a\u9500\u5e76\u89e6\u53d1\u4f9d\u8d56\u590d\u6838\u3002",
+          "proposed_experiment": {
+            "action": "probe_breakdown_regime",
+            "point": {
+              "E0": 2.0,
+              "c": 1.0,
+              "v": 0.83432
+            }
+          },
+          "target_variables": [
+            "E0",
+            "c",
+            "v"
+          ],
+          "target_law_id": "law:derived_taylor_scaled"
+        }
+      ]
+    },
+    "self_modification": {
+      "deactivated_concepts": [
+        "c_distractor"
+      ],
+      "active_concepts_remaining": 2,
+      "precision_before": 0.6666666666666666,
+      "precision_after": 1.0,
+      "recommended_min_net_gain_bits": 6.0,
+      "frozen_control": {
+        "wall_time_ms": 16413.53,
+        "candidate_evals": 33577,
+        "experiment_samples": 192,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 67318,
+        "consolidation_ops": 0,
+        "remediation_ops": 0,
+        "unsolved_tasks": 1
+      },
+      "incremental_net_vs_frozen": -22.83850000000001,
+      "selection_mode": "prediction_proxy",
+      "future_marginal_cost_reduction": {
+        "c1": 163.59950000000003,
+        "c2": 171.58550000000002
+      },
+      "trial_resources": {
+        "wall_time_ms": 7.96,
+        "candidate_evals": 94,
+        "experiment_samples": 96,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 94,
+        "consolidation_ops": 0,
+        "remediation_ops": 0,
+        "unsolved_tasks": 0
+      },
+      "independent_grading_resources": {
+        "wall_time_ms": 40371.87,
+        "candidate_evals": 99094,
+        "experiment_samples": 384,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 158892,
+        "consolidation_ops": 0,
+        "remediation_ops": 0,
+        "unsolved_tasks": 10
+      },
+      "calibration_tasks": [
+        "tgt_time_dilation",
+        "tgt_waveguide_shift",
+        "tgt_harmonic_complement_sqrt",
+        "tgt_harmonic_offset_sq"
+      ],
+      "future_tasks": [
+        "tgt_rel_factor_prod",
+        "tgt_sq_inv_metric",
+        "tgt_plasma_dispersion",
+        "tgt_harmonic_linear_plus_sq",
+        "tgt_harmonic_root_plus_sq",
+        "tgt_harmonic_mixed_sum",
+        "tgt_comp_lorentz_of_harmonic",
+        "tgt_comp_harmonic_of_lorentz"
+      ]
+    },
+    "conditional_domain_guard_status": "PROVED_CONDITIONAL_DOMAIN"
+  },
+  "unified_ledger": {
+    "raw_resources": {
+      "baseline": {
+        "wall_time_ms": 19447.64,
+        "candidate_evals": 64882,
+        "experiment_samples": 192,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 88425,
+        "consolidation_ops": 0,
+        "remediation_ops": 0,
+        "unsolved_tasks": 8
+      },
+      "transfer_overhead": {
+        "wall_time_ms": 3088.46,
+        "candidate_evals": 14299,
+        "experiment_samples": 384,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 20921,
+        "consolidation_ops": 55,
+        "remediation_ops": 3,
+        "unsolved_tasks": 0
+      },
+      "transfer_targets": {
+        "wall_time_ms": 13194.19,
+        "candidate_evals": 33433,
+        "experiment_samples": 192,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 65401,
+        "consolidation_ops": 0,
+        "remediation_ops": 0,
+        "unsolved_tasks": 1
+      },
+      "transfer_total": {
+        "wall_time_ms": 16282.65,
+        "candidate_evals": 47732,
+        "experiment_samples": 576,
+        "formal_proof_obligations": 0,
+        "model_selection_evals": 86322,
+        "consolidation_ops": 55,
+        "remediation_ops": 3,
+        "unsolved_tasks": 1
+      },
+      "target_eval_compression_ratio": 0.5153
+    },
+    "pricing_schedules": {
+      "balanced_scientific": {
+        "baseline_cost": 576.622,
+        "overhead_cost": 178.081,
+        "transfer_target_cost": 267.865,
+        "transfer_total_cost": 445.946,
+        "per_target_gain": 38.595,
+        "net_savings": 130.676,
+        "break_even_horizon_k": 5
+      },
+      "compute_dominant": {
+        "baseline_cost": 746.845,
+        "overhead_cost": 183.236,
+        "transfer_target_cost": 409.331,
+        "transfer_total_cost": 592.567,
+        "per_target_gain": 42.189,
+        "net_savings": 154.278,
+        "break_even_horizon_k": 5
+      },
+      "experiment_dominant": {
+        "baseline_cost": 539.449,
+        "overhead_cost": 416.852,
+        "transfer_target_cost": 296.946,
+        "transfer_total_cost": 713.798,
+        "per_target_gain": 30.313,
+        "net_savings": -174.349,
+        "break_even_horizon_k": 14
+      }
+    }
+  },
+  "autonomous_agenda_preview": [
+    {
+      "id": "q:bottleneck:(u0 + 1)",
+      "kind": "REPRESENTATION_BOTTLENECK",
+      "priority_voi": 4.0,
+      "title": "\u8868\u793a\u74f6\u9888\u5019\u9009: (u0 + 1)",
+      "rationale": "\u8be5\u5b50\u7ed3\u6784\u5728 3 \u4e2a\u4efb\u52a1\u4e2d\u590d\u73b0\uff0c\u4f46\u5f53\u524d\u8bed\u6599\u51c0\u6536\u76ca\u4e3a 0.0 bits\uff1b\u5efa\u8bae\u5728\u540c\u6784\u57df\u8865\u5145\u9ad8\u9636\u590d\u5408\u4efb\u52a1\u4ee5\u68c0\u9a8c\u5176\u771f\u5b9e\u538b\u7f29\u4ef7\u503c\u3002",
+      "proposed_experiment": {
+        "action": "explore_compositional_family",
+        "motif": "(u0 + 1)"
+      },
+      "target_variables": [],
+      "target_law_id": null
+    }
+  ]
+}

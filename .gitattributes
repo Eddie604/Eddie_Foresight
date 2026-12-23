@@ -3,3 +3,4 @@ research/** -text
 *.gz binary
 *.pyz binary
 *.png binary
+*.npz binary
