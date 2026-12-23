@@ -6,6 +6,9 @@ import { RinkoEmblem } from '../emblem/RinkoEmblem';
 import { useTheme } from '../../context/ThemeContext';
 
 const labels: Record<string, string> = {
+  projection: '递推实验', forecast: '原公式推演', alternative: '重构模型推演', continuous: '连续模型',
+  plan: '研究计划', checks: '完成核验', interpretation: '语义与参数', comparison: '隔离回测', lineage: '版本来源',
+  trace: '研究记录', diagnostics: '数值诊断', prospective_validation: '新实测核验', failures: '未完成项',
   columns: '列名', models: '候选与验证', summary: '数据摘要', invariant: '低漂移关系', mode: '研究方向', goal: '研究问题', layout: '数据布局', interval: '时间间隔', baseline: '对照', time: '时间列',
   elapsed_ms: '用时 (ms)', queries: '观测次数', candidates: '候选数', confidence: '意图模型分数',
   holdout: '留出观测', variables: '变量与单位', obligations: '证明义务', precondition: '适用条件',
@@ -20,6 +23,33 @@ function display(value: unknown) {
   if (value == null) return '—';
   if (typeof value === 'boolean') return value ? '是' : '否';
   return typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
+}
+
+type PathResult = { source: string; columns: string[]; times: number[]; rows: number[][] };
+
+function Projection({ reply }: { reply: ResearchReply }) {
+  const data = reply.evidence?.forecast as PathResult | undefined;
+  const other = reply.evidence?.alternative as PathResult | undefined;
+  if (!data?.rows?.length) return null;
+  return (
+    <details className="mt-3 text-[13px]">
+      <summary className="cursor-pointer font-medium text-[var(--accent)]">预测表 · {data.rows.length} 步{other ? ' · 两种模型' : ''}</summary>
+      <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-[var(--border-subtle)]">
+        <table className="w-full whitespace-nowrap text-right font-mono text-xs" aria-label="联合递推结果">
+          <thead className="sticky top-0 bg-[var(--bg-surface)]"><tr>
+            <th className="p-2">时间</th>
+            {data.columns.map(k => <th className="p-2" key={k}>{k} · {data.source === 'continuous' ? '重构' : '原式'}</th>)}
+            {other?.columns.map(k => <th className="p-2" key={'alt-' + k}>{k} · 重构</th>)}
+          </tr></thead>
+          <tbody>{data.rows.map((row, i) => <tr className="border-t border-[var(--border-subtle)]" key={i}>
+            <td className="p-2">{Number(data.times[i].toPrecision(10))}</td>
+            {row.map((n, j) => <td className="p-2" key={j}>{Number(n.toPrecision(10))}</td>)}
+            {other?.columns.map((k, j) => <td className="p-2" key={'alt-' + k}>{other.rows[i] ? Number(other.rows[i][j].toPrecision(10)) : '—'}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  );
 }
 
 const Evidence: React.FC<{ reply: ResearchReply }> = ({ reply }) => {
@@ -68,7 +98,7 @@ export const ResearchThread: React.FC = () => {
           <RinkoEmblem size={44} compact theme={effectiveTheme} mode={effectiveMode} state={pending ? 'computing' : 'idle'} quality={prefs.emblemQuality} reducedMotion={effectiveReducedMotion} />
           <div>
             <h1 className="text-[15px] font-medium">凛子 Rinko</h1>
-            <p className="text-xs text-[var(--text-muted)]">本地研究 · 最近四轮作为上下文</p>
+            <p className="text-xs text-[var(--text-muted)]">本地研究 · 最近四轮对话与关联的研究记录</p>
           </div>
         </div>
         <button type="button" title="清空本页对话，保留已学工具" onClick={reset} className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
@@ -86,6 +116,7 @@ export const ResearchThread: React.FC = () => {
             {reply ? (
               <div className="mt-2">
                 <p className="whitespace-pre-wrap text-[15px] leading-[1.85]">{reply.answer}</p>
+                <Projection reply={reply} />
                 <Evidence reply={reply} />
               </div>
             ) : error ? (

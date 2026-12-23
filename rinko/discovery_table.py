@@ -1,6 +1,7 @@
 """Small-data symbolic competition with separate selection and chronological tests."""
 
 import numpy as np
+from .rollout import chain
 
 
 def _rmse(y):
@@ -11,11 +12,13 @@ def _design(x, names, n, y, programs):
     """Expand a data-dependent shortlist. Use no selection or test labels here."""
     raw = list(x.T)
     keys = list(names)
+    trees = [["input", i] for i in range(len(keys))]
 
-    def add(v, key):
+    def add(v, key, tree):
         if np.isfinite(v[:n]).all():
             raw.append(v)
             keys.append(key)
+            trees.append(tree)
 
     # On wide problems, spend the interaction budget on the most relevant inputs.
     centered = x[:n] - x[:n].mean(0)
@@ -27,11 +30,15 @@ def _design(x, names, n, y, programs):
     for j, i in enumerate(ids):
         v = x[:, i]
         for k in ids[j:]:
-            add(v * x[:, k], f"{names[i]}*{names[k]}")
-        add(np.sin(v), f"sin({names[i]})")
-        add(np.cos(v), f"cos({names[i]})")
-        add(np.sqrt(np.maximum(v, 0)), f"sqrt(max({names[i]},0))")
-        add(np.abs(v), f"abs({names[i]})")
+            add(v * x[:, k], f"{names[i]}*{names[k]}", ["mul", trees[i], trees[k]])
+        add(np.sin(v), f"sin({names[i]})", ["sin", trees[i]])
+        add(np.cos(v), f"cos({names[i]})", ["cos", trees[i]])
+        add(
+            np.sqrt(np.maximum(v, 0)),
+            f"sqrt(max({names[i]},0))",
+            ["sqrt_pos", trees[i]],
+        )
+        add(np.abs(v), f"abs({names[i]})", ["abs", trees[i]])
     from .programs import execute, OPS
     from .workbench import render
 
@@ -45,6 +52,7 @@ def _design(x, names, n, y, programs):
                 # Only support data determine eligibility. Unusable extrapolations
                 # are handled by the predictor's numerical-domain check.
                 raw.append(v)
+                trees.append(chain(code, trees[i]))
                 keys.append(render(code).replace("x", f"({names[i]})"))
     # A second generation can compose useful first-generation features.
     a = np.column_stack(raw)
@@ -54,8 +62,10 @@ def _design(x, names, n, y, programs):
     )
     for j in [i for i in rank if i >= len(names)][:4]:
         for i in ids[:3]:
-            add(raw[j] * x[:, i], f"({keys[j]})*{names[i]}")
-    return np.column_stack(raw), keys
+            add(
+                raw[j] * x[:, i], f"({keys[j]})*{names[i]}", ["mul", trees[j], trees[i]]
+            )
+    return np.column_stack(raw), keys, trees
 
 
 def _fit(a, y, n, ids):
@@ -83,11 +93,12 @@ def compete(x, names, y, baseline, *, step=None, offset=None, programs=()):
     n = len(y)
     end = n - max(2, n // 5)
     train = end - max(2, n // 5)
+    mode = "value" if step is None else "rate"
     if step is None:
         step = np.ones(n)
         offset = np.zeros(n)
     target = (y - offset) / step
-    a, keys = _design(x, names, train, target, programs)
+    a, keys, trees = _design(x, names, train, target, programs)
     u = a[:train] - a[:train].mean(0)
     u /= np.maximum(np.linalg.norm(u, axis=0), 1e-15)
     candidates = [("常数", [])]
@@ -133,6 +144,16 @@ def compete(x, names, y, baseline, *, step=None, offset=None, programs=()):
     supported = bool(loss < 0.95 * base and loss < 0.35 * scale)
     return dict(
         method=family,
+        program=dict(
+            version=1,
+            mode=mode,
+            inputs=list(names),
+            bias=float(b),
+            terms=[
+                dict(label=keys[j], weight=float(v), expr=trees[j])
+                for j, v in zip(ids, w)
+            ],
+        ),
         rhs=_expr(keys, ids, w, b),
         validation=scores[index],
         rmse=loss,

@@ -22,6 +22,9 @@ def _target(names, task):
     return None
 
 
+STATIC = re.compile("静态|同一时刻|横截面|忽略时间|当作自变量")
+
+
 def _plan(table, request):
     x = table.data
     goal = request + " " + table.goal
@@ -31,7 +34,7 @@ def _plan(table, request):
         target = _target(table.names, table.goal)
     reasoning = []
     temporal = bool(TEMPORAL.search(goal)) or clock is not None or x.shape[1] == 1
-    if x.shape[1] >= 2 and re.search("静态|同一时刻|横截面|忽略时间|当作自变量", goal):
+    if x.shape[1] >= 2 and STATIC.search(request or table.goal):
         return (
             False,
             None,
@@ -239,7 +242,7 @@ def study(table, request="", memory=()):
 
 def route_data(desk, message, history):
     from .observations import parse, legacy_pairs, INTEGER_TASK
-    from .inquiry import _id
+    from . import workflow, goal_model, projection
 
     try:
         table = parse(message)
@@ -254,17 +257,42 @@ def route_data(desk, message, history):
     if table is not None and legacy_pairs(table) and len(message) < 5000:
         return None
     request = ""
+    previous = desk.notebook.previous(history)
+    fresh = table is not None
     if table is None:
-        recent = next(
-            (h["text"] for h in reversed(history) if h.get("role") == "assistant"), ""
-        )
-        if _id(recent) in desk.datasets and re.search(
-            r"这些|这些数据|刚才|数据|哪些|为何|解释|改变|模型|误差|验证|预测|拟合|守恒|规律|动力学|关系|分析|改用|上一|previous|predict|fit",
-            message,
-            re.I,
-        ):
-            table = desk.datasets[_id(recent)]
-            request = message[:800]
+        if previous:
+            intent = goal_model.requirements(message, previous[1].get("horizon"))
+            change = bool(STATIC.search(message)) or intent["refit"]
+            followup = (
+                None if change else workflow.follow(desk, previous, message, intent)
+            )
+            if followup is not None:
+                return followup
+            if (
+                change
+                or intent["scores"]["refit"] > 0.28
+                or re.search(
+                    r"观测|数据|变量|目标|关系|分析|改用|研究|fit|target", message, re.I
+                )
+            ):
+                table = previous[0]
+                request = message[:800]
+            elif intent["scores"]["inspect"] > 0.45:
+                state = previous[1]
+                result = dict(
+                    kind="research",
+                    evidence=dict(
+                        programs=state["programs"],
+                        plan=["inspect"],
+                        checks={"loaded": True},
+                    ),
+                    metrics=dict(rows=len(previous[0].data)),
+                    steps=["读取保存的研究轨迹"],
+                    answer=f"已保存 {len(state['trace'])} 次研究操作，当前有 {len(state['programs'])} 条可执行公式。详情见过程与证据。",
+                )
+                return workflow.commit(desk, previous[0], state, result, previous[2])
+            else:
+                return None
         elif len(message) > 5000 or len(re.findall(r"\d+(?:\.\d+)?", message)) > 32:
             return dict(
                 answer="我看到了大量输入，但未能可靠确定观测记录的边界。请说明哪些量属于同一次测量，我会据此判断适用的研究方法。",
@@ -292,6 +320,31 @@ def route_data(desk, message, history):
             )
         else:
             return None
+    if fresh and previous and previous[1].get("pending"):
+        old, state, parent = previous
+        validation = projection.feedback(table, state, old)
+        if validation:
+            # Grade before any refitting. Retain parameter versions and move the
+            # observation boundary forward only on matching timestamps.
+            import copy
+            from .observations import Observations
+
+            if set(old.names) == set(table.names):
+                base = copy.deepcopy(state)
+                ordered = table.data[:, [table.names.index(k) for k in old.names]]
+                joined = Observations(
+                    old.goal,
+                    old.names,
+                    np.vstack((old.data, ordered)),
+                    old.layout,
+                    True,
+                )
+                base.pop("dataset", None)
+                base.pop("pending", None)
+                base["preferred"] = validation["best"]
+                base["last_validation"] = validation
+                report = workflow.validation_reply(validation, base, len(joined.data))
+                return workflow.commit(desk, joined, base, report, parent)
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             result = study(
@@ -311,7 +364,23 @@ def route_data(desk, message, history):
             evidence=dict(columns=table.names),
             steps=[],
         )
-    desk.datasets[_id(result["answer"])] = table
-    if len(desk.datasets) > 6:
-        desk.datasets.pop(next(iter(desk.datasets)))
-    return result
+    ev = result["evidence"]
+    if not ev.get("models"):
+        return result
+    state = workflow.capture(
+        table, result, previous[1] if previous and not fresh else None
+    )
+    parent = previous[2] if previous and not fresh else None
+    if fresh or request:
+        if state["temporal"]:
+            intent = goal_model.requirements(request or table.goal)
+            if intent["quantities"] and "forecast" in intent["actions"]:
+                projected = workflow.execute(
+                    table, state, intent, request or table.goal
+                )
+                if request:
+                    projected["steps"].insert(0, "按新要求重新拟合公式")
+                    projected["evidence"]["plan"].insert(0, "refit")
+                projected["evidence"]["fit"] = ev
+                result = projected
+    return workflow.commit(desk, table, state, result, parent)

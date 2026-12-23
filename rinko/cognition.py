@@ -36,7 +36,9 @@ class ResearchDesk:
         self.path = Path(path) if path else None
         self.bank = {}
         self.context = {}
-        self.datasets = {}
+        from .records import Notebook
+
+        self.notebook = Notebook(self.path)
         if self.path and self.path.exists():
             self.bank = json.loads(self.path.read_text(encoding="utf8"))
 

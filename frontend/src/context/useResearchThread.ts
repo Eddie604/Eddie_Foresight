@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 export type ResearchReply = {
   answer: string;
+  research_id?: string;
   kind: string;
   evidence?: Record<string, unknown>;
   steps?: string[];
@@ -14,7 +15,7 @@ export type Turn = {
   error?: string;
 };
 
-// Keep the conversation in this workspace only. Learned tools live in the backend.
+// Display turns are ephemeral. Server-owned research objects travel by opaque reference.
 export function useResearchThread() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
@@ -29,7 +30,7 @@ export function useResearchThread() {
     const previous = turns.filter(t => t.reply).slice(-4);
     const history = previous.flatMap(({ question, reply }) => [
       { role: 'user', text: question.slice(0, 1200) },
-      { role: 'assistant', text: reply!.answer.slice(0, 1600) },
+      { role: 'assistant', text: reply!.answer.slice(0, 1600), research_id: reply!.research_id },
     ]);
     const update = (result: Partial<Turn>) => {
       if (active.current !== controller) return;

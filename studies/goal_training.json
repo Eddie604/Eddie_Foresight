@@ -1,0 +1,99 @@
+{
+  "seed": 302714,
+  "examples": 2300,
+  "parameters": 184039,
+  "training_s": 5.816143399977591,
+  "examples_only": [
+    {
+      "text": "把这组方程一直往未来推演",
+      "expected": "forecast",
+      "scores": {
+        "forecast": 0.9972,
+        "stability": 0.0003,
+        "construct": 0.086,
+        "compare": 0.0028,
+        "inspect": 0.0021,
+        "refit": 0.01,
+        "other": 0.0002
+      }
+    },
+    {
+      "text": "排查奇异点和发散",
+      "expected": "stability",
+      "scores": {
+        "forecast": 0.0035,
+        "stability": 1.0,
+        "construct": 0.0025,
+        "compare": 0.0025,
+        "inspect": 0.0065,
+        "refit": 0.0014,
+        "other": 0.0043
+      }
+    },
+    {
+      "text": "找共同的驱动再转为微分方程",
+      "expected": "construct",
+      "scores": {
+        "forecast": 0.0019,
+        "stability": 0.0028,
+        "construct": 1.0,
+        "compare": 0.0047,
+        "inspect": 0.0056,
+        "refit": 0.0019,
+        "other": 0.0016
+      }
+    },
+    {
+      "text": "对比改进方案的长期表现",
+      "expected": "compare",
+      "scores": {
+        "forecast": 0.0017,
+        "stability": 0.0006,
+        "construct": 0.0065,
+        "compare": 1.0,
+        "inspect": 0.0011,
+        "refit": 0.0009,
+        "other": 0.0034
+      }
+    },
+    {
+      "text": "回顾上次的结果",
+      "expected": "inspect",
+      "scores": {
+        "forecast": 0.0005,
+        "stability": 0.0041,
+        "construct": 0.0029,
+        "compare": 0.0044,
+        "inspect": 1.0,
+        "refit": 0.0007,
+        "other": 0.0028
+      }
+    },
+    {
+      "text": "改成静态拟合",
+      "expected": "refit",
+      "scores": {
+        "forecast": 0.0774,
+        "stability": 0.0015,
+        "construct": 0.0025,
+        "compare": 0.0023,
+        "inspect": 0.0007,
+        "refit": 0.9988,
+        "other": 0.0003
+      }
+    },
+    {
+      "text": "你好凛子",
+      "expected": "other",
+      "scores": {
+        "forecast": 0.006,
+        "stability": 0.0014,
+        "construct": 0.0006,
+        "compare": 0.0005,
+        "inspect": 0.0019,
+        "refit": 0.0018,
+        "other": 1.0
+      }
+    }
+  ]
+}
