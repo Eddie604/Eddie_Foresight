@@ -1,0 +1,787 @@
+{
+  "wall_s": 43.16437670000596,
+  "cpu_s": 41.65625,
+  "domains": [
+    "field_0",
+    "field_1",
+    "field_2",
+    "field_3",
+    "field_4",
+    "stress_0",
+    "stress_1",
+    "zone0",
+    "zone1",
+    "zone2",
+    "zone3"
+  ],
+  "adaptive": {
+    "all": {
+      "loss": 0.1348542697888022,
+      "net_loss": 0.13516822539369727,
+      "seconds": 11.411310100695118,
+      "solves": 72384,
+      "labels": 10440,
+      "n": 696,
+      "peak_state_bytes": 34733
+    },
+    "field_0": {
+      "loss": 0.006210627534584915,
+      "net_loss": 0.006517014979097718,
+      "seconds": 1.1259896004921757,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33355
+    },
+    "field_1": {
+      "loss": 0.0008747559735070767,
+      "net_loss": 0.0012010044874129775,
+      "seconds": 1.2689893001224846,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34392
+    },
+    "field_2": {
+      "loss": 0.008854351893919067,
+      "net_loss": 0.009138385824484608,
+      "seconds": 0.9650443000718951,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34360
+    },
+    "field_3": {
+      "loss": 0.0632415852940243,
+      "net_loss": 0.06358421586348456,
+      "seconds": 1.3869401001138613,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34565
+    },
+    "field_4": {
+      "loss": 0.1056070471292149,
+      "net_loss": 0.10593689476807171,
+      "seconds": 1.294902999768965,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34733
+    },
+    "stress_0": {
+      "loss": 0.25198634392608277,
+      "net_loss": 0.2523047805927116,
+      "seconds": 1.212743999727536,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34528
+    },
+    "stress_1": {
+      "loss": 0.39226751160096984,
+      "net_loss": 0.3925696894898553,
+      "seconds": 1.0956807999755256,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33856
+    },
+    "zone0": {
+      "loss": 0.021446034798655436,
+      "net_loss": 0.021741881611236247,
+      "seconds": 0.7000647003878839,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 33222
+    },
+    "zone1": {
+      "loss": 0.11890770135026198,
+      "net_loss": 0.11922755176696419,
+      "seconds": 0.815282000170555,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 34242
+    },
+    "zone2": {
+      "loss": 0.11512770731489917,
+      "net_loss": 0.11546260868989527,
+      "seconds": 0.8875265999813564,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 34614
+    },
+    "zone3": {
+      "loss": 0.45634213344536106,
+      "net_loss": 0.45662924713283676,
+      "seconds": 0.6581456998828799,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 34042
+    }
+  },
+  "equal": {
+    "all": {
+      "loss": 0.135547494527389,
+      "net_loss": 0.1358259318578573,
+      "seconds": 11.027238200593274,
+      "solves": 72384,
+      "labels": 8352,
+      "n": 696,
+      "peak_state_bytes": 34646
+    },
+    "field_0": {
+      "loss": 0.010221628421501157,
+      "net_loss": 0.010494578171513901,
+      "seconds": 1.1012382000917569,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 33267
+    },
+    "field_1": {
+      "loss": 0.0054311591450425965,
+      "net_loss": 0.005719385478353385,
+      "seconds": 1.2112295998376794,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 34304
+    },
+    "field_2": {
+      "loss": 0.009502591201996691,
+      "net_loss": 0.009741606049236158,
+      "seconds": 0.8569069001241587,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 34273
+    },
+    "field_3": {
+      "loss": 0.06361287761964753,
+      "net_loss": 0.0639234362029922,
+      "seconds": 1.3720218000817113,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 34477
+    },
+    "field_4": {
+      "loss": 0.1063768732331673,
+      "net_loss": 0.10667369514988391,
+      "seconds": 1.2731178003596142,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 34646
+    },
+    "stress_0": {
+      "loss": 0.25064409972427487,
+      "net_loss": 0.25093336746037864,
+      "seconds": 1.2187276999466121,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 34440
+    },
+    "stress_1": {
+      "loss": 0.39226731030305256,
+      "net_loss": 0.39252911663638484,
+      "seconds": 1.0210055999923497,
+      "solves": 7488,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 33767
+    },
+    "zone0": {
+      "loss": 0.021409024248079844,
+      "net_loss": 0.021668577227290892,
+      "seconds": 0.6698543002130464,
+      "solves": 4992,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 33137
+    },
+    "zone1": {
+      "loss": 0.1167033636287605,
+      "net_loss": 0.11698916210793507,
+      "seconds": 0.7958327000378631,
+      "solves": 4992,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 34155
+    },
+    "zone2": {
+      "loss": 0.11512556685814364,
+      "net_loss": 0.11542793329560665,
+      "seconds": 0.8753588998224586,
+      "solves": 4992,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 34526
+    },
+    "zone3": {
+      "loss": 0.45511590643913236,
+      "net_loss": 0.45536756158498354,
+      "seconds": 0.6319447000860237,
+      "solves": 4992,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 33954
+    }
+  },
+  "cv": {
+    "all": {
+      "loss": 0.1395073622234438,
+      "net_loss": 0.13963482229959442,
+      "seconds": 0.5192213000846095,
+      "solves": 5568,
+      "labels": 8352,
+      "n": 696,
+      "peak_state_bytes": 51
+    },
+    "field_0": {
+      "loss": 0.021143720016690574,
+      "net_loss": 0.021270213350007006,
+      "seconds": 0.04675199987832457,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_1": {
+      "loss": 0.01426626623674184,
+      "net_loss": 0.01439330884780655,
+      "seconds": 0.05070679966593161,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_2": {
+      "loss": 0.013579538832879401,
+      "net_loss": 0.013707005207939174,
+      "seconds": 0.05375790043035522,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_3": {
+      "loss": 0.06750953563886906,
+      "net_loss": 0.06763718777776895,
+      "seconds": 0.05509540007915348,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_4": {
+      "loss": 0.10899183916343752,
+      "net_loss": 0.10911942149675963,
+      "seconds": 0.05459279991919175,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "stress_0": {
+      "loss": 0.25656401404486956,
+      "net_loss": 0.25669116143376614,
+      "seconds": 0.05146120005520061,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "stress_1": {
+      "loss": 0.39226686117707765,
+      "net_loss": 0.3923941276909354,
+      "seconds": 0.05231889977585524,
+      "solves": 576,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "zone0": {
+      "loss": 0.022420886217588896,
+      "net_loss": 0.022547958405110063,
+      "seconds": 0.03394650010159239,
+      "solves": 384,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone1": {
+      "loss": 0.11691383454684497,
+      "net_loss": 0.11704196371352911,
+      "seconds": 0.03902000008383766,
+      "solves": 384,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone2": {
+      "loss": 0.11811728355078821,
+      "net_loss": 0.11824600132162195,
+      "seconds": 0.04184530000202358,
+      "solves": 384,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone3": {
+      "loss": 0.4539220852588645,
+      "net_loss": 0.4540503611963839,
+      "seconds": 0.03972450009314343,
+      "solves": 384,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 51
+    }
+  },
+  "cv15": {
+    "all": {
+      "loss": 0.12133593088038765,
+      "net_loss": 0.12149449113470245,
+      "seconds": 0.5957937003113329,
+      "solves": 5568,
+      "labels": 10440,
+      "n": 696,
+      "peak_state_bytes": 51
+    },
+    "field_0": {
+      "loss": 0.022586754796236473,
+      "net_loss": 0.022744645768445045,
+      "seconds": 0.05681499990168959,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_1": {
+      "loss": 0.007691402420476519,
+      "net_loss": 0.007849976614919518,
+      "seconds": 0.06173419998958707,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_2": {
+      "loss": 0.00902406881793142,
+      "net_loss": 0.00918276497067436,
+      "seconds": 0.06261229974916205,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_3": {
+      "loss": 0.044327398070639824,
+      "net_loss": 0.044485643792833277,
+      "seconds": 0.05936919979285449,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "field_4": {
+      "loss": 0.08758478029526098,
+      "net_loss": 0.08774302093426024,
+      "seconds": 0.05933260079473257,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "stress_0": {
+      "loss": 0.24382507229878123,
+      "net_loss": 0.24398357878487653,
+      "seconds": 0.06124669988639653,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "stress_1": {
+      "loss": 0.32398561806398485,
+      "net_loss": 0.32414563650844647,
+      "seconds": 0.0721328001236543,
+      "solves": 576,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 51
+    },
+    "zone0": {
+      "loss": 0.01956337173410182,
+      "net_loss": 0.019721163671585915,
+      "seconds": 0.03740129992365837,
+      "solves": 384,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone1": {
+      "loss": 0.10045180416009575,
+      "net_loss": 0.1006100794517648,
+      "seconds": 0.03972140001133084,
+      "solves": 384,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone2": {
+      "loss": 0.10291086490131686,
+      "net_loss": 0.10307063779718133,
+      "seconds": 0.0469099001493305,
+      "solves": 384,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 51
+    },
+    "zone3": {
+      "loss": 0.42790731482513933,
+      "net_loss": 0.42806533947097036,
+      "seconds": 0.03851829998893663,
+      "solves": 384,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 51
+    }
+  },
+  "constant": {
+    "all": {
+      "loss": 0.13494420880731559,
+      "net_loss": 0.13513760421966614,
+      "seconds": 5.108320699597243,
+      "solves": 33408,
+      "labels": 8352,
+      "n": 696,
+      "peak_state_bytes": 14326
+    },
+    "field_0": {
+      "loss": 0.0057547552002322686,
+      "net_loss": 0.005949811214116291,
+      "seconds": 0.5404032999649644,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 13977
+    },
+    "field_1": {
+      "loss": 0.0005940118316975774,
+      "net_loss": 0.0007889153178146384,
+      "seconds": 0.5393051000428386,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 14237
+    },
+    "field_2": {
+      "loss": 0.008936622399025332,
+      "net_loss": 0.009113419829573541,
+      "seconds": 0.4089414999471046,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 13802
+    },
+    "field_3": {
+      "loss": 0.06394867471983398,
+      "net_loss": 0.06415256556703769,
+      "seconds": 0.6040140998666175,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 14254
+    },
+    "field_4": {
+      "loss": 0.10453355663914157,
+      "net_loss": 0.10472730841689486,
+      "seconds": 0.5310127998236567,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 14148
+    },
+    "stress_0": {
+      "loss": 0.25266740188214365,
+      "net_loss": 0.2528690986043507,
+      "seconds": 0.5882163998903707,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 14014
+    },
+    "stress_1": {
+      "loss": 0.3922676986624836,
+      "net_loss": 0.3924542248569311,
+      "seconds": 0.47898860002169386,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 14088
+    },
+    "zone0": {
+      "loss": 0.021371175876578455,
+      "net_loss": 0.021559121272424587,
+      "seconds": 0.3261379000614397,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 14166
+    },
+    "zone1": {
+      "loss": 0.11929100798210111,
+      "net_loss": 0.11948909996124675,
+      "seconds": 0.37484149989904836,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 14046
+    },
+    "zone2": {
+      "loss": 0.11625608145169729,
+      "net_loss": 0.1164654355767089,
+      "seconds": 0.4288998000556603,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 14326
+    },
+    "zone3": {
+      "loss": 0.45671868039386215,
+      "net_loss": 0.4568985886647005,
+      "seconds": 0.28755970002384856,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 14285
+    }
+  },
+  "online": {
+    "all": {
+      "loss": 0.13536601365553558,
+      "net_loss": 0.135565885395472,
+      "seconds": 5.559073099575471,
+      "solves": 33408,
+      "labels": 8352,
+      "n": 696,
+      "peak_state_bytes": 20581
+    },
+    "field_0": {
+      "loss": 0.006546255722739293,
+      "net_loss": 0.006740629639381283,
+      "seconds": 0.535492199822329,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 19816
+    },
+    "field_1": {
+      "loss": 0.0011919112249179676,
+      "net_loss": 0.0013961432804742036,
+      "seconds": 0.6064708000048995,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20174
+    },
+    "field_2": {
+      "loss": 0.009312217828895379,
+      "net_loss": 0.009493699578856053,
+      "seconds": 0.44266859971685335,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20468
+    },
+    "field_3": {
+      "loss": 0.0615923044007228,
+      "net_loss": 0.06181052574795514,
+      "seconds": 0.7071937000728212,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20569
+    },
+    "field_4": {
+      "loss": 0.10750612388314733,
+      "net_loss": 0.10772238975815089,
+      "seconds": 0.693114300025627,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20510
+    },
+    "stress_0": {
+      "loss": 0.25238863181543675,
+      "net_loss": 0.2525875410931716,
+      "seconds": 0.5681467996910214,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20483
+    },
+    "stress_1": {
+      "loss": 0.39226738443577286,
+      "net_loss": 0.39246243093579264,
+      "seconds": 0.5403348001418635,
+      "solves": 3456,
+      "labels": 864,
+      "n": 72,
+      "peak_state_bytes": 20166
+    },
+    "zone0": {
+      "loss": 0.021725013976934715,
+      "net_loss": 0.021916715039414125,
+      "seconds": 0.3441650999011472,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 19472
+    },
+    "zone1": {
+      "loss": 0.12185428878740547,
+      "net_loss": 0.12205419882907043,
+      "seconds": 0.3835681999917142,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 20058
+    },
+    "zone2": {
+      "loss": 0.11478999245519428,
+      "net_loss": 0.11499779864270616,
+      "seconds": 0.4214697000570595,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 20581
+    },
+    "zone3": {
+      "loss": 0.45823065881828273,
+      "net_loss": 0.45841658567248067,
+      "seconds": 0.31644890015013516,
+      "solves": 2304,
+      "labels": 576,
+      "n": 48,
+      "peak_state_bytes": 20095
+    }
+  },
+  "reset": {
+    "all": {
+      "loss": 0.1353867622899787,
+      "net_loss": 0.135653338831644,
+      "seconds": 8.113727299903985,
+      "solves": 72384,
+      "labels": 10440,
+      "n": 696,
+      "peak_state_bytes": 35431
+    },
+    "field_0": {
+      "loss": 0.006875865017412931,
+      "net_loss": 0.007146124739616154,
+      "seconds": 0.8658699998632073,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34644
+    },
+    "field_1": {
+      "loss": 0.001299494522196553,
+      "net_loss": 0.0015869090638660403,
+      "seconds": 0.9893847000203095,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 35431
+    },
+    "field_2": {
+      "loss": 0.0084541100076414,
+      "net_loss": 0.008695958646529925,
+      "seconds": 0.6613101999973878,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33005
+    },
+    "field_3": {
+      "loss": 0.06465030079372686,
+      "net_loss": 0.0649451557243169,
+      "seconds": 1.042955500248354,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 34659
+    },
+    "field_4": {
+      "loss": 0.10667004813555586,
+      "net_loss": 0.10695782584390057,
+      "seconds": 0.9919995000818744,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33627
+    },
+    "stress_0": {
+      "loss": 0.2527782301722727,
+      "net_loss": 0.2530313276444945,
+      "seconds": 0.7423017999972217,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33018
+    },
+    "stress_1": {
+      "loss": 0.392267540295998,
+      "net_loss": 0.3925309967126306,
+      "seconds": 0.8168861997546628,
+      "solves": 7488,
+      "labels": 1080,
+      "n": 72,
+      "peak_state_bytes": 33410
+    },
+    "zone0": {
+      "loss": 0.020819821641020215,
+      "net_loss": 0.021093324328452456,
+      "seconds": 0.5928128996747546,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 33044
+    },
+    "zone1": {
+      "loss": 0.11962033082521355,
+      "net_loss": 0.11985315257522772,
+      "seconds": 0.39754440006799996,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 31241
+    },
+    "zone2": {
+      "loss": 0.11694141886863056,
+      "net_loss": 0.1172255853895174,
+      "seconds": 0.6439993002568372,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 33169
+    },
+    "zone3": {
+      "loss": 0.45623309845262033,
+      "net_loss": 0.45645990320260804,
+      "seconds": 0.36866279994137585,
+      "solves": 4992,
+      "labels": 720,
+      "n": 48,
+      "peak_state_bytes": 32890
+    }
+  }
+}

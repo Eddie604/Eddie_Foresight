@@ -1,0 +1,31 @@
+{
+  "seeds": [
+    304783557,
+    968666462,
+    471515983
+  ],
+  "hashes": {
+    "rinko/evolution.py": "22713b9994d1e992259c8ba6bf304c05ca077ce69f671c8c56ad807b48bcfb29",
+    "rinko/induction.py": "92969f128a60705924556c18ccd7b84370af4322cae1097faffad993ad6dde16",
+    "rinko/prior.py": "f34bfadd7f7c5b003dc63e35895ef1f664d8c3c6c0d471fafb458504458aa1dd",
+    "rinko/prior.npz": "c735d342493986fbf2f734f54ad2e976083d422c6f6f1bc6d3f01be14b0570a6",
+    "studies/train_prior.py": "c02bd1673d7a8fc300c999f1332dee8d3399beb48eb2a8402a68cb8288e71d87",
+    "studies/sealed_domains.py": "3b96a3569a10e3a4410b80ccd0c0cad7008a5e30fcaad31070486c5ed5c8cfbd",
+    "studies/transfer_stream.py": "96c3fd99eced6b9fbf7c5fd1cf94a29f4f3b3cb40bee2e2755f1795971823635"
+  },
+  "endpoint": "mean log(1+min(100,RMSE/max(test_sd,1e-9))) + 0.01 per wall second + 1e-5 per acquired label including training once per arm",
+  "gate": "On every nonstress domain beat every static baseline and reset, net and gross, both across all tasks and on first eight after switch. Beat fixed over whole stream. Improve final vs first eight within every primary domain. Report stress separately.",
+  "arms": [
+    "net",
+    "cv",
+    "guided",
+    "static",
+    "history",
+    "fixed",
+    "evolve",
+    "symbolic",
+    "reset",
+    "scramble",
+    "ridge"
+  ]
+}

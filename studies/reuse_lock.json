@@ -1,0 +1,22 @@
+{
+  "hashes": {
+    "rinko/evolution.py": "22713b9994d1e992259c8ba6bf304c05ca077ce69f671c8c56ad807b48bcfb29",
+    "rinko/induction.py": "92969f128a60705924556c18ccd7b84370af4322cae1097faffad993ad6dde16",
+    "rinko/prior.py": "f34bfadd7f7c5b003dc63e35895ef1f664d8c3c6c0d471fafb458504458aa1dd",
+    "rinko/prior.npz": "c735d342493986fbf2f734f54ad2e976083d422c6f6f1bc6d3f01be14b0570a6",
+    "studies/train_prior.py": "c02bd1673d7a8fc300c999f1332dee8d3399beb48eb2a8402a68cb8288e71d87",
+    "studies/sealed_domains.py": "3b96a3569a10e3a4410b80ccd0c0cad7008a5e30fcaad31070486c5ed5c8cfbd",
+    "studies/transfer_stream.py": "96c3fd99eced6b9fbf7c5fd1cf94a29f4f3b3cb40bee2e2755f1795971823635",
+    "rinko/online.py": "bcd107a562d3004b7f35aa02005c0c9c3914d01513758a196429e80383322531",
+    "rinko/feedback.py": "62a43858f9a6ae1551bbe10626ce93c7a71e2c1fea3b92ad50a54a1f4157994b",
+    "rinko/reuse.py": "9d98917fa25c57ed8682cff11fe8de269aa9ce199db95d84aa339eacfb8c3a3d",
+    "studies/frontier_cases.py": "9358de989e17e9851d21d179bfda36ecd519c84041126b2fccaa06b5cdc6e6ad",
+    "studies/reuse.py": "41971679e22ca874fc286e393214138bb9c1b018c0f801bd952481b96409d074"
+  },
+  "seeds": [
+    212858416,
+    1666802588,
+    1140027751
+  ],
+  "gate": "Same score and prices. Compare reuse against equal15, cv15, constant15, online15, reset15 on each domain and overall. Fifteen revealed labels. New samples of known families."
+}

@@ -36,6 +36,13 @@ class ResearchDesk:
         if self.path and self.path.exists():
             self.bank = json.loads(self.path.read_text(encoding="utf8"))
 
+    def _commit(self, bank):
+        if self.path:
+            tmp = self.path.with_suffix(".pending")
+            tmp.write_text(json.dumps(bank, allow_nan=False), encoding="utf8")
+            os.replace(tmp, self.path)
+        self.bank = bank
+
     def ask(self, message, history=()):
         if not isinstance(message, str) or not 0 < len(message.strip()) <= 1600:
             raise ValueError("请输入 1 到 1600 个字符。")
@@ -151,6 +158,7 @@ class ResearchDesk:
                 )
             return reply("未得到有效证明。请检查定义域和等式。")
         if kind == "memory":
+            evidence["数值学习轮数"] = self.bank.get("feedback", {}).get("tick", 0)
             rows = self.bank.get("rows", [])
             evidence["programs"] = [render(r["code"]) for r in rows]
             evidence["rules"] = [" → ".join(r) for r in self.bank.get("rules", [])]
@@ -241,7 +249,38 @@ class ResearchDesk:
                 evidence["历史工具预测误差"] = round(float(np.mean(abs(pred - yy))), 7)
                 evidence["基础网络预测误差"] = round(float(np.mean(abs(base - yy))), 7)
                 steps.append("用历史程序扩展隐藏层，在相同留出点比较平均绝对误差")
+        from .feedback import trial, EXPERTS
+
+        # Commit all numeric predictions before exposing the validation responses.
+        panel = trial(x, y, self.bank.get("feedback"))
+        target = re.search(r"(?:估计|估算|预测)\s*x\s*=\s*(" + NUMBER + ")", m, re.I)
+        estimate = ""
+        state, check = panel.observe(xx, yy)
+        solves = sum(a.audit["solves"] for a in panel.models)
+        if kind == "samples" and target:
+            q = float(target.group(1))
+            if not abs(q) <= 1e8:
+                raise ValueError("预测坐标超出范围。")
+            full = trial(np.r_[x, xx], np.r_[y, yy], self.bank.get("feedback"))
+            solves += sum(a.audit["solves"] for a in full.models)
+            value = float((np.asarray(state["weights"]) @ full.members([q]))[0])
+            steps.append("完成验证后，用全部观测重拟合数值模型，估计指定坐标")
+            evidence["numeric_estimate"] = value
+            estimate = f"数值模型在 x={q:g} 时估计为 {value:.7g}，仅供参考。"
+        audit = panel.models[-1].audit
+        evidence["数值模型"] = {
+            "留出均方根误差": check["rmse"],
+            "各方法误差": dict(zip(EXPERTS, check["member_rmse"])),
+            "本轮权重": panel.weights.tolist(),
+            "下轮权重": state["weights"],
+            "构造规则": audit["rules"],
+            "学习规则": audit["update"],
+            "下轮学习规则": audit["winner"],
+        }
+        metrics["kernel_solves"] = solves
+        steps.append("比较三种数值预测，用留出误差更新下一轮权重")
         bank = copy.deepcopy(self.bank)
+        bank["feedback"] = state
         r = solve(x, y, (xx, yy), bank=bank, language=encode(m, prev), cap=120)
         steps.extend(
             [
@@ -260,8 +299,10 @@ class ResearchDesk:
             if tool:
                 evidence["formula"] = formula(tool)
             evidence["verification"] = "未通过或训练拟合不足"
+            self._commit(bank)
             return reply(
-                f"在 {r['candidates']} 个候选内未找到通过检验的公式。我没有把这次结果写入工具库。"
+                estimate
+                + f"在 {r['candidates']} 个候选内未找到通过检验的公式。我没有把这次结果写入工具库。"
             )
         evidence["formula"] = formula(tool)
         evidence["holdout"] = np.column_stack([xx, yy]).round(8).tolist()
@@ -289,13 +330,10 @@ class ResearchDesk:
                 summary += "。带单位的物理定律还需要额外的有量纲常数"
         evidence["verification"] = summary
         evidence["tool"] = render(tool["code"])
-        if self.path:
-            tmp = self.path.with_suffix(".pending")
-            tmp.write_text(json.dumps(bank, allow_nan=False), encoding="utf8")
-            os.replace(tmp, self.path)
-        self.bank = bank
+        self._commit(bank)
         result = reply(
-            f"{label}支持 y = {formula(tool)}。{summary}。可以继续问我「x=8 时是多少」。"
+            estimate
+            + f"{label}支持 y = {formula(tool)}。{summary}。可以继续问我「x=8 时是多少」。"
         )
         self.context[result["answer"]] = (tool, unit, summary)
         if len(self.context) > 48:

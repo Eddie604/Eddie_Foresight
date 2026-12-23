@@ -1,0 +1,55 @@
+{
+  "generator": "sealed_domains.py",
+  "sha256": "3b96a3569a10e3a4410b80ccd0c0cad7008a5e30fcaad31070486c5ed5c8cfbd",
+  "encoding": "UTF-8 LF (use git blob for verification)",
+  "origin": "Independently designed synthetic streams; family novelty relative to external training data is unaudited. No real measurements.",
+  "api": "streams(seed: int) -> dict[str, list[tuple[X, y, Xtest, ytest]]]",
+  "input": "Nonnegative seed. Float64 numpy arrays (12,d), (12,), (48,d), (48,). Each task draws a new gain, offset and parameters.",
+  "protocol": "Reset learner to the same initial state per domain. Preserve order across its 24 tasks. Only support X,y and query X are visible. No domain IDs, evaluator seed, phase descriptions, source inspection or query labels for adaptation. Report stress streams separately and retain negative results. Freeze learner before running. Public after release.",
+  "design": "Support stratified within [-1,1]. Queries have 36 interior and 12 single-coordinate shell points of absolute value 1.02 to 1.16. Last stress stream has a missing support interval. Three successive blocks of 8 tasks change the mechanism. Random streams keyed by domain, task, and design/parameters/hidden variable.",
+  "ordinary": {
+    "field_0": [
+      1,
+      "Relaxation: one time scale, two time scales, damped oscillation."
+    ],
+    "field_1": [
+      2,
+      "Polynomial: bilinear, quadratic, rotated cubic interaction."
+    ],
+    "field_2": [
+      2,
+      "Resource utility: arithmetic, log-sum-exp, geometric."
+    ],
+    "field_3": [
+      3,
+      "Thermal mixing: equilibrium, noisy equilibrium, finite contact."
+    ],
+    "field_4": [
+      4,
+      "Two-sided scoring: additive, interactive, nonlinear with flipped effect."
+    ]
+  },
+  "stress": {
+    "stress_0": [
+      2,
+      "Noisy bottleneck: maximum, minimum, discontinuous switch."
+    ],
+    "stress_1": [
+      1,
+      "Independent hidden sign in eight central query rows. No support enters |x|<0.26. All phases have this ambiguity. Even with exact background and gain, a fair hidden sign leaves expected squared error equal to squared bump amplitude on these rows. Seed must remain hidden."
+    ]
+  },
+  "validation": {
+    "numpy": "2.3.5",
+    "seeds": [
+      0,
+      1,
+      2,
+      9223372036854775809,
+      311,
+      87654,
+      11987
+    ],
+    "checks": "Shape, dtype, finite, isolated copies, nonconstant labels, disjoint points, determinism, seed variation, extrapolation, stress gap."
+  }
+}

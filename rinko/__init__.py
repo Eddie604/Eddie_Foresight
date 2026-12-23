@@ -2,7 +2,7 @@ import os
 
 for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[key] = "1"
-from .core import Rinko as _CoreRinko
+from .core import Rinko as _CoreRinko  # noqa: E402 - set BLAS threads before importing NumPy
 
 
 class Rinko(_CoreRinko):
@@ -22,6 +22,12 @@ class Rinko(_CoreRinko):
             from .cognition import ResearchDesk
             self._desk = ResearchDesk()
         return self._desk.ask(message, history)
+
+    def trial(self, X, y, state=None, *, seed=None):
+        """Commit a numerical forecast. Pass observe()'s state to the next trial."""
+        from .feedback import trial
+
+        return trial(X, y, state, seed=seed)
 
     def theorize(self, X, y, var_specs, target_dim, **options):
         return self.science.theorize(X, y, var_specs, target_dim, **options)
