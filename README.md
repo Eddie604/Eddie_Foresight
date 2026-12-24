@@ -1,5 +1,7 @@
 # 凛子 Rinko · Eddie Foresight
 
+[原坐标方程简化、混沌诊断与跨初态盲测](docs/FIELD_AUDIT.md) · [浏览器三轮实测](studies/equation_browser.json)
+
 [科研接口的独立验证、动力学候选选择与陌生世界实验](docs/SCIENCE_EVIDENCE.md) · [Chrome 复验](studies/science_browser.json)
 
 

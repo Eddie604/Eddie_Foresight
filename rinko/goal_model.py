@@ -226,12 +226,38 @@ def requirements(message, last_horizon=None):
         actions.add("stress")
         if scores["forecast"] < 0.92:
             actions.discard("forecast")
+    # A field inspection does not inherit an old forecast horizon.
+    trajectory = bool(
+        re.search(
+            r"混沌|李雅普|吸引子|长[时期]统计|初值敏感|lyapunov|chaos|chaotic|attractor",
+            message,
+            re.I,
+        )
+    )
+    inspection = bool(
+        re.search(
+            r"简化.{0,8}(方程|模型|表示|公式)|(?:方程|公式|模型).{0,10}(简化|精简|压缩)|逐项消融|自由参数|共享参数|参数约束|simplif\w* .{0,18}(?:equation|model)|ablat\w* .{0,12}term",
+            message,
+            re.I,
+        )
+    )
+    if "construct" in blocked:
+        trajectory = inspection = False
+    if trajectory or inspection:
+        if not counts and dt is None and intervals is None and not reason:
+            actions = {"construct"}
+            horizon = None
+            reason = None
+        else:
+            actions.add("construct")
     return dict(
         operation=operation,
         intervals=intervals,
         refit=refit,
         blocked=sorted(blocked),
         scores=scores,
+        trajectory=trajectory,
+        inspect_equations=inspection,
         actions=sorted(actions),
         horizon=horizon,
         interval=dt,

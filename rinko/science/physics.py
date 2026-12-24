@@ -844,9 +844,9 @@ def discover_ode_weak_sindy(
         terms = []
         coeffs_dict = {}
         for j, coef in enumerate(best_xi):
-            if abs(coef) > 1e-6:
-                coeffs_dict[lib_names[j]] = round(float(coef), 5)
-                terms.append(f"{coef:.4g}*{lib_names[j]}")
+            if coef != 0:
+                coeffs_dict[lib_names[j]] = float(coef)
+                terms.append(f"{coef:.17g}*{lib_names[j]}")
         eq_str = f"d({var_names[d]})/dt = " + (" + ".join(terms) if terms else "0")
         equations[var_names[d]] = {
             "equation": eq_str,

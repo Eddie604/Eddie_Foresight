@@ -1,0 +1,22 @@
+{
+  "seed": 1217922489,
+  "code_sha256_lf": "aa3acc79160f43b846e3b5227c41c346e3786505946186684c1a6596a0315da5",
+  "reference": "8b4a58154cab57f675e1b878d80462e9a88599ed",
+  "methods": [
+    "archive",
+    "current",
+    "STLSQ",
+    "pysindy",
+    "pysr"
+  ],
+  "seconds_per_case": 20,
+  "seconds_boot_and_warmup": 180,
+  "inputs": "One trajectory. Only after fit, two final rows for each rollout and future time intervals. No labels, equation, constants, gradients, or domain hints.",
+  "evaluation": "Per-channel RMSE and RMS normalized by training standard deviation on clean future and separate starting point. Raw failures kept. Capped macro average charges 10 per missing rollout, unavailable methods excluded.",
+  "recovery": "Canonical physical polynomial coefficients. Support if |c| > 1e-5. Parameters if support exact and all true terms within 10%. Exact order required.",
+  "baseline": "Cubic polynomial STLSQ and optional PySINDy use train-only derivative estimates, chronological rollout tuning. Optional PySR uses serial polynomial search over the same measured channels. Imports and toy warmup separately timed. No solver receives the true order. All external methods assume first-order.",
+  "documentation": [
+    "https://pysindy.readthedocs.io/en/stable/generated/pysindy.SINDy.html",
+    "https://github.com/MilesCranmer/PySR/blob/master/pysr/sr.py"
+  ]
+}

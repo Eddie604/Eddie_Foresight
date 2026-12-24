@@ -8,7 +8,7 @@ from itertools import combinations_with_replacement
 
 import numpy as np
 
-from . import modal
+from . import modal, canonical
 
 
 def _derivatives(t, z):
@@ -108,9 +108,9 @@ def _candidate(t, x, names, spec, extra=(), geometry=None):
 
 def _expr(coefs, labels):
     terms = [
-        f"{coef:+.10g}" + ("*" + name if name else "")
+        f"{coef:+.17g}" + ("*" + name if name else "")
         for coef, name in zip(coefs, labels)
-        if abs(coef) > 1.0e-12
+        if coef != 0
     ]
     return "".join(terms).lstrip("+") or "0"
 
@@ -132,10 +132,10 @@ def _describe(model):
     if model["kind"] == "modal":
         shared["expression"] = "u = " + terms[-1]
     shared["coordinates"] = {
-        k: f"({name}{-b:+.10g})/{sd:.10g}"
+        k: f"({name}{-b:+.17g})/{sd:.17g}"
         for k, name, b, sd in zip(keys, names, model["location"], model["scale"])
     }
-    shared["clock"] = f"τ = (t − t₀)/{model['time_unit']:.10g}，vᵢ = dzᵢ/dτ"
+    shared["clock"] = f"τ = (t − t₀)/{model['time_unit']:.17g}，vᵢ = dzᵢ/dτ"
     left = "d{}/dτ" if model["order"] == 1 else "d²{}/dτ²"
     model["equations"] = {
         left.format(k): _expr([*c, load], terms + ["u"])
@@ -417,7 +417,7 @@ def _limits(model, t, x, cut, step_error):
     )
 
 
-def _challenge(t, x, names, cut, score, incumbent, hints):
+def _challenge(t, x, names, cut, score, incumbent, hints, reference):
     """Search only on the fit prefix and challenge the strongest earlier model."""
     hints = list(
         dict.fromkeys(h for h in hints if isinstance(h, str) and h in modal.OPS)
@@ -461,13 +461,23 @@ def _challenge(t, x, names, cut, score, incumbent, hints):
                 original = modal.fit(t[:cut], x[:cut], names, spec)
                 removed = modal.fit(t[:cut], x[:cut], names, spec, ablate=True)
                 err, null = check(original), check(removed)
-                row.update(rmse=err, refit_without_ridge_rmse=null)
+                row.update(
+                    rmse=err,
+                    refit_without_ridge_rmse=null,
+                    complexity=canonical.complexity(original),
+                )
+                limit = (
+                    1.01
+                    if row["complexity"]["cost"]
+                    < canonical.complexity(reference)["cost"]
+                    else 0.99
+                )
                 if (
                     err is None
                     or null is None
                     or err + 1e-7
                     >= min(
-                        0.95 * incumbent, 0.95 * null, 0.95 * score(x[cut - 1]), 0.35
+                        limit * incumbent, 0.95 * null, 0.95 * score(x[cut - 1]), 0.35
                     )
                 ):
                     continue
@@ -605,6 +615,7 @@ def _selection(t, x, names, cut, scale, incumbent, deployed, finalists):
             errors.append(float(np.sqrt(np.mean(((rows - x[start:]) / scale) ** 2))))
         audit["candidates"][key] = dict(
             kind=m["kind"],
+            complexity=canonical.complexity(m),
             order=m["order"],
             errors=errors,
             score=None
@@ -621,20 +632,26 @@ def _selection(t, x, names, cut, scale, incumbent, deployed, finalists):
         )
     old = audit["candidates"]["legacy"]["score"]
     new = audit["candidates"]["weak"]["score"]
-    if new is not None and (old is None or new + 1e-7 < 0.95 * old):
+    simpler = (
+        canonical.complexity(weak)["cost"] < canonical.complexity(incumbent)["cost"]
+    )
+    if new is not None and (
+        old is None or new < 0.99 * old or (simpler and new <= 1.01 * old + 1e-10)
+    ):
         audit.update(
-            selected="weak", reason="弱形式跨起点误差更低或原模型在部分起点失稳。"
+            selected="weak",
+            reason="弱形式更准、误差相近且更简洁，或原模型在部分起点失稳。",
         )
         return audit, weak
     audit.update(
         reason="弱形式在部分起点失稳。"
         if new is None
-        else "弱形式未达到跨起点误差至少降低 5% 的门槛。"
+        else "弱形式未在误差或相近误差下的复杂度上胜出。"
     )
     return audit, None
 
 
-def discover(t, x, names, *, hints=(), finalists=None):
+def discover(t, x, names, *, hints=(), finalists=None, units=None):
     """Compare executable hypotheses on a chronological inner validation block."""
     t, x = np.asarray(t, float), np.asarray(x, float)
     names = list(names)
@@ -665,7 +682,14 @@ def discover(t, x, names, *, hints=(), finalists=None):
         err = (
             score(np.asarray(trace["rows"])) if trace["status"] == "complete" else None
         )
-        trials.append(dict(spec=list(spec), rmse=err, status=trace["status"]))
+        trials.append(
+            dict(
+                spec=list(spec),
+                complexity=canonical.complexity(candidate),
+                rmse=err,
+                status=trace["status"],
+            )
+        )
     # Challenge the strongest fixed library with a residual-selected sparse library.
     fixed_count = len(trials)
     fixed = [r["rmse"] for r in trials if r["rmse"] is not None]
@@ -719,6 +743,7 @@ def discover(t, x, names, *, hints=(), finalists=None):
                 rmse=err,
                 status=trace["status"],
                 added=subset,
+                complexity=canonical.complexity(new),
                 eligible=accepted,
             )
             trace_info["comparisons"].append(row)
@@ -729,12 +754,7 @@ def discover(t, x, names, *, hints=(), finalists=None):
         raise ValueError(
             "所有连续模型在内部验证中失稳。请缩短采样间隔并增补另一段初值实验。"
         )
-    chosen = min(
-        valid,
-        key=lambda r: (
-            r["rmse"] + 1e-7 * (r["spec"][0] + r["spec"][1] + int(r["spec"][2]))
-        ),
-    )
+    chosen = canonical.prefer(valid)
     picked = chosen.get("added", [])
     model = _candidate(t, x, names, chosen["spec"], picked)
     best = chosen["rmse"]
@@ -743,7 +763,7 @@ def discover(t, x, names, *, hints=(), finalists=None):
     shared = model["object"]
     # Test the learned coordinate itself by removing it from the prefix model.
     ablation = _candidate(t[:cut], x[:cut], names, chosen["spec"], picked)
-    audit, replacement = _challenge(t, x, names, cut, score, best, hints)
+    audit, replacement = _challenge(t, x, names, cut, score, best, hints, ablation)
     if replacement is not None:
         best, ablation, model = replacement
         picked = []
@@ -779,6 +799,9 @@ def discover(t, x, names, *, hints=(), finalists=None):
                 )
             )
         )
+    from copy import deepcopy
+
+    anchor = deepcopy(ablation)
     ablation["object"]["coefficients"] = [0.0] * len(ablation["basis"])
     trace = simulate(ablation, x[cut - 2 : cut], np.diff(t[cut - 2 :]))
     muted = score(np.asarray(trace["rows"])) if trace["status"] == "complete" else None
@@ -857,4 +880,10 @@ def discover(t, x, names, *, hints=(), finalists=None):
         model["summary"] += (
             f"两路候选在内部留出段的归一化分歧为 {gap:.3g}。" + selection["reason"]
         )
-    return model
+    from .simplification import compare_orders
+    from time import perf_counter
+
+    start = perf_counter()
+    final = compare_orders(model, anchor, t, x, cut, units, valid)
+    final["audit"]["milliseconds"] = 1000 * (perf_counter() - start)
+    return final

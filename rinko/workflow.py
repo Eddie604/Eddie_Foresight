@@ -63,6 +63,40 @@ def _errors(score):
     return "，".join(f"{k} {v:.6g}" for k, v in score["rmse"].items())
 
 
+def _field_report(c, detail):
+    audit = c["audit"]
+    out = [c["summary"], audit["decision"], audit["scope"]]
+    if isinstance(audit["dimensions"], str):
+        out.append(audit["dimensions"])
+    stages = [("当前方程", audit["after"])]
+    if detail and "selected" in audit:
+        stages.insert(0, ("重拟合前", audit["before"]))
+        row = audit["trials"][audit["selected"]]
+        for title, values in (
+            ("原分支前缀", audit["reference_errors"]),
+            ("简化后", row["errors"]),
+        ):
+            out.append(
+                title + "三起点归一化误差 " + " / ".join(f"{v:.5g}" for v in values)
+            )
+    for title, field in stages:
+        out.append(
+            f"{title}（原坐标和时间单位）共 {field['terms']} 项，{field['parameters']} 个自由参数，描述成本 {field['cost']}。"
+        )
+        out.extend(f"{k} = {v}" for k, v in field["equations"].items())
+    if detail:
+        out.append(
+            f"审查耗时 {audit['milliseconds']:.2f} ms。描述成本按共享后运算量、项数和参数计分。"
+        )
+        failed = sum(not r["eligible"] for r in audit["trials"])
+        out.append(f"共检验 {len(audit['trials'])} 个重拟合方案，{failed} 个未通过。")
+        out.append(
+            "执行器与原坐标向量场数值核对"
+            + ("通过。" if audit["equivalence"]["passed"] else "失败，请保留原程序。")
+        )
+    return out
+
+
 def execute(table, state, intent, message):
     tools = goal_model.schedule(intent)
     h = intent["horizon"]
@@ -259,15 +293,34 @@ def execute(table, state, intent, message):
                 c = state["continuous"]
                 ev["continuous"] = c
                 obj = c["object"]
-                lines.append(
-                    obj["expression"] + "。" + c.get("summary", obj["interpretation"])
-                )
-                lines.append(
-                    "，".join(f"{k} = {v}" for k, v in obj["coordinates"].items())
-                    + "。"
-                    + obj["clock"]
-                )
-                lines.extend(f"{key} = {v}" for key, v in c["equations"].items())
+                audit = c.get("audit")
+                if audit:
+                    checks["equivalence"] = audit["equivalence"]["passed"]
+                    lines.extend(_field_report(c, intent.get("inspect_equations")))
+                else:
+                    lines.append(
+                        obj["expression"]
+                        + "。"
+                        + c.get("summary", obj["interpretation"])
+                    )
+                    lines.append(
+                        "，".join(f"{k} = {v}" for k, v in obj["coordinates"].items())
+                        + "。"
+                        + obj["clock"]
+                    )
+                    lines.extend(f"{key} = {v}" for key, v in c["equations"].items())
+                    if intent.get("inspect_equations"):
+                        lines.append(
+                            "旧记录缺少简化对照，沿用原模型，需重新构造才能检验删项。"
+                        )
+                        checks["equivalence"] = False
+                if intent.get("trajectory"):
+                    from .trajectory_evidence import diagnose
+
+                    ev["trajectory"] = timed("trajectory", diagnose, c, t, x)
+                    checks["trajectory"] = ev["trajectory"]["status"] == "complete"
+                    lines.append(ev["trajectory"]["summary"])
+                    steps.append("检验初值、积分步长与长期统计")
                 checks["intermediate"] = len(obj["coefficients"]) > 0
                 checks[name] = len(c["equations"]) == len(names)
             elif name == "alternative":
@@ -391,6 +444,17 @@ def commit(desk, table, state, result, parent=None):
 
 def follow(desk, previous, message, intent):
     table, state, parent = previous
+    if (
+        state["temporal"]
+        and (intent.get("trajectory") or intent.get("inspect_equations"))
+        and not intent.get("rebuild")
+    ):
+        intent["search_prior"] = state.get("search_prior") or research_cycle.priors(
+            desk.bank, intent
+        )
+        return commit(
+            desk, table, state, execute(table, state, intent, message), parent
+        )
     if state["temporal"] and research_cycle.CONTINUE.fullmatch(message.strip()):
         pause = research_cycle.next_step(state, intent, len(table.data))
         if pause:
