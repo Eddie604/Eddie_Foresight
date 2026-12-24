@@ -1,0 +1,69 @@
+{
+  "confirmed": {
+    "status": "DISCOVERED",
+    "http": 200,
+    "evidence": {
+      "executed": true,
+      "candidate": true,
+      "validated": true,
+      "persisted": true,
+      "admitted": true,
+      "sampling": "iid",
+      "search_status": "DISCOVERED",
+      "train_rows": 22,
+      "test_rows": 10,
+      "p_value": 0.002,
+      "holdout_skill": 0.999959254558425,
+      "alpha": 0.01,
+      "minimum_skill": 0.02,
+      "scope": "独立留出的预测证据，不推断因果、结构唯一性或跨域有效性",
+      "test_units": 10,
+      "holdout_mse": 8.962227770922319e-05,
+      "baseline_mse": 2.199565748827388,
+      "permutations": 499,
+      "reason": "冻结候选通过独立留出与置换对照。"
+    },
+    "save_requested": true,
+    "panel": "单摆小角度周期 T = 2*pi*sqrt(L/g) · 基准真值 2*pi * sqrt(L / g)\n独立验证通过\n\n44*sqrt(L)/(7*sqrt(g))\n\nDISCOVERED · buckingham-pi-constant\n接口执行\n已完成\n候选公式\n已生成\n独立验证\n通过\n持久化\n已写入\n\n冻结候选通过独立留出与置换对照。\n\n拟合 R²　0.99988\n留出得分　0.99996\np 值　0.002"
+  },
+  "unconfirmed": {
+    "status": "INCONCLUSIVE",
+    "http": 200,
+    "evidence": {
+      "executed": true,
+      "candidate": true,
+      "validated": false,
+      "persisted": false,
+      "admitted": false,
+      "sampling": "iid",
+      "search_status": "DISCOVERED",
+      "train_rows": 8,
+      "test_rows": 4,
+      "p_value": null,
+      "holdout_skill": null,
+      "alpha": 0.01,
+      "minimum_skill": 0.02,
+      "scope": "独立留出的预测证据，不推断因果、结构唯一性或跨域有效性",
+      "test_units": 4,
+      "reason": "独立检验点不足，保留候选，需补测后再核验。"
+    },
+    "save_requested": true,
+    "panel": "自定义观测\n证据不足，暂不确认规律\n\n5*x**(5/4)/8\n\nINCONCLUSIVE · log-rational-power-law\n接口执行\n已完成\n候选公式\n已生成\n独立验证\n未通过\n持久化\n未写入\n\n独立检验点不足，保留候选，需补测后再核验。\n\n拟合 R²　0.28997\n留出得分　未计算\np 值　未计算"
+  },
+  "after_restart": {
+    "tasks": [
+      "pendulum_t"
+    ]
+  },
+  "followup": [
+    {
+      "question": "请研究这些观测 (0,1) (1,4) (2,9) (3,16) (4,25)",
+      "answer": "y = ((x+1)**2) 通过了 2 个保留或新增点的检验。这是数值证据，尚无全域证明。当 x=5.3333333333 时，它预测 40.111111，另一种解释 区间内线性插值，区间外保持端点值 预测 25。能测一下 x=5.3333333333 时的 y 吗？可以回复「实测为 …」。"
+    },
+    {
+      "question": "刚才的公式在 x=8 时是多少？",
+      "answer": "按当前候选 y = ((x+1)**2)，x=8 时估计为 81。这是推算值。"
+    }
+  ],
+  "page_errors": []
+}

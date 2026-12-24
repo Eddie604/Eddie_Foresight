@@ -73,15 +73,15 @@ class ParetoPoint:
         return {
             "formula": self.formula,
             "dl": round(self.dl, 3),
-            "mse": float(self.mse),
-            "mdl_score": round(self.mdl_score, 3),
+            "mse": float(self.mse) if math.isfinite(self.mse) else None,
+            "mdl_score": round(self.mdl_score, 3) if math.isfinite(self.mdl_score) else None,
             "r2": round(self.r2, 6),
         }
 
 
 @dataclass(frozen=True, slots=True)
 class PhysicsDiscoveryResult:
-    status: str  # "DISCOVERED" | "MISSING_CONSTANT" | "FAILED"
+    status: str  # Search result internally, independently assessed by ScienceEngine.theorize
     formula: str
     sympy_expr: str
     method: str
@@ -97,14 +97,16 @@ class PhysicsDiscoveryResult:
     ast_expr: Expr | None = None
     dimless_ast: Expr | None = None
     delta_mdl_bits: float = 0.0
+    evidence: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "status": self.status,
+            "evidence": self.evidence or {},
             "formula": self.formula,
             "sympy_expr": self.sympy_expr,
             "method": self.method,
-            "mse": float(self.mse),
+            "mse": float(self.mse) if math.isfinite(self.mse) else None,
             "r2": round(float(self.r2), 6),
             "mdl_score": round(float(self.mdl_score), 3),
             "dl": round(float(self.dl), 3),

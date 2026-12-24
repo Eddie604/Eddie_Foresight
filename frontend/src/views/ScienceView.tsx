@@ -32,6 +32,68 @@ interface MathPreset {
   summary: string;
 }
 
+interface DiscoveryEvidence {
+  executed: boolean;
+  candidate: boolean;
+  validated: boolean;
+  persisted: boolean;
+  reason: string;
+  p_value: number | null;
+  holdout_skill: number | null;
+}
+
+const numeric = (n: number | null | undefined) =>
+  typeof n === 'number' && Number.isFinite(n) ? Number(n.toPrecision(5)).toString() : '未计算';
+
+function DiscoveryReview({ output }: { output: Record<string, any> }) {
+  const { result } = output;
+  const evidence: DiscoveryEvidence | undefined = result?.evidence;
+  const validated = evidence?.validated === true && result.status === 'DISCOVERED';
+  const stages = [
+    ['接口执行', evidence?.executed, '已完成', '未完成'],
+    ['候选公式', evidence?.candidate, '已生成', '无候选'],
+    ['独立验证', evidence?.validated, '通过', '未通过'],
+    ['持久化', evidence?.persisted, '已写入', '未写入'],
+  ] as const;
+  return (
+    <div role="status" aria-label="物理研究证据" className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[12px] text-[var(--text-muted)]">
+            {output.preset ? output.preset.name : '自定义观测'}
+            {output.preset?.true_formula && ' · 基准真值 ' + output.preset.true_formula}
+          </div>
+          <h2 className="mt-1 text-[16px] font-medium" style={{ color: validated ? 'var(--viz-ok)' : 'var(--text-primary)' }}>
+            {validated ? '独立验证通过' : result.status === 'MISSING_CONSTANT' ? '缺少有量纲常数' : '证据不足，暂不确认规律'}
+          </h2>
+          {evidence?.candidate && (
+            <p className="mt-1 break-all font-mono text-[15px]">{result.sympy_expr || result.formula}</p>
+          )}
+        </div>
+        <span className="rounded-full bg-[var(--bg-active)] px-3 py-1 font-mono text-[12px] text-[var(--text-secondary)]">
+          {result.status} · {result.method}
+        </span>
+      </div>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {stages.map(([title, value, yes, no]) => (
+          <div key={title} className="rounded-[var(--radius-sm)] bg-[var(--bg-canvas)] px-3 py-2">
+            <dt className="text-[12px] text-[var(--text-muted)]">{title}</dt>
+            <dd className="mt-1 text-[13px] font-medium" style={{color: value ? 'var(--viz-ok)' : 'var(--text-secondary)'}}>
+              {value === undefined ? '未报告' : value ? yes : no}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-[13px] leading-relaxed">{evidence?.reason || '未收到验证依据。'}</p>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] tabular-nums text-[var(--text-secondary)]">
+        <span>拟合 R²　{numeric(result.r2)}</span>
+        <span>留出得分　{numeric(evidence?.holdout_skill)}</span>
+        <span>p 值　{numeric(evidence?.p_value)}</span>
+      </div>
+    </div>
+  );
+}
+
 interface ParetoPt {
   formula: string;
   dl: number;
@@ -49,6 +111,8 @@ export const ScienceView: React.FC = () => {
   const [selectedMath, setSelectedMath] = useState('sum_squares');
   const [noiseStd, setNoiseStd] = useState(0.01);
   const [seed, setSeed] = useState(727);
+  const [saveVerified, setSaveVerified] = useState(false);
+  const [customText, setCustomText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,17 +150,18 @@ export const ScienceView: React.FC = () => {
     setBusy(true);
     setError(null);
     setEmblemState('computing');
+    if (mode !== 'blind_transfer' && mode !== 'evolution_eval') setPhysicsOutput(null);
     try {
       const resp = await fetch('/api/science/theorize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode,
           preset_id: selectedPhysics,
           noise_std: noiseStd,
           seed,
-          record_to_library: false,
           ...extra,
+          mode,
+          record_to_library: saveVerified && (mode === 'feynman' || mode === 'custom'),
         }),
       });
       const data = await resp.json();
@@ -109,12 +174,31 @@ export const ScienceView: React.FC = () => {
         setPhysicsOutput(data);
       }
       await loadLibrary();
-      setEmblemState('verified');
+      setEmblemState(data.result?.evidence?.validated === true && data.result.status === 'DISCOVERED'
+        ? 'verified' : 'completed');
     } catch (e: any) {
       setError(e?.message || '运行失败');
       setEmblemState('error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const runCustom = () => {
+    try {
+      const input = JSON.parse(customText);
+      if (!Array.isArray(input?.X) || !Array.isArray(input.y) || !Array.isArray(input.var_specs)) {
+        setError('请提供观测矩阵 X、目标列 y 和变量说明 var_specs。');
+        setPhysicsOutput(null);
+        return;
+      }
+      void runTheorize('custom', {
+        X: input.X, y: input.y, var_specs: input.var_specs, target_dim: input.target_dim ?? '1',
+        task_name: input.task_name || 'custom', noise_std: input.noise_std ?? null,
+      });
+    } catch {
+      setPhysicsOutput(null);
+      setError('观测数据的 JSON 格式不完整。');
     }
   };
 
@@ -321,6 +405,10 @@ export const ScienceView: React.FC = () => {
               </label>
             </div>
 
+            <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+              <input type="checkbox" checked={saveVerified} disabled={busy} onChange={(e) => setSaveVerified(e.target.checked)} />
+              独立验证通过后写入本地知识库
+            </label>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -373,30 +461,27 @@ export const ScienceView: React.FC = () => {
                 地球→火星 3 次重标定
               </button>
             </div>
+            <details className="text-[13px] text-[var(--text-secondary)]">
+              <summary className="cursor-pointer">验证自定义观测</summary>
+              <p className="mt-2">可在首页直接提交自然语言和观测。这里也可用 JSON 复核物理引擎，X 每行对应 y 中的一个值。</p>
+              <textarea
+                aria-label="自定义物理观测 JSON" rows={4} value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+                placeholder='{"X":[[1],[2],[3]],"y":[1,4,9],"var_specs":[{"name":"x","dim":"1"}],"target_dim":"1"}'
+                className="my-2 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 font-mono text-xs"
+              />
+              <button type="button" disabled={busy || !customText.trim()} onClick={runCustom}
+                className="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-2 text-white">检验观测</button>
+            </details>
           </section>
 
           {/* Physics Results */}
-          {physicsOutput && physicsOutput.mode === 'feynman' && (
+          {physicsOutput && ['feynman', 'custom'].includes(physicsOutput.mode) && (
             <section
               className="rounded-[var(--radius-lg)] p-5 space-y-4"
               style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-[12px] text-[var(--text-muted)]">
-                    {physicsOutput.preset?.name} · 真值 {physicsOutput.preset?.true_formula}
-                  </div>
-                  <div className="mt-1 font-mono text-[18px] font-medium text-[var(--text-primary)]">
-                    发现公式: {physicsOutput.result.sympy_expr || physicsOutput.result.formula}
-                  </div>
-                </div>
-                <span
-                  className="rounded-full px-3 py-1 font-mono text-[12px]"
-                  style={{ backgroundColor: 'var(--bg-active)', color: 'var(--viz-ok)' }}
-                >
-                  {physicsOutput.result.method} · R² = {physicsOutput.result.r2}
-                </span>
-              </div>
+              <DiscoveryReview output={physicsOutput} />
 
               {physicsOutput.result.buckingham && (
                 <div
@@ -444,7 +529,7 @@ export const ScienceView: React.FC = () => {
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                             <td className="py-1.5 pr-4">{pt.formula}</td>
                             <td className="py-1.5 pr-4">{pt.dl}</td>
-                            <td className="py-1.5 pr-4">{pt.mse.toExponential(3)}</td>
+                            <td className="py-1.5 pr-4">{Number.isFinite(pt.mse) ? pt.mse.toExponential(3) : '未计算'}</td>
                             <td className="py-1.5">{pt.mdl_score}</td>
                           </tr>
                         ))}

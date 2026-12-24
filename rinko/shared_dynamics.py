@@ -122,6 +122,11 @@ def _describe(model):
     terms = ["*".join(variables[j] for j in seq) for seq in model["basis"]]
     if model["kind"] == "modal":
         terms = modal.labels(model, keys)
+    if model["kind"] == "weak":
+        terms = [
+            label if op == "product" else f"{op}({label})"
+            for op, label in zip(model["operators"], terms)
+        ]
     shared = model["object"]
     shared["expression"] = "u = " + _expr(shared["coefficients"], terms)
     if model["kind"] == "modal":
@@ -170,6 +175,12 @@ def _compile(model):
         return vec[a] * vec[b] * vec[c]
 
     features = modal.compiler(model) if model["kind"] == "modal" else products
+
+    if model["kind"] == "weak":
+        transform = _weak_transform(model)
+
+        def features(y):
+            return transform(products(y))
 
     def rate(y):
         phi = features(y)
@@ -324,6 +335,8 @@ def _limits(model, t, x, cut, step_error):
     y = v if model["order"] == 1 else a
     terms = model["basis"]
     matrix = np.column_stack([np.prod(var[:, seq], axis=1) for seq in terms])
+    if model["kind"] == "weak":
+        matrix = _weak_transform(model)(matrix)
     scale = np.maximum(np.linalg.norm(matrix, axis=0), 1e-14)
     s = np.linalg.svd(matrix / scale, compute_uv=False)
     rank = int(np.sum(s > 1e-7 * s[0]))
@@ -342,6 +355,13 @@ def _limits(model, t, x, cut, step_error):
         weights = _estimate(
             matrix[keep], y[keep], terms, x.shape[1], model["kind"] == "separate"
         )
+        if model["kind"] == "weak":
+            weights[:] = 0
+            for j in range(x.shape[1]):
+                support = full[:, j] != 0
+                weights[support, j] = np.linalg.lstsq(
+                    matrix[keep][:, support], y[keep, j], rcond=1e-7
+                )[0]
         if model["kind"] == "shared":
             scores = matrix[keep] @ weights
             _, _, vh = np.linalg.svd(scores - scores.mean(0), full_matrices=False)
@@ -464,7 +484,157 @@ def _challenge(t, x, names, cut, score, incumbent, hints):
     return audit, selected
 
 
-def discover(t, x, names, *, hints=()):
+def _weak_candidate(t, x, names):
+    """Expose the existing weak-form solver to the same executable competition."""
+    from .science.physics import _build_ode_library, discover_ode_weak_sindy
+
+    d = x.shape[1]
+    keys = [f"z{i + 1}" for i in range(d)]
+    # Count usable windows before calling the solver (empty windows have no fit).
+    width = (t[-1] - t[0]) * 0.22
+    centers = np.linspace(t[0] + width / 2, t[-1] - width / 2, 24)
+    if sum(np.count_nonzero(abs(t - c) <= width / 2) >= 8 for c in centers) < 12:
+        raise ValueError("有效积分窗口不足")
+    solution = discover_ode_weak_sindy(t, x, keys)
+    library, labels = _build_ode_library(x, keys)
+    unit = float(np.median(np.diff(t)))
+    w = unit * np.array(
+        [
+            [solution["equations"][k]["coefficients"].get(label, 0.0) for k in keys]
+            for label in labels
+        ]
+    )
+    if not np.isfinite(w).all() or not np.any(w):
+        raise ValueError("弱形式系数不可用")
+    # Bound operator vocabulary. No evaluation of generated text or user names.
+    terms = (
+        [()]
+        + [(i,) for i in range(d)]
+        + list(combinations_with_replacement(range(d), 2))
+    )
+    desc = [("product", seq) for seq in terms] + [
+        (op, (i,)) for i in range(d) for op in ("sin", "cos")
+    ]
+    active = np.flatnonzero(np.any(w != 0, axis=1))
+    w = w[active]
+    library = library[:, active]
+    # Expose one actual basis term as u, preferring terms acting on several outputs.
+    impact = library.std(0) * np.linalg.norm(w, axis=1)
+    common = (np.count_nonzero(w, axis=1) > 1) & (impact > 0)
+    idx = int(np.argmax(impact * common if common.any() else impact))
+    coeff = np.zeros(len(w))
+    coeff[idx] = 1.0
+    loads = w[idx].copy()
+    w[idx] = 0
+    return dict(
+        order=1,
+        degree=None,
+        kind="weak",
+        damping=False,
+        names=names,
+        location=[0.0] * d,
+        scale=[1.0] * d,
+        time_unit=unit,
+        basis=[list(desc[i][1]) for i in active],
+        operators=[desc[i][0] for i in active],
+        remainder=w.tolist(),
+        windows=solution["n_windows"],
+        object=dict(
+            coefficients=coeff.tolist(),
+            loadings=loads.tolist(),
+            response_fraction=float(
+                np.square(impact[idx]) / max(np.dot(impact, impact), 1e-20)
+            ),
+        ),
+    )
+
+
+def _weak_transform(model):
+    ops = model["operators"]
+    if len(ops) != len(model["basis"]) or not set(ops) <= {"sin", "cos", "product"}:
+        raise ValueError("未知的弱形式算子。")
+    trig = [
+        (i, np.sin if op == "sin" else np.cos)
+        for i, op in enumerate(ops)
+        if op != "product"
+    ]
+
+    def transform(phi):
+        for i, fn in trig:
+            phi[..., i] = fn(phi[..., i])
+        return phi
+
+    return transform
+
+
+def _selection(t, x, names, cut, scale, incumbent, deployed, finalists):
+    """Compare independently generated finalists at several validation origins."""
+    if finalists is not None:
+        finalists["legacy"] = deployed
+    audit = dict(
+        selected="legacy", reason="样本过短或超过弱形式窗口预算。", candidates={}
+    )
+    if cut < 40 or cut > 4096 or len(names) > 4:
+        return audit, None
+    try:
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            weak = _weak_candidate(t[:cut], x[:cut], names)
+    except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
+        audit.update(reason=str(exc))
+        return audit, None
+    # Keep the sparse model frozen. Reopening support selection after looking
+    # at validation could silently deploy a different structure.
+    if finalists is not None:
+        finalists["weak"] = weak
+    origins = [cut, cut + (len(x) - cut) // 3, cut + 2 * (len(x) - cut) // 3]
+    audit.update(
+        origins=origins,
+        criterion="三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+    )
+    paths = {}
+    for key, m in (("legacy", incumbent), ("weak", weak)):
+        errors = []
+        for start in origins:
+            result = simulate(m, x[start - 2 : start], np.diff(t[start - 2 :]))
+            if result["status"] != "complete":
+                errors.append(None)
+                continue
+            rows = np.asarray(result["rows"])
+            if start == cut:
+                paths[key] = rows
+            errors.append(float(np.sqrt(np.mean(((rows - x[start:]) / scale) ** 2))))
+        audit["candidates"][key] = dict(
+            kind=m["kind"],
+            order=m["order"],
+            errors=errors,
+            score=None
+            if None in errors
+            else float(np.sqrt(np.mean(np.square(errors)))),
+        )
+    if len(paths) == 2:
+        gap = np.sqrt(np.mean(((paths["weak"] - paths["legacy"]) / scale) ** 2, axis=1))
+        audit["disagreement"] = dict(
+            rms=float(np.sqrt(np.mean(gap**2))),
+            max=float(gap.max()),
+            peak_time=float(t[cut + np.argmax(gap)]),
+            scope="内部留出段，候选间分歧不等于外推误差。",
+        )
+    old = audit["candidates"]["legacy"]["score"]
+    new = audit["candidates"]["weak"]["score"]
+    if new is not None and (old is None or new + 1e-7 < 0.95 * old):
+        audit.update(
+            selected="weak", reason="弱形式跨起点误差更低或原模型在部分起点失稳。"
+        )
+        return audit, weak
+    audit.update(
+        reason="弱形式在部分起点失稳。"
+        if new is None
+        else "弱形式未达到跨起点误差至少降低 5% 的门槛。"
+    )
+    return audit, None
+
+
+def discover(t, x, names, *, hints=(), finalists=None):
     """Compare executable hypotheses on a chronological inner validation block."""
     t, x = np.asarray(t, float), np.asarray(x, float)
     names = list(names)
@@ -578,6 +748,20 @@ def discover(t, x, names, *, hints=()):
         best, ablation, model = replacement
         picked = []
         shared = model["object"]
+    selection, weak = _selection(t, x, names, cut, scale, ablation, model, finalists)
+    if weak is not None:
+        from copy import deepcopy
+
+        model = weak
+        ablation = deepcopy(weak)
+        shared = model["object"]
+        picked = []
+        best = selection["candidates"]["weak"]["errors"][0]
+        if replacement is not None:
+            audit.update(
+                retained=False, reason="共享投影通过初筛，随后被弱形式候选替代。"
+            )
+            replacement = None
     # Distinguish integration error from new physical measurements. Keep the
     # inferred clock, initial state and learned coefficients identical.
     steps = np.diff(t[cut - 2 :])
@@ -614,7 +798,8 @@ def discover(t, x, names, *, hints=()):
     )
     model["diagnostics"] = dict(
         validation_rows=len(t) - cut,
-        fitted_rows=len(t),
+        fitted_rows=cut if weak is not None else len(t),
+        selection=selection,
         split_index=cut,
         validation_rmse=best,
         separate_rmse=local,
@@ -624,7 +809,15 @@ def discover(t, x, names, *, hints=()):
         metric="各变量按拟合前缀标准差归一的自由递推均方根误差，内部选模分数",
     )
     diagnose = modal.limits if replacement is not None else _limits
-    limits = diagnose(model, t, x, cut, step_error)
+    if weak is not None:
+        limits = _limits(model, t[:cut], x[:cut], cut, step_error)
+        limits.update(
+            approximation="前缀积分弱形式。假定一阶自主系统，积分窗内采样充分。",
+            coefficient_note="固定弱形式支持集后，以五点差分分块重拟合作敏感度诊断，包含估计方法差异。",
+            representation="常数、线性、二次乘积和单通道正余弦。",
+        )
+    else:
+        limits = diagnose(model, t, x, cut, step_error)
     limits["budget"] = dict(
         fixed_trials=fixed_count,
         stable_fixed_trials=len(fixed),
@@ -642,6 +835,8 @@ def discover(t, x, names, *, hints=()):
     decision = f"保留 {len(picked)} 个残差引导的新项" if picked else "未保留残差扩展"
     if replacement is not None:
         decision = "保留联合搜索的共享投影"
+    if weak is not None:
+        decision = "选择弱形式稀疏方程，冻结前缀系数"
     change = limits["coefficient_relative_change"]
     sensitivity = (
         f"分块删除后的系数最大相对变化为 {change:.2%}"
@@ -657,4 +852,9 @@ def discover(t, x, names, *, hints=()):
         f"选择 {model['order']} 阶连续近似，{decision}。{shared['interpretation']}在平滑采样和无未测外驱的假设下，{step}，{sensitivity}。"
         + limits["suggestions"][0]
     )
+    if "disagreement" in selection:
+        gap = selection["disagreement"]["rms"]
+        model["summary"] += (
+            f"两路候选在内部留出段的归一化分歧为 {gap:.3g}。" + selection["reason"]
+        )
     return model

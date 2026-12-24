@@ -23,6 +23,13 @@ class Rinko(_CoreRinko):
             self._desk = ResearchDesk()
         return self._desk.ask(message, history)
 
+    @staticmethod
+    def world_cycle(**options):
+        """Start a budgeted inquiry with an optional earlier memory snapshot."""
+        from .world_cycle import WorldCycle
+        options.setdefault("mode", "tools")
+        return WorldCycle(**options)
+
     def investigate_response(self, x, y, **options):
         """Plan or execute bounded experiments. A supplied oracle measures one point."""
         if not hasattr(self, "_desk"):

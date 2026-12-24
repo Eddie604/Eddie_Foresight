@@ -1,6 +1,6 @@
 # 凛子 Rinko · 完整运行包
 
-项目快照 e7334bc。运行核心与 af6ceef 相同。压缩包根目录的 SHA256SUMS 可用于核对文件，包含完整源码、编译好的前端、六份 NPZ 权重、测试与研究记录，以及 dist/Rinko.pyz。包内没有个人历史、外部大语言模型、Python 解释器或第三方依赖安装包。
+基于用户提供的 e7334bc 快照，已更新科研验证、动力学选择、界面和陌生世界实验。参见[本轮结果](docs/SCIENCE_EVIDENCE.md)。压缩包根目录的 SHA256SUMS 可用于核对文件，包含完整源码、编译好的前端、六份 NPZ 权重、测试与研究记录，以及 dist/Rinko.pyz。包内没有个人历史、外部大语言模型、Python 解释器或第三方依赖安装包。
 
 ## 启动
 
@@ -25,5 +25,5 @@ Windows 同一 Python 环境安装依赖后，也可双击 Run-Rinko.cmd。程�
 - rinko/modal.py 规定可用变换与投影方向。正弦和变量差都在可生成范围内。凛子可以从候选里选出一个共享项，再估计它在各个方程中的系数。该过程属于受限的符号回归和系统辨识。
 - rinko/shared_dynamics.py 会从观测估计导数、拟合参数、根据残差搜索组合并对候选进行自由递推比较。数值证据不能自动保证推导正确、因果成立或在任意条件下通用。
 - rinko/productions.py 和 rinko/revision.py 研究如何归纳和撤回构造模板。新的适用条件仍在对照试验阶段。
-- 独立查看 Rinko-Law-Explorer.html 可离线浏览逐题对比。完整评测见 studies/law_audit/Rinko-Law-Audit.md，复验方法见同目录 REPLAY.md。评测揭示的科研入口误报尚在本版中，必须另外检验输出。
+- 独立查看 Rinko-Law-Explorer.html 可离线浏览逐题对比。完整评测见 studies/law_audit/Rinko-Law-Audit.md，复验方法见同目录 REPLAY.md。历史报告保留原误报。请与本轮复验分开解读。
 

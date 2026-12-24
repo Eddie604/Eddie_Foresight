@@ -352,7 +352,7 @@ class ScienceLab:
 
         mode = str(d.get("mode", "feynman"))
         seed = int(d.get("seed", 727))
-        noise_std = float(d.get("noise_std", 0.01))
+        noise_std = float(d.get("noise_std") or 0.0) if "noise_std" in d else 0.01
 
         with self.lock:
             if mode == "feynman":
@@ -360,35 +360,74 @@ class ScienceLab:
                 if pid not in FEYNMAN_MAP:
                     raise ValueError(f"Unknown physics preset: {pid}")
                 bench = FEYNMAN_MAP[pid]
-                X, y = sample_benchmark_data(bench, n_samples=int(d.get("n_samples", 32)), noise_std=noise_std, seed=seed)
+                X, y = sample_benchmark_data(
+                    bench,
+                    n_samples=int(d.get("n_samples", 32)),
+                    noise_std=noise_std,
+                    seed=seed,
+                )
+                from .science.confirmation import partition
+
+                # The preset declares relative measurement noise. Estimate its
+                # scale only on fit rows, never from the reserved responses.
+                fit = partition(X, y, "iid")[2]
+                sigma = noise_std * max(1.0e-6, float(np.std(y[fit])))
+                record = bool(d.get("record_to_library", False))
+                audit_x, audit_y = (
+                    sample_benchmark_data(
+                        bench, n_samples=64, noise_std=noise_std, seed=seed + 100003
+                    )
+                    if record
+                    else (None, None)
+                )
                 res = self.engine.theorize(
                     X,
                     y,
                     bench.var_specs,
                     bench.target_dim,
-                    noise_std=noise_std * max(1e-6, float(np.std(y))),
+                    noise_std=sigma,
+                    X_ood=audit_x,
+                    y_ood=audit_y,
                     task_name=bench.id,
-                    record_to_library=bool(d.get("record_to_library", True)),
+                    record_to_library=record,
                 )
                 out = {
                     "mode": mode,
-                    "preset": {"id": bench.id, "name": bench.name, "true_formula": bench.true_formula},
+                    "preset": {
+                        "id": bench.id,
+                        "name": bench.name,
+                        "true_formula": bench.true_formula,
+                    },
                     "result": res.to_dict(),
                 }
             elif mode == "missing_constant":
                 out = {"mode": mode, "result": run_missing_constant_demo()}
             elif mode == "pendulum_ode":
-                out = {"mode": mode, "result": run_pendulum_ode_demo(noise_std=noise_std, seed=seed)}
+                out = {
+                    "mode": mode,
+                    "result": run_pendulum_ode_demo(noise_std=noise_std, seed=seed),
+                }
             elif mode == "active_vs_uniform":
-                out = {"mode": mode, "result": compare_active_vs_uniform(seed=seed, noise_std=max(0.005, noise_std))}
+                out = {
+                    "mode": mode,
+                    "result": compare_active_vs_uniform(
+                        seed=seed, noise_std=max(0.005, noise_std)
+                    ),
+                }
             elif mode == "earth_to_mars":
                 out = {"mode": mode, "result": run_earth_to_mars_demo(seed=seed)}
             elif mode == "blind_transfer":
                 out = {"mode": mode, "result": run_blind_transfer_study(seed=seed)}
             elif mode == "evolution_eval":
-                out = {"mode": mode, "result": self.engine.evaluate_evolution(seed=seed)}
+                out = {
+                    "mode": mode,
+                    "result": self.engine.evaluate_evolution(seed=seed),
+                }
             elif mode == "curiosity_agenda":
-                out = {"mode": mode, "result": {"questions": self.engine.propose_questions()}}
+                out = {
+                    "mode": mode,
+                    "result": {"questions": self.engine.propose_questions()},
+                }
             elif mode == "custom":
                 var_specs = [VarSpec.from_dict(v) for v in d["var_specs"]]
                 target_dim = Dimension.parse(d.get("target_dim", "1"))
@@ -401,6 +440,9 @@ class ScienceLab:
                     target_dim,
                     noise_std=d.get("noise_std"),
                     task_name=d.get("task_name"),
+                    sampling=d.get("sampling", "iid"),
+                    X_ood=d.get("X_ood"),
+                    y_ood=d.get("y_ood"),
                     record_to_library=bool(d.get("record_to_library", False)),
                 )
                 out = {"mode": mode, "result": res.to_dict()}

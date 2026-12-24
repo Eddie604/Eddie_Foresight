@@ -1,0 +1,1581 @@
+{
+  "protocol": "开发集审计，沿用 law_audit 的外测定义。第一初态无噪、第二初态 1% 噪声配对，不能单独估算噪声效应。两路候选对所有策略共用，legacy 为旧选择器冠军，weak 为冻结前缀的弱形式，single 取首起点较低误差，selected 为三起点策略。oracle 仅事后在这两个终选结果中比较。pool 代表两路终选均未通过，可能含内部筛选失败，不能证明语言不可表达。停算记 null。计时含共享池生成、验证与诊断，另列两路推演，不含真值生成和评分。",
+  "rows": 401,
+  "horizon": 200,
+  "limit": 0.05,
+  "count": 16,
+  "summary": {
+    "continuation": {
+      "passes": {
+        "legacy": 9,
+        "weak": 4,
+        "single": 10,
+        "selected": 10,
+        "oracle": 10
+      },
+      "failures": {
+        "selection": 0,
+        "pool": 6
+      }
+    },
+    "transfer": {
+      "passes": {
+        "legacy": 8,
+        "weak": 3,
+        "single": 9,
+        "selected": 9,
+        "oracle": 9
+      },
+      "failures": {
+        "selection": 0,
+        "pool": 7
+      }
+    }
+  },
+  "cases": [
+    {
+      "system": "Thomas",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "weak",
+        "selected": "weak"
+      },
+      "fit_ms": 2004.3140000198036,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 120.49300002399832,
+          "weak": 119.23790001310408
+        },
+        "transfer": {
+          "legacy": 91.22419997584075,
+          "weak": 127.31980002718046
+        }
+      },
+      "selection": {
+        "selected": "weak",
+        "reason": "弱形式跨起点误差更低或原模型在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "separate",
+            "order": 2,
+            "errors": [
+              1.267446472847394,
+              1.7959366200550808,
+              1.4451681724687526
+            ],
+            "score": 1.5188065436941864
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.00011471019241708996,
+              8.295044584024992e-05,
+              1.6242178130554433e-05
+            ],
+            "score": 8.226585573591411e-05
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 1.267463643586387,
+          "max": 1.884642570454831,
+          "peak_time": 65.16,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 1.1729475949863364,
+            "weak": 0.000854852077142751,
+            "single": 0.000854852077142751,
+            "selected": 0.000854852077142751,
+            "oracle": 0.000854852077142751
+          },
+          "passed": {
+            "legacy": false,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 1.6246590377694288,
+            "weak": 0.00018654503494285984,
+            "single": 0.00018654503494285984,
+            "selected": 0.00018654503494285984,
+            "oracle": 0.00018654503494285984
+          },
+          "passed": {
+            "legacy": false,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Thomas",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "weak",
+        "selected": "weak"
+      },
+      "fit_ms": 1607.9831999959424,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 66.37119996594265,
+          "weak": 99.05600000638515
+        },
+        "transfer": {
+          "legacy": 43.007200001738966,
+          "weak": 96.41480003483593
+        }
+      },
+      "selection": {
+        "selected": "weak",
+        "reason": "弱形式跨起点误差更低或原模型在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "joint",
+            "order": 1,
+            "errors": [
+              0.6897987487102674,
+              0.8899924683568764,
+              1.0944248810831336
+            ],
+            "score": 0.9065823602571083
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.5525871419384494,
+              0.11198907150406431,
+              0.1615857774900279
+            ],
+            "score": 0.3386266700754206
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.4290774067141722,
+          "max": 1.2158532529748816,
+          "peak_time": 72.0,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 1.0780663167008404,
+            "weak": 0.49269102812195265,
+            "single": 0.49269102812195265,
+            "selected": 0.49269102812195265,
+            "oracle": 0.49269102812195265
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "weak",
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": null,
+            "weak": 0.378277392470467,
+            "single": 0.378277392470467,
+            "selected": 0.378277392470467,
+            "oracle": 0.378277392470467
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "weak",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Rossler",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "weak",
+        "selected": "weak"
+      },
+      "fit_ms": 1679.4595000101253,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 35.72260000510141,
+          "weak": 68.63660004455596
+        },
+        "transfer": {
+          "legacy": 34.89190002437681,
+          "weak": 64.68310003401712
+        }
+      },
+      "selection": {
+        "selected": "weak",
+        "reason": "弱形式跨起点误差更低或原模型在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.006352759206660141,
+              0.0078018166383344145,
+              0.0014637072050743493
+            ],
+            "score": 0.005869932741755037
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.00018222602378684485,
+              0.00021446382281887193,
+              7.180647861296013e-05
+            ],
+            "score": 0.00016768743285653194
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.006274064063857293,
+          "max": 0.03195826483432371,
+          "peak_time": 36.4,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.018306296157876743,
+            "weak": 3.883586767333243e-05,
+            "single": 3.883586767333243e-05,
+            "selected": 3.883586767333243e-05,
+            "oracle": 3.883586767333243e-05
+          },
+          "passed": {
+            "legacy": true,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.015378025659841497,
+            "weak": 1.8147627364965002e-05,
+            "single": 1.8147627364965002e-05,
+            "selected": 1.8147627364965002e-05,
+            "oracle": 1.8147627364965002e-05
+          },
+          "passed": {
+            "legacy": true,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Rossler",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 1294.7995000286028,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 34.15239998139441,
+          "weak": 90.97200003452599
+        },
+        "transfer": {
+          "legacy": 32.96009998302907,
+          "weak": 208.26470002066344
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.04329943047958881,
+              0.0269534921395334,
+              0.03520649586907807
+            ],
+            "score": 0.03578094823483602
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.21187611117892685,
+              0.2357799312847035,
+              0.20959754519515358
+            ],
+            "score": 0.21940434015515656
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.217796194130471,
+          "max": 0.8391520187415699,
+          "peak_time": 39.6,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.11629951259517678,
+            "weak": 0.26626514897314246,
+            "single": 0.11629951259517678,
+            "selected": 0.11629951259517678,
+            "oracle": 0.11629951259517678
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.025925404500693465,
+            "weak": 0.25112757334238467,
+            "single": 0.025925404500693465,
+            "selected": 0.025925404500693465,
+            "oracle": 0.025925404500693465
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Lorenz63",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 2221.8734999769367,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 91.53699997114018,
+          "weak": 84.14380002068356
+        },
+        "transfer": {
+          "legacy": 85.98239999264479,
+          "weak": 69.56560001708567
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.0007257089864280089,
+              0.0006323135869874403,
+              0.000557224074368203
+            ],
+            "score": 0.0006421247735258291
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.001520171167569712,
+              0.001762633381636342,
+              0.0015555606337872654
+            ],
+            "score": 0.0016163297623688125
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.0017567480335784775,
+          "max": 0.0037154278306299952,
+          "peak_time": 7.66,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.009042243681815956,
+            "weak": 0.028257026435490117,
+            "single": 0.009042243681815956,
+            "selected": 0.009042243681815956,
+            "oracle": 0.009042243681815956
+          },
+          "passed": {
+            "legacy": true,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 1.351578849133894,
+            "weak": 2.4396567286734885,
+            "single": 1.351578849133894,
+            "selected": 1.351578849133894,
+            "oracle": 1.351578849133894
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Lorenz63",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 2002.9671000083908,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 61.00640003569424,
+          "weak": 95.84530000574887
+        },
+        "transfer": {
+          "legacy": 65.04690001020208,
+          "weak": 117.2684999764897
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.20581740910827018,
+              0.09803108447656901,
+              0.031214022165903056
+            ],
+            "score": 0.13284729905103673
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.4470933695634707,
+              0.4228794778969572,
+              0.1464956931049398
+            ],
+            "score": 0.3652307590333897
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.28563967553348624,
+          "max": 0.6998592710292832,
+          "peak_time": 8.0,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.0894633378189761,
+            "weak": 0.3423559570016831,
+            "single": 0.0894633378189761,
+            "selected": 0.0894633378189761,
+            "oracle": 0.0894633378189761
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.014263624944101093,
+            "weak": 1.694130498407997,
+            "single": 0.014263624944101093,
+            "selected": 0.014263624944101093,
+            "oracle": 0.014263624944101093
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Chen",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "weak",
+        "selected": "weak"
+      },
+      "fit_ms": 2124.40610001795,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 47.456500004045665,
+          "weak": 43.99890004424378
+        },
+        "transfer": {
+          "legacy": 39.91560003487393,
+          "weak": 55.28760002925992
+        }
+      },
+      "selection": {
+        "selected": "weak",
+        "reason": "弱形式跨起点误差更低或原模型在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.0006464525752643787,
+              0.0006707598664686044,
+              0.00033278116439348736
+            ],
+            "score": 0.0005711284251100368
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              7.496802400376163e-05,
+              6.519291429512512e-05,
+              9.263143699779917e-06
+            ],
+            "score": 5.760823589419277e-05
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.0005843270866804198,
+          "max": 0.0009548811204117261,
+          "peak_time": 3.47,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.0035295212550019743,
+            "weak": 0.0013842269976070804,
+            "single": 0.0013842269976070804,
+            "selected": 0.0013842269976070804,
+            "oracle": 0.0013842269976070804
+          },
+          "passed": {
+            "legacy": true,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.0070952270833102675,
+            "weak": 0.004751394965534725,
+            "single": 0.004751394965534725,
+            "selected": 0.004751394965534725,
+            "oracle": 0.004751394965534725
+          },
+          "passed": {
+            "legacy": true,
+            "weak": true,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "weak",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Chen",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 1823.0521000223234,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 76.43389998702332,
+          "weak": 84.2627999954857
+        },
+        "transfer": {
+          "legacy": 84.3542999937199,
+          "weak": 58.658800029661506
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 2,
+            "errors": [
+              0.20795125098052364,
+              0.23284996682117756,
+              0.9285065639763003
+            ],
+            "score": 0.5655638098924127
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.346930067762286,
+              1.2630757256045397,
+              0.5044886700570659
+            ],
+            "score": 0.8103969354057154
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.43168423939141976,
+          "max": 1.3467717300142983,
+          "peak_time": 3.96,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 1.277568730595255,
+            "weak": 0.2097916760631333,
+            "single": 1.277568730595255,
+            "selected": 1.277568730595255,
+            "oracle": 0.2097916760631333
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "weak",
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.7853601306076609,
+            "weak": 0.20540758565364667,
+            "single": 0.7853601306076609,
+            "selected": 0.7853601306076609,
+            "oracle": 0.20540758565364667
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "weak",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Kepler",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 2123.5637000063434,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 35.93520005233586,
+          "weak": 0.5604000180028379
+        },
+        "transfer": {
+          "legacy": 38.69389998726547,
+          "weak": 0.6485999911092222
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              2.0763659554078536e-06,
+              2.3958895942600242e-06,
+              2.848867467888752e-06
+            ],
+            "score": 2.460868977837917e-06
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              null,
+              null,
+              null
+            ],
+            "score": null
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。"
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 9.04379156661469e-06,
+            "weak": null,
+            "single": 9.04379156661469e-06,
+            "selected": 9.04379156661469e-06,
+            "oracle": 9.04379156661469e-06
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 3.6934761644838576,
+            "weak": null,
+            "single": 3.6934761644838576,
+            "selected": 3.6934761644838576,
+            "oracle": 3.6934761644838576
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Kepler",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 3007.604699989315,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 40.770099963992834,
+          "weak": 2.765099983662367
+        },
+        "transfer": {
+          "legacy": 67.9233000264503,
+          "weak": 0.9361999691464007
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.03109905571372709,
+              0.04800425380163216,
+              0.02037238669586427
+            ],
+            "score": 0.035055165045124924
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              null,
+              null,
+              null
+            ],
+            "score": null
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。"
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": null,
+            "weak": null,
+            "single": null,
+            "selected": null,
+            "oracle": null
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": null,
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.5419503666847224,
+            "weak": null,
+            "single": 0.5419503666847224,
+            "selected": 0.5419503666847224,
+            "oracle": 0.5419503666847224
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Van_der_Pol",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 3146.904499968514,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 53.40289999730885,
+          "weak": 165.67699995357543
+        },
+        "transfer": {
+          "legacy": 63.85149998823181,
+          "weak": 184.79239998850971
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              4.8796763555712064e-05,
+              9.041402638264462e-05,
+              6.494371780436418e-05
+            ],
+            "score": 7.017479790372638e-05
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              null,
+              null,
+              1.4074683048913463
+            ],
+            "score": null
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。"
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.00017209486920946295,
+            "weak": 0.9446584123894631,
+            "single": 0.00017209486920946295,
+            "selected": 0.00017209486920946295,
+            "oracle": 0.00017209486920946295
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 8.022502549719894e-05,
+            "weak": 0.9446201878902047,
+            "single": 8.022502549719894e-05,
+            "selected": 8.022502549719894e-05,
+            "oracle": 8.022502549719894e-05
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Van_der_Pol",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 2482.5037000118755,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 52.60699999053031,
+          "weak": 109.19759998796508
+        },
+        "transfer": {
+          "legacy": 46.35949997464195,
+          "weak": 42.875499988440424
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 1,
+            "errors": [
+              0.03534076279476933,
+              0.03225970007483725,
+              0.016758485762599713
+            ],
+            "score": 0.02927174182774156
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              1.5885889507483217,
+              0.43929743309033886,
+              0.5906593471165259
+            ],
+            "score": 1.0108536909456838
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 1.5771128868549475,
+          "max": 2.4389380685719457,
+          "peak_time": 18.85,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.019128529454567295,
+            "weak": 1.5926614526016984,
+            "single": 0.019128529454567295,
+            "selected": 0.019128529454567295,
+            "oracle": 0.019128529454567295
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.09891148836917542,
+            "weak": null,
+            "single": 0.09891148836917542,
+            "selected": 0.09891148836917542,
+            "oracle": 0.09891148836917542
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        }
+      }
+    },
+    {
+      "system": "Coupled_angles",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 5719.94470001664,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 227.09890000987798,
+          "weak": 503.068300022278
+        },
+        "transfer": {
+          "legacy": 185.8543999842368,
+          "weak": 453.43410002533346
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式在部分起点失稳。",
+        "candidates": {
+          "legacy": {
+            "kind": "modal",
+            "order": 2,
+            "errors": [
+              4.264898973908048e-06,
+              2.6921021727484073e-06,
+              1.1984859561438661e-06
+            ],
+            "score": 2.992944255702774e-06
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              null,
+              1.352996438388584,
+              null
+            ],
+            "score": null
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。"
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 7.459508590292638e-06,
+            "weak": 1.4821329759982207,
+            "single": 7.459508590292638e-06,
+            "selected": 7.459508590292638e-06,
+            "oracle": 7.459508590292638e-06
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 8.10952618447171e-06,
+            "weak": 1.6041307872654986,
+            "single": 8.10952618447171e-06,
+            "selected": 8.10952618447171e-06,
+            "oracle": 8.10952618447171e-06
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Coupled_angles",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 5202.951600018423,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 140.31250000698492,
+          "weak": 276.915900001768
+        },
+        "transfer": {
+          "legacy": 149.31549999164417,
+          "weak": 1.2309000012464821
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "modal",
+            "order": 2,
+            "errors": [
+              0.0318518902306763,
+              0.03961589886198098,
+              0.03600887119917561
+            ],
+            "score": 0.03596572979447971
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              1.2696269506152305,
+              1.1714987322209125,
+              1.3433452032389657
+            ],
+            "score": 1.263452704350117
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 1.2830921434890554,
+          "max": 2.0127460231923555,
+          "peak_time": 21.970000000000002,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.08575120982025142,
+            "weak": 1.2181862402868364,
+            "single": 0.08575120982025142,
+            "selected": 0.08575120982025142,
+            "oracle": 0.08575120982025142
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": "legacy",
+          "diagnosis": "pool"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 0.011559966755243348,
+            "weak": null,
+            "single": 0.011559966755243348,
+            "selected": 0.011559966755243348,
+            "oracle": 0.011559966755243348
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Hidden_Duffing",
+      "trial": 0,
+      "noise": 0.0,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 1738.105500000529,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 89.6791000268422,
+          "weak": 190.19029999617487
+        },
+        "transfer": {
+          "legacy": 86.95339999394491,
+          "weak": 159.93689995957538
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "residual",
+            "order": 2,
+            "errors": [
+              9.141257597748455e-07,
+              1.5204205937380528e-06,
+              7.569928698485186e-07
+            ],
+            "score": 1.113604192333495e-06
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.2730688466868401,
+              0.31384239671483033,
+              0.19568959475490227
+            ],
+            "score": 0.26542925140353807
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.2730693413960654,
+          "max": 0.5132869383450799,
+          "peak_time": 16.2,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 5.294882496588328e-07,
+            "weak": 0.2677302520848352,
+            "single": 5.294882496588328e-07,
+            "selected": 5.294882496588328e-07,
+            "oracle": 5.294882496588328e-07
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": 5.897315307435291e-06,
+            "weak": 0.5402911337215297,
+            "single": 5.897315307435291e-06,
+            "selected": 5.897315307435291e-06,
+            "oracle": 5.897315307435291e-06
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        }
+      }
+    },
+    {
+      "system": "Hidden_Duffing",
+      "trial": 1,
+      "noise": 0.01,
+      "decisions": {
+        "legacy": "legacy",
+        "weak": "weak",
+        "single": "legacy",
+        "selected": "legacy"
+      },
+      "fit_ms": 1142.5603000097908,
+      "simulation_ms": {
+        "continuation": {
+          "legacy": 55.264499969780445,
+          "weak": 134.9980999948457
+        },
+        "transfer": {
+          "legacy": 11.551700008567423,
+          "weak": 1.0139999794773757
+        }
+      },
+      "selection": {
+        "selected": "legacy",
+        "reason": "弱形式未达到跨起点误差至少降低 5% 的门槛。",
+        "candidates": {
+          "legacy": {
+            "kind": "separate",
+            "order": 2,
+            "errors": [
+              0.03697842333016691,
+              0.1531272463730045,
+              0.19939984175517994
+            ],
+            "score": 0.14671475075323845
+          },
+          "weak": {
+            "kind": "weak",
+            "order": 1,
+            "errors": [
+              0.5671820942503689,
+              0.523969691441254,
+              0.9139389818817188
+            ],
+            "score": 0.6907783600621042
+          }
+        },
+        "origins": [
+          301,
+          334,
+          367
+        ],
+        "criterion": "三处起点分别自由递推到末尾，取归一化误差的均方根。弱形式系数冻结于前缀。",
+        "disagreement": {
+          "rms": 0.5916265581926388,
+          "max": 1.4376696759973862,
+          "peak_time": 20.0,
+          "scope": "内部留出段，候选间分歧不等于外推误差。"
+        }
+      },
+      "tests": {
+        "continuation": {
+          "scores": {
+            "legacy": 0.04326139994350229,
+            "weak": 0.9551677758484507,
+            "single": 0.04326139994350229,
+            "selected": 0.04326139994350229,
+            "oracle": 0.04326139994350229
+          },
+          "passed": {
+            "legacy": true,
+            "weak": false,
+            "single": true,
+            "selected": true,
+            "oracle": true
+          },
+          "oracle": "legacy",
+          "diagnosis": "pass"
+        },
+        "transfer": {
+          "scores": {
+            "legacy": null,
+            "weak": null,
+            "single": null,
+            "selected": null,
+            "oracle": null
+          },
+          "passed": {
+            "legacy": false,
+            "weak": false,
+            "single": false,
+            "selected": false,
+            "oracle": false
+          },
+          "oracle": null,
+          "diagnosis": "pool"
+        }
+      }
+    }
+  ]
+}

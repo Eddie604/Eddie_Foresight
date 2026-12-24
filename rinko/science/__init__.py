@@ -44,7 +44,7 @@ from .physics import (
     run_pendulum_ode_demo,
     sample_benchmark_data,
 )
-from .proposer import EnumerativeProposer, OllamaProposer, parse_safe_expr
+from .proposer import EnumerativeProposer, OllamaProposer, parse_safe_expr as parse_safe_expr
 from .units import DIMLESS, Dimension, VarSpec, buckingham_pi
 
 
@@ -76,38 +76,62 @@ class ScienceEngine:
         *,
         noise_std: float | None = None,
         task_name: str | None = None,
+        sampling: str = "iid",
         record_to_library: bool = False,
         X_ood: np.ndarray | None = None,
         y_ood: np.ndarray | None = None,
     ) -> PhysicsDiscoveryResult:
         """Discover a physical law with Buckingham Pi reduction and Pareto-MDL selection."""
-        res = discover_pareto_symbolic(
-            X,
-            y,
+        from .confirmation import partition, select, evaluate
+
+        x, values, fit, test = partition(X, y, sampling)
+        if len(var_specs) != x.shape[1]:
+            raise ValueError("变量声明与输入列数不同。")
+        raw = discover_pareto_symbolic(
+            x[fit],
+            values[fit],
             var_specs,
             target_dim,
             noise_std=noise_std,
             concepts=self.library.as_calls(),
         )
+        winner = select(raw, x[fit], values[fit], var_specs, target_dim)
+        res = evaluate(winner, x, values, fit, test, sampling)
+        evidence = res.evidence
         if res.status == "DISCOVERED" and task_name:
-            # Always record to session-only ephemeral sandbox; never straight into verified_theorems
-            self.library.record_ephemeral(task_name, res.sympy_expr or res.formula, r2=res.r2, mdl_score=res.mdl_score)
+            self.library.record_ephemeral(
+                task_name,
+                res.sympy_expr or res.formula,
+                r2=res.r2,
+                mdl_score=res.mdl_score,
+            )
             if record_to_library and X_ood is not None and y_ood is not None:
-                ex = parse_safe_expr(res.sympy_expr, var_specs)
-                if ex is not None:
-                    try:
-                        self.library.admit_validated_law(
-                            task_name,
-                            ex,
-                            X_ood=X_ood,
-                            y_ood=y_ood,
-                            noise_sigma=res.noise_sigma_est,
-                            delta_mdl_bits=res.delta_mdl_bits,
-                            target_dim=target_dim,
-                        )
-                        self._persist()
-                    except ValueError:
-                        pass
+                try:
+                    xx = np.asarray(X_ood, dtype=float)
+                    if xx.ndim == 1:
+                        xx = xx[:, None]
+                    observed = set(map(tuple, x))
+                    if any(tuple(row) in observed for row in xx):
+                        raise ValueError("复核集与研究输入重叠。")
+                    if any(r["task"] == task_name for r in self.library.validated_laws):
+                        raise ValueError("该任务已有记录，未重复写入。")
+                    self.library.admit_validated_law(
+                        task_name,
+                        res.ast_expr,
+                        X_ood=xx,
+                        y_ood=y_ood,
+                        noise_sigma=res.noise_sigma_est,
+                        delta_mdl_bits=res.delta_mdl_bits,
+                        target_dim=target_dim,
+                    )
+                    self._persist()
+                    evidence.update(
+                        admitted=True, persisted=self.library_path is not None
+                    )
+                except ValueError as exc:
+                    evidence["admission_reason"] = str(exc)
+            elif record_to_library:
+                evidence["admission_reason"]="缺少额外的独立复核数据，未写入知识库。"
         return res
 
     def prove(self, target: Any, **kwargs: Any) -> dict[str, Any]:

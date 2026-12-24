@@ -1,5 +1,8 @@
 # 凛子 Rinko · Eddie Foresight
 
+[科研接口的独立验证、动力学候选选择与陌生世界实验](docs/SCIENCE_EVIDENCE.md) · [Chrome 复验](studies/science_browser.json)
+
+
 **A calm, local-first personal research workspace built around Rinko (凛子) and the Triad active-learning architecture.**
 
 **Foresight** 是研究项目，**Triad** 是计算架构，**凛子（Rinko）** 是整个个人智能工作空间的视觉与交互中心。她在有限观测预算下主动选择样本、构造表示、生成预测，并在连续任务中保留会话内学习状态。
