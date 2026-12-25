@@ -1,0 +1,619 @@
+{
+  "seed": 17056391,
+  "protocol": "aba2800d9d10734842d37f0327f2977376b5b6349862044fc90902b160b80478",
+  "cases": {
+    "scale": {
+      "checks": {
+        "values_unchanged": true,
+        "order_ok": true,
+        "observed_flag_ok": true,
+        "bounds_ok": true,
+        "fits_range_semantics": true,
+        "full_observation_semantics": true
+      },
+      "split": [
+        28,
+        8,
+        8
+      ],
+      "model_id": "ef1d915cd446aa67c639fc66",
+      "method": "log/log",
+      "fitted": [
+        0.34,
+        3.34
+      ],
+      "observed": [
+        0.34,
+        3.34
+      ],
+      "rows": [
+        {
+          "x": 3.69,
+          "y": 0.5049170966467444,
+          "original_y": 0.27881632720641225,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 0.83,
+          "y": 1.539274492892899,
+          "original_y": 1.5428766222409505,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 0.9254291149471716,
+          "original_y": 0.9210823828677818,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 2.86,
+          "y": 0.6107968307622424,
+          "original_y": 0.5981063171237244,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 0.9254291149471716,
+          "original_y": 0.9210823828677818,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 0.23,
+          "y": 4.015358768808389,
+          "original_y": 4.105782849248566,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 4.04,
+          "y": 0.4718642944257598,
+          "original_y": 0.03360931517335608,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 1.29,
+          "y": 1.1072193119275124,
+          "original_y": 1.1056221242108921,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        }
+      ],
+      "observed_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "fitted_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "primary_score": {
+        "status": "complete",
+        "rmse": [
+          0.002683165656611326
+        ],
+        "normalized": 0.004642903712725376
+      },
+      "secondary_score": {
+        "status": "complete",
+        "rmse": [
+          0.002683165656611326
+        ],
+        "normalized": 0.004642903712725376
+      }
+    },
+    "quadratic": {
+      "checks": {
+        "values_unchanged": true,
+        "order_ok": true,
+        "observed_flag_ok": true,
+        "bounds_ok": true,
+        "fits_range_semantics": true,
+        "full_observation_semantics": false
+      },
+      "split": [
+        28,
+        8,
+        8
+      ],
+      "model_id": "74186d740655ddaf0a6149c9",
+      "method": "original",
+      "fitted": [
+        0.34,
+        2.78186047
+      ],
+      "observed": [
+        0.34,
+        3.34
+      ],
+      "rows": [
+        {
+          "x": 3.69,
+          "y": 2.460205078125,
+          "original_y": 2.460205078125,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 0.83,
+          "y": 1.909423828125,
+          "original_y": 1.909423828125,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 1.7579345703125,
+          "original_y": 1.7579345703125,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 2.86,
+          "y": 1.94635009765625,
+          "original_y": 1.94635009765625,
+          "extrapolated": true,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 1.7579345703125,
+          "original_y": 1.7579345703125,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 0.23,
+          "y": 2.18792724609375,
+          "original_y": 2.18792724609375,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 4.04,
+          "y": 2.85711669921875,
+          "original_y": 2.85711669921875,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 1.29,
+          "y": 1.7950439453125,
+          "original_y": 1.7950439453125,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        }
+      ],
+      "observed_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "fitted_flags": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "primary_score": {
+        "status": "incomplete",
+        "completed": 0
+      },
+      "secondary_score": {
+        "status": "complete",
+        "rmse": [
+          0.09393782017687952
+        ],
+        "normalized": 0.7862644970718791
+      }
+    },
+    "saturation": {
+      "checks": {
+        "values_unchanged": true,
+        "order_ok": true,
+        "observed_flag_ok": true,
+        "bounds_ok": true,
+        "fits_range_semantics": true,
+        "full_observation_semantics": false
+      },
+      "split": [
+        28,
+        8,
+        8
+      ],
+      "model_id": "0e31fba92063deb5e829b2ff",
+      "method": "original",
+      "fitted": [
+        0.34,
+        2.78186047
+      ],
+      "observed": [
+        0.34,
+        3.34
+      ],
+      "rows": [
+        {
+          "x": 3.69,
+          "y": 3.65396571906512,
+          "original_y": 3.65396571906512,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 0.83,
+          "y": 2.367184697745947,
+          "original_y": 2.367184697745947,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 2.972265248237344,
+          "original_y": 2.972265248237344,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 2.86,
+          "y": 3.349575353552777,
+          "original_y": 3.349575353552777,
+          "extrapolated": true,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 1.64,
+          "y": 2.972265248237344,
+          "original_y": 2.972265248237344,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 0.23,
+          "y": 1.0620481620074118,
+          "original_y": 1.0620481620074118,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 4.04,
+          "y": 3.839429585559415,
+          "original_y": 3.839429585559415,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 1.29,
+          "y": 2.7762156882128557,
+          "original_y": 2.7762156882128557,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        }
+      ],
+      "observed_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "fitted_flags": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "primary_score": {
+        "status": "incomplete",
+        "completed": 0
+      },
+      "secondary_score": {
+        "status": "complete",
+        "rmse": [
+          0.13934733744057357
+        ],
+        "normalized": 0.2761768587906126
+      }
+    },
+    "crossing": {
+      "checks": {
+        "values_unchanged": true,
+        "order_ok": true,
+        "observed_flag_ok": true,
+        "bounds_ok": true,
+        "fits_range_semantics": true,
+        "full_observation_semantics": false
+      },
+      "split": [
+        28,
+        8,
+        8
+      ],
+      "model_id": "85b17922018fdeef81f7f098",
+      "method": "original",
+      "fitted": [
+        -1.66,
+        0.78186047
+      ],
+      "observed": [
+        -1.66,
+        1.34
+      ],
+      "rows": [
+        {
+          "x": 1.69,
+          "y": 1.0870286099796884,
+          "original_y": 1.0870286099796884,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": -1.17,
+          "y": -2.056965894422948,
+          "original_y": -2.056965894422948,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -0.36,
+          "y": -1.1665338844347888,
+          "original_y": -1.1665338844347888,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 0.86,
+          "y": 0.17461062443626596,
+          "original_y": 0.17461062443626596,
+          "extrapolated": true,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -0.36,
+          "y": -1.1665338844347888,
+          "original_y": -1.1665338844347888,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -1.77,
+          "y": -2.7165451610808438,
+          "original_y": -2.7165451610808438,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 2.04,
+          "y": 1.4717831821967942,
+          "original_y": 1.4717831821967942,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": -0.71,
+          "y": -1.5512884566518945,
+          "original_y": -1.5512884566518945,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        }
+      ],
+      "observed_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "fitted_flags": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "primary_score": {
+        "status": "incomplete",
+        "completed": 0
+      },
+      "secondary_score": {
+        "status": "complete",
+        "rmse": [
+          0.0012037617234166044
+        ],
+        "normalized": 0.001235858536883709
+      }
+    },
+    "uncorrelated": {
+      "checks": {
+        "values_unchanged": true,
+        "order_ok": true,
+        "observed_flag_ok": true,
+        "bounds_ok": true,
+        "fits_range_semantics": true,
+        "full_observation_semantics": false
+      },
+      "split": [
+        28,
+        8,
+        8
+      ],
+      "model_id": "25c22c069d4461419fb7e9b6",
+      "method": "original",
+      "fitted": [
+        -1.66,
+        0.78186047
+      ],
+      "observed": [
+        -1.66,
+        1.34
+      ],
+      "rows": [
+        {
+          "x": 1.69,
+          "y": 0.4123362972335212,
+          "original_y": 0.4123362972335212,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": -1.17,
+          "y": -0.25476069380921834,
+          "original_y": -0.25476069380921834,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -0.36,
+          "y": -0.06582762991249844,
+          "original_y": -0.06582762991249844,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": 0.86,
+          "y": 0.21873821941342547,
+          "original_y": 0.21873821941342547,
+          "extrapolated": true,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -0.36,
+          "y": -0.06582762991249844,
+          "original_y": -0.06582762991249844,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        },
+        {
+          "x": -1.77,
+          "y": -0.39471111151049243,
+          "original_y": -0.39471111151049243,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": 2.04,
+          "y": 0.4939740408925978,
+          "original_y": 0.4939740408925978,
+          "extrapolated": true,
+          "outside_observed": true,
+          "status": "ok"
+        },
+        {
+          "x": -0.71,
+          "y": -0.14746537357157496,
+          "original_y": -0.14746537357157496,
+          "extrapolated": false,
+          "outside_observed": false,
+          "status": "ok"
+        }
+      ],
+      "observed_flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "fitted_flags": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "primary_score": {
+        "status": "incomplete",
+        "completed": 0
+      },
+      "secondary_score": {
+        "status": "complete",
+        "rmse": [
+          0.8058052733387245
+        ],
+        "normalized": 0.7844541389803502
+      }
+    }
+  }
+}

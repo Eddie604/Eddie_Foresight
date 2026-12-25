@@ -327,6 +327,12 @@ def route_data(desk, message, history):
     from . import workflow, goal_model, projection
 
     previous = desk.notebook.previous(history)
+    from . import static_query
+    # Bind values to a frozen model before the generic numeric table lexer.
+    if previous and "investigation" not in previous[1]:
+        answer = static_query.follow(desk, previous, message)
+        if answer is not None:
+            return answer
     from .active_dialogue import route
     active = route(desk, previous, message)
     if active is not None:
@@ -491,6 +497,7 @@ def route_data(desk, message, history):
     state = workflow.capture(
         table, result, previous[1] if previous and not fresh else None
     )
+    static_query.attach(table,state,result)
     if "induction" in ev:
         state["joint"] = ev["induction"]
     parent = previous[2] if previous and not fresh else None

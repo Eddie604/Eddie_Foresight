@@ -1,5 +1,6 @@
 """Plan from the current goal and execute against the exact objects of a prior turn."""
 
+import re
 from .cost import timed
 from . import validation, stress, research_cycle
 import numpy as np
@@ -18,6 +19,7 @@ TASKS = {
     "experiment": "试算可区分候选的补测条件",
     "compare": "隔离历史末段做对照",
     "check": "逐项核对结果",
+    "horizon": "复核预测表示",
 }
 
 
@@ -97,6 +99,88 @@ def _field_report(c, detail):
     return out
 
 
+def _representation(intent, message, state):
+    """Resolve explicit model references before allowing a new competition."""
+    version = intent.get("version")
+    if version == "representation":
+        return "reuse"
+    if version or intent.get("autonomous"):
+        return "locked"
+    if re.search(
+        r"(?:沿用|复用|继续用|使用|调用).{0,12}(?:选中|选出|选定|上次的表示|刚才的表示)|reuse .{0,20}(?:winner|selected|representation)",
+        message,
+        re.I,
+    ):
+        return "reuse"
+    if re.search(r"比较|对比|选择|compare|select", message, re.I) and re.search(
+        r"表示|相位|滞后|候选|representation|periodic", message, re.I
+    ):
+        return "select"
+    if intent.get("operation", {}).get("version") or re.search(
+        r"原(?:始|有)?(?:的|离散)?(?:模型|公式|式|方程)|(?:上次|刚才|上述|已有|之前|这两|这几).{0,6}(?:公式|方程|离散式)|(?:末|最后)(?:两|2)行|(?:不|禁止|无需)(?:重新)?(?:拟合|选模|换模型)|original (?:model|equation)|last two (?:rows|points)|without refit",
+        message,
+        re.I,
+    ):
+        return "locked"
+    if (intent.get("interval") is not None or intent.get("intervals")) and state.get(
+        "pending"
+    ):
+        return "reuse" if "representation" in state["pending"] else "locked"
+    if intent.get("refit") or intent.get("rebuild"):
+        return "locked"
+    return "select"
+
+
+def _choose_forecast(intent, message, ev, state, t, x, intervals, lines, steps):
+    from . import horizon
+
+    mode = _representation(intent, message, state)
+    if mode == "locked":
+        return
+    original = ev["forecast"]
+    ev["original_forecast"] = original
+    if mode == "reuse":
+        saved = state.get("representation")
+        if not saved or fingerprint(saved["model"]) != saved["id"]:
+            raise ValueError(
+                "没有可复用的已选表示或保存版本不一致。请先按目标时距比较候选。"
+            )
+        forecast = horizon.replay(saved["model"], t, x, intervals)
+        report = dict(
+            selected=saved["selected"],
+            model=saved["model"],
+            reused=True,
+            summary="复用已冻结的预测表示，未重新选模。",
+        )
+    else:
+        report = timed("horizon", horizon.evaluate, t, x, state, intervals, original)
+        forecast = report.pop("forecast")
+        report.pop("original")
+    h = len(intervals) - 1
+    model_id = fingerprint(report["model"])
+    if not (
+        _verified(forecast, h, state["names"], model_id)
+        and np.allclose(
+            forecast["times"],
+            t[-1] + np.cumsum(intervals[1:]),
+            rtol=1e-10,
+            atol=1.0e-12,
+        )
+    ):
+        raise ValueError("候选未完整覆盖请求的时刻。")
+    state["representation"] = dict(
+        id=model_id, selected=report["selected"], model=report["model"]
+    )
+    ev["horizon"] = report
+    ev["forecast"] = forecast
+    if report["selected"] != "original":
+        state["pending"]["representation"] = forecast
+    ev["checks"]["horizon"] = True
+    lines.append(report["summary"])
+    lines.append(f"下表为选定表示的 {h} 步预测。原离散式的独立推演保存在证据中。")
+    steps.append("复用冻结的预测表示" if mode == "reuse" else "按预测时距复核候选表示")
+
+
 def execute(table, state, intent, message):
     tools = goal_model.schedule(intent)
     h = intent["horizon"]
@@ -156,6 +240,17 @@ def execute(table, state, intent, message):
         return _output(
             ev, ["已找到保存的公式。你希望从末端向前推算多少个采样间隔？"], [], table
         )
+    # Keep the direct discrete path for explicit formula replay. The
+    # representation competition consumes the completed baseline rollout.
+    if (
+        "forecast" in tools
+        and _representation(intent, message, state) != "locked"
+        and (
+            "alternative" not in tools
+            or re.search(r"表示|相位|滞后|候选|representation|periodic", message, re.I)
+        )
+    ):
+        tools.insert(tools.index("check"), "horizon")
     for name in tools:
         try:
             if name == "load":
@@ -204,7 +299,9 @@ def execute(table, state, intent, message):
                     len(row) == len(names) for row in f["rows"]
                 )
                 state["horizon"] = h
-                state["pending"] = {source_key: f}
+                state["pending"] = {
+                    "original" if source_key == "representation" else source_key: f
+                }
                 state.pop("experiment", None)
                 source = (
                     "连续模型" if revised else "修复离散式" if repaired else "原公式"
@@ -372,6 +469,13 @@ def execute(table, state, intent, message):
                     if checks[name]
                     else "未完整完成两组推演，不宣称改善。"
                 )
+            elif name == "horizon":
+                if "forecast" not in ev:
+                    raise ValueError("缺少原离散预测，无法进行时距比较。")
+                _choose_forecast(
+                    intent, message, ev, state, t, x, intervals, lines, steps
+                )
+                continue
             elif name == "check":
                 checks["coverage"] = all(checks.values()) and all(
                     checks.get(k, False) for k in tools if k != "check"
@@ -391,7 +495,11 @@ def execute(table, state, intent, message):
     if not all(checks.values()):
         lines.append("部分目标未通过核验，详情见过程与证据。")
     if ev.get("forecast"):
-        lines.append(_render(ev["forecast"]))
+        if "horizon" in errors and _representation(intent, message, state) == "reuse":
+            ev["original_forecast"] = ev.pop("forecast")
+            state.pop("pending", None)
+        else:
+            lines.append(_render(ev["forecast"]))
     return _output(ev, lines, steps, table)
 
 
@@ -489,6 +597,11 @@ def follow(desk, previous, message, intent):
             state = {**state["dynamics"], "trace": state["trace"]}
         else:
             return None
+    if _representation(intent, message, state) == "reuse" and intent.get("horizon"):
+        intent.update(version="representation", actions=["forecast"])
+        return commit(
+            desk, table, state, execute(table, state, intent, message), parent
+        )
     operation = intent["operation"]
     # The clause model resolves object references. Do not expand a pure reuse
     # or a retrospective check into an expensive model search.
@@ -525,7 +638,12 @@ def _paired_text(pair, scope):
 
 
 def validation_reply(validation, state, n):
-    labels = {"original": "原公式", "modified": "修正模型", "repaired": "修复离散式"}
+    labels = {
+        "representation": "所选预测表示",
+        "original": "原公式",
+        "modified": "修正模型",
+        "repaired": "修复离散式",
+    }
     lines = [
         f"新实测与上一轮的 {validation['n']} 个未来时刻对齐。按当时冻结的数值核对，均方根误差如下。"
     ]
