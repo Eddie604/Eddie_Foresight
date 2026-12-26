@@ -211,13 +211,16 @@ def equivalence(model, t, x):
 
 def prefer(rows):
     """Choose lower description cost only within a narrow prediction band."""
-    best = min(r["rmse"] for r in rows)
-    pool = [r for r in rows if r["rmse"] <= best + max(1.0e-10, 0.01 * best)]
-    return min(
-        pool,
-        key=lambda r: (
-            r["complexity"]["cost"],
+    from .kernel import decide, ticket
+
+    cards = [
+        ticket(
+            str(i),
+            [r["rmse"]],
             r["complexity"]["parameters"],
-            r["rmse"],
-        ),
-    )
+            "field",
+            work=r["complexity"]["cost"],
+        )
+        for i, r in enumerate(rows)
+    ]
+    return rows[int(decide(cards, band=0.01)["selected"])]

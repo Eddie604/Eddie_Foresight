@@ -327,13 +327,27 @@ def route_data(desk, message, history):
     from . import workflow, goal_model, projection
 
     previous = desk.notebook.previous(history)
-    from . import static_query
+    from . import static_query, kernel
+
     # Bind values to a frozen model before the generic numeric table lexer.
     if previous and "investigation" not in previous[1]:
+        if previous[1].get("research"):
+            try:
+                kernel.resolve(previous[1])
+            except (ValueError, KeyError):
+                return dict(
+                    kind="research",
+                    answer="当前会话的模型版本无法核实，停止复用。",
+                    evidence={"checks": {"version": False}},
+                    metrics={},
+                    steps=[],
+                )
+        kernel.setup(desk, previous[1])
         answer = static_query.follow(desk, previous, message)
         if answer is not None:
             return answer
     from .active_dialogue import route
+
     active = route(desk, previous, message)
     if active is not None:
         return active
@@ -456,6 +470,8 @@ def route_data(desk, message, history):
                 from .research_cycle import update
 
                 update(desk, state, validation)
+                if desk.adaptive:
+                    kernel.feedback(desk, state, validation, old)
                 base = copy.deepcopy(state)
                 ordered = table.data[:, [table.names.index(k) for k in old.names]]
                 joined = Observations(
@@ -497,7 +513,8 @@ def route_data(desk, message, history):
     state = workflow.capture(
         table, result, previous[1] if previous and not fresh else None
     )
-    static_query.attach(table,state,result)
+    kernel.setup(desk, state)
+    static_query.attach(table, state, result, desk)
     if "induction" in ev:
         state["joint"] = ev["induction"]
     parent = previous[2] if previous and not fresh else None

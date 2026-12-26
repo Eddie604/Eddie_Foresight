@@ -37,7 +37,12 @@ class Notebook:
             state["dataset"] = ref
         result["research_id"] = id_
         result["evidence"]["lineage"] = dict(
-            turn=id_, parent=parent, dataset=ref, model=state.get("model_id")
+            turn=id_,
+            parent=parent,
+            dataset=ref,
+            model=result["evidence"]
+            .get("research", {})
+            .get("active_id", state.get("model_id")),
         )
         alias = _alias(result["answer"])
         payload = json.dumps(

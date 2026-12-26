@@ -6,6 +6,7 @@ from . import validation, stress, research_cycle
 import numpy as np
 from . import goal_model, projection, shared_dynamics
 from .records import fingerprint
+from . import kernel
 
 FAILURES = (ValueError, ArithmeticError, np.linalg.LinAlgError)
 TASKS = {
@@ -145,7 +146,12 @@ def _choose_forecast(intent, message, ev, state, t, x, intervals, lines, steps):
             raise ValueError(
                 "没有可复用的已选表示或保存版本不一致。请先按目标时距比较候选。"
             )
-        forecast = horizon.replay(saved["model"], t, x, intervals)
+        program = (
+            kernel.resolve(state, saved["id"])
+            if state.get("research")
+            else saved["model"]
+        )
+        forecast = horizon.replay(program, t, x, intervals)
         report = dict(
             selected=saved["selected"],
             model=saved["model"],
@@ -177,6 +183,10 @@ def _choose_forecast(intent, message, ev, state, t, x, intervals, lines, steps):
         state["pending"]["representation"] = forecast
     ev["checks"]["horizon"] = True
     lines.append(report["summary"])
+    if report.get("experiment"):
+        lines.append(report["experiment"]["question"])
+    if report.get("rollback"):
+        lines.append("上次同版本在新观测上输给原式，已撤回本次自动复用。")
     lines.append(f"下表为选定表示的 {h} 步预测。原离散式的独立推演保存在证据中。")
     steps.append("复用冻结的预测表示" if mode == "reuse" else "按预测时距复核候选表示")
 
@@ -280,7 +290,7 @@ def execute(table, state, intent, message):
                     f,
                     h,
                     names,
-                    fingerprint(state["continuous"])
+                    kernel.identity(state["continuous"])
                     if revised
                     else fingerprint(state["repaired"])
                     if repaired
@@ -427,7 +437,7 @@ def execute(table, state, intent, message):
                 ev["alternative"] = alt
                 state["pending"]["modified"] = alt
                 checks[name] = _verified(
-                    alt, h, names, fingerprint(state["continuous"])
+                    alt, h, names, kernel.identity(state["continuous"])
                 )
                 lines.append(f"连续候选从同样的两行初值推演了 {len(alt['rows'])} 步。")
             elif name == "experiment":
@@ -535,13 +545,20 @@ def capture(table, result, previous=None):
 
 
 def commit(desk, table, state, result, parent=None):
+    ref = (
+        kernel.register(state, result, table)
+        if "programs" in state
+        else state.get("model_id")
+    )
     state["trace"] = (
         state.get("trace", [])
         + [
             dict(
                 parent=parent,
-                model_id=state["model_id"],
-                operations=result["evidence"].get("plan", ["fit"]),
+                model_id=ref,
+                operations=result["evidence"]
+                .get("research", {})
+                .get("plan", result["evidence"].get("plan", ["fit"])),
                 checks=result["evidence"].get("checks", {}),
             )
         ]
@@ -552,6 +569,7 @@ def commit(desk, table, state, result, parent=None):
 
 def follow(desk, previous, message, intent):
     table, state, parent = previous
+    kernel.setup(desk, state)
     if (
         state["temporal"]
         and (intent.get("trajectory") or intent.get("inspect_equations"))
@@ -587,6 +605,7 @@ def follow(desk, previous, message, intent):
                 last_validation=state["last_validation"],
             )
             state = candidate
+            kernel.setup(desk, state)
         else:
             old_id = None
             intent["rebuild"] = False
@@ -658,6 +677,10 @@ def validation_reply(validation, state, n):
             "本段实测归一化误差较低的是"
             + labels[validation["best"]]
             + "，下一轮可指定使用推荐模型。"
+        )
+    if validation.get("revision", {}).get("lost"):
+        lines.append(
+            "此版预测在新观测上输给原式。后续自动选模撤回此版本，仍可显式复查。"
         )
     credit = validation.get("operator_feedback")
     if credit:

@@ -2,7 +2,7 @@
 
 from time import perf_counter
 import numpy as np
-from . import projection
+from . import projection, kernel, residual_basis
 from .records import fingerprint
 
 FAILURES = (ValueError, ArithmeticError, np.linalg.LinAlgError)
@@ -119,7 +119,7 @@ def _integrate_relative(model, x, h):
     return x[-1] + np.cumsum(rows, axis=0)
 
 
-def _fit(kind, t, x, names, library):
+def _fit(kind, t, x, names, library, search=None, policy=None):
     if kind == "original":
         return dict(zip(names, projection.fit_discrete(t, x, names, library)))
     d = x.shape[1]
@@ -134,11 +134,22 @@ def _fit(kind, t, x, names, library):
         m.update(level=x.mean(0).tolist(), parameters=d)
     elif kind == "phase":
         m.update(_phase(t, x))
-    elif kind in ("lag", "linear_ar2", "relative"):
+    elif kind in ("lag", "linear_ar2", "relative", "residual"):
         m["dt"] = float(np.median(np.diff(t)))
         if not np.allclose(np.diff(t), m["dt"], rtol=1e-6, atol=0):
             raise ValueError("样本滞后要求等间隔")
-        if kind == "relative":
+        if kind == "residual":
+            delta = np.diff(x, axis=0)
+            design = np.column_stack((x[1:-1], delta[:-1]))
+            basis = kernel.construct(design, delta[1:], search, policy)
+            m.update(
+                basis_model=basis,
+                parameters=basis["parameters"],
+                expressions=residual_basis.render(
+                    basis, list(names) + ["Δ" + k for k in names]
+                ),
+            )
+        elif kind == "relative":
             m.update(_relative(x))
         elif kind == "lag":
             z = (x - x.mean(0)) / np.maximum(x.std(0), 1e-12)
@@ -186,6 +197,18 @@ def replay(model, t, x, intervals):
     elif kind == "relative":
         with np.errstate(over="raise", invalid="raise"):
             values = _integrate_relative(model, x, h)
+    elif kind == "residual":
+        a, b = x[-2:]
+        rows = []
+        for _ in times:
+            increment = residual_basis.predict(
+                model["basis_model"], np.r_[b, b - a][None, :]
+            )[0]
+            a, b = b, b + increment
+            if not np.isfinite(b).all() or abs(b).max() > 1e12:
+                raise ValueError("生成的更新式失稳")
+            rows.append(b.tolist())
+        values = np.array(rows)
     elif kind == "linear_ar2":
         a, b = x[-2:]
         rows = []
@@ -240,7 +263,28 @@ def evaluate(t, x, state, intervals, original=None):
         cuts = np.linspace(n // 2, n - width, 3, dtype=int).tolist()
         out.update(origins=cuts, validated_steps=width)
         finalists = {}
-        for kind in KINDS:
+        policy = state.get("policy", {})
+        adaptive = policy.get("adaptive", False)
+        search = None
+        history = policy.get("history", [])
+        for kind in KINDS + (("residual",) if adaptive else ()):
+            if kind == "residual":
+                # Only use the first training prefix for the compute gate.
+                # A later validation error must not decide an earlier fold.
+                first = x[: cuts[0]]
+                differences = np.diff(first, axis=0)
+                relative = float(
+                    np.linalg.norm(np.diff(differences, axis=0))
+                    / max(np.linalg.norm(differences), 1e-12)
+                )
+                search = kernel.plan(
+                    len(first) - 2, 2 * len(names), [relative], True, history
+                )
+                out["search"] = search
+                if not search["budget"] or h > 256:
+                    if h > 256:
+                        search.update(budget=0, reason="budget")
+                    continue
             tick = perf_counter()
             trial = out["trials"][kind] = dict(folds=[])
             errors = []
@@ -248,7 +292,13 @@ def evaluate(t, x, state, intervals, original=None):
                 with np.errstate(invalid="raise", over="raise", divide="raise"):
                     for cut in cuts:
                         model = _fit(
-                            kind, t[:cut], x[:cut], names, state.get("library", ())
+                            kind,
+                            t[:cut],
+                            x[:cut],
+                            names,
+                            state.get("library", ()),
+                            search,
+                            policy,
                         )
                         pred = replay(
                             model, t[:cut], x[:cut], np.diff(t[cut - 2 : cut + width])
@@ -267,7 +317,9 @@ def evaluate(t, x, state, intervals, original=None):
                         m, p = state["programs"], original
                         complexity = sum(len(item["terms"]) + 1 for item in m.values())
                     else:
-                        m = _fit(kind, t, x, names, state.get("library", ()))
+                        m = _fit(
+                            kind, t, x, names, state.get("library", ()), search, policy
+                        )
                         p = replay(m, t, x, intervals)
                         complexity = m["parameters"]
                     if p["status"] != "complete":
@@ -287,17 +339,75 @@ def evaluate(t, x, state, intervals, original=None):
             except FAILURES as exc:
                 trial.update(failure=str(exc))
             trial["cost_ms"] = round((perf_counter() - tick) * 1000, 3)
+            if kind in finalists:
+                trial["card"] = kernel.ticket(
+                    kind,
+                    errors,
+                    complexity,
+                    "等间隔" if "dt" in m else "观测时间单位",
+                    trial["cost_ms"],
+                    work=complexity + (m.get("lag", 0) * len(names)),
+                )
         if finalists:
             trials = out["trials"]
-            best = min(trials[k]["criterion"] for k in finalists)
-            near = [
-                k for k in finalists if trials[k]["criterion"] <= best * 1.02 + 1e-10
-            ]
-            choice = min(
-                near, key=lambda k: (trials[k]["parameters"], trials[k]["criterion"])
-            )
+            if adaptive:
+                tickets = [trials[k]["card"] for k in finalists]
+                pause = state.pop("skip_once", None)
+                for k, (model, _) in finalists.items():
+                    if (
+                        k == pause or fingerprint(model) == state.get("withdrawn")
+                    ) and k != "original":
+                        trials[k]["card"]["eligible"] = False
+                        out["rollback"] = dict(
+                            method=k, withdrawn=state.get("withdrawn")
+                        )
+                if not any(r["eligible"] for r in tickets):
+                    return out
+                decision = kernel.decide(tickets, "mean", history=history)
+                choice = decision["selected"]
+                decision["model_id"] = fingerprint(finalists[choice][0])
+                out["decision"] = decision
+                if len(finalists) > 1:
+                    winner = np.array(finalists[choice][1]["rows"])
+                    scale = np.maximum(x.std(axis=0), 1e-10)
+                    gap, k, i, j = max(
+                        (
+                            float(changes.max()),
+                            key,
+                            *map(
+                                int, np.unravel_index(changes.argmax(), changes.shape)
+                            ),
+                        )
+                        for key, (_, pred) in finalists.items()
+                        if key != choice
+                        for changes in [
+                            abs((winner - np.asarray(pred["rows"])) / scale)
+                        ]
+                    )
+                    if gap > 1e-8:
+                        when = finalists[choice][1]["times"][i]
+                        out["experiment"] = dict(
+                            time=when,
+                            channel=names[j],
+                            alternative=k,
+                            divergence=gap,
+                            step=i + 1,
+                            question=f"候选分歧最大的位置为 t={when:.8g} 的 {names[j]}，建议补测到这一时刻。",
+                        )
+            else:
+                best = min(trials[k]["criterion"] for k in finalists)
+                near = [
+                    k
+                    for k in finalists
+                    if trials[k]["criterion"] <= best * 1.02 + 1e-10
+                ]
+                choice = min(
+                    near,
+                    key=lambda k: (trials[k]["parameters"], trials[k]["criterion"]),
+                )
             m, p = finalists[choice]
             label = dict(
+                residual="由残差构造的增量模型",
                 relative="相对增量的低秩延迟坐标",
                 original="原离散式",
                 lag="重复末周期",
@@ -325,6 +435,14 @@ def evaluate(t, x, state, intervals, original=None):
                 summary += "周期外推假定波形延续，无法单凭波形确认物理机理。"
             if choice in ("mean", "persistence"):
                 summary += "未检出优于简单基线的可靠预测优势。"
+            if choice == "residual":
+                summary += (
+                    "下一步增量为 "
+                    + "，".join(
+                        f"Δ{key} = {v}" for key, v in zip(names, m["expressions"])
+                    )
+                    + "。"
+                )
             out.update(selected=choice, model=m, forecast=p, summary=summary)
     out["cost_ms"] = round((perf_counter() - start) * 1000, 3)
     return out

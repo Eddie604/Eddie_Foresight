@@ -5,6 +5,7 @@ from .cost import measured, timed
 from . import rollout, shared_dynamics
 from .discovery_table import compete
 from .records import fingerprint
+from .kernel import identity
 
 
 def coordinates(table, state):
@@ -59,7 +60,7 @@ def project(state, initial, intervals, t0, *, modified=False, repaired=False):
         columns=names,
         requested=len(intervals) - 1,
         source="continuous" if modified else "repaired" if repaired else "discrete",
-        model_id=fingerprint(model),
+        model_id=identity(model) if modified else fingerprint(model),
         origin=float(t0),
         initial=initial.tolist(),
         initial_dt=float(intervals[0]),
@@ -139,7 +140,7 @@ def compare(table, state, h):
         scores=scores,
         preferred=preferred,
         original_id=fingerprint(dict(zip(names, model))),
-        modified_id=fingerprint(derived),
+        modified_id=identity(derived),
         start_time=float(t[cut]),
         end_time=float(t[-1]),
         original_status=before["status"],

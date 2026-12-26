@@ -1,0 +1,141 @@
+{
+  "protocol": "0e58204b73b4ebfca3e56fb58ad5ee6370cfd898bbe7ba6f2db8d7a401c43b10",
+  "scope": "Warm minus cold normalized error. Replay uses a new persistent desk for each task.",
+  "results": {
+    "modulated": {
+      "cold": {
+        "rmse": [
+          0.24059790558596872,
+          0.1681515911301511
+        ],
+        "nrmse": 0.30241932599131616,
+        "penalized": 0.30241932599131616
+      },
+      "method": "residual",
+      "warm_method": "residual",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "shifted_inverse": {
+      "cold": {
+        "rmse": [
+          0.06614538554496499
+        ],
+        "nrmse": 0.2706091188828165,
+        "penalized": 0.2706091188828165
+      },
+      "method": "log/log",
+      "warm_method": "log/log",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "pulse": {
+      "cold": {
+        "rmse": [
+          0.026453116621271266,
+          0.0246465031612864
+        ],
+        "nrmse": 0.025468892808192565,
+        "penalized": 0.025468892808192565
+      },
+      "method": "lag",
+      "warm_method": "lag",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "stretched_decay": {
+      "cold": {
+        "rmse": [
+          0.0922356965432287
+        ],
+        "nrmse": 0.42037567157889716,
+        "penalized": 0.42037567157889716
+      },
+      "method": "original",
+      "warm_method": "original",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "relaxation": {
+      "cold": {
+        "rmse": [
+          0.02121120754017438,
+          0.02838917988494241
+        ],
+        "nrmse": 0.08156639905626327,
+        "penalized": 0.08156639905626327
+      },
+      "method": "linear_ar2",
+      "warm_method": "linear_ar2",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "log_bowl": {
+      "cold": {
+        "rmse": [
+          0.2670815888668644
+        ],
+        "nrmse": 0.4693859857334059,
+        "penalized": 0.4693859857334059
+      },
+      "method": "residual",
+      "warm_method": "residual",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "switch": {
+      "cold": {
+        "rmse": [
+          0.7948444186564293,
+          0.6806293502639724
+        ],
+        "nrmse": 1.0172875577500793,
+        "penalized": 1.0172875577500793
+      },
+      "method": "residual",
+      "warm_method": "residual",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "mixed_odd": {
+      "cold": {
+        "rmse": [
+          0.26581047528559415
+        ],
+        "nrmse": 0.601407159597114,
+        "penalized": 0.601407159597114
+      },
+      "method": "residual",
+      "warm_method": "residual",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "independent_time": {
+      "cold": {
+        "rmse": [
+          1.2794330627160482,
+          1.1071913229569483
+        ],
+        "nrmse": 0.867907262486728,
+        "penalized": 0.867907262486728
+      },
+      "method": "mean",
+      "warm_method": "mean",
+      "difference": 0.0,
+      "same_values": true
+    },
+    "independent_table": {
+      "cold": {
+        "rmse": [
+          1.1710271534365975
+        ],
+        "nrmse": 1.162991986491283,
+        "penalized": 1.162991986491283
+      },
+      "method": "log/linear",
+      "warm_method": "log/linear",
+      "difference": 0.0,
+      "same_values": true
+    }
+  }
+}

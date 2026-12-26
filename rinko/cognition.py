@@ -28,7 +28,8 @@ SIM = {
 
 
 class ResearchDesk:
-    def __init__(self, path=None, *, planner="off"):
+    def __init__(self, path=None, *, planner="off",adaptive=True):
+        self.adaptive=bool(adaptive)
         from .local_language import select
 
         self.planner = select(planner)

@@ -4,7 +4,7 @@ import re
 from time import perf_counter
 import numpy as np
 
-from . import rollout
+from . import rollout, kernel, residual_basis
 from .observations import NUM
 from .records import fingerprint
 
@@ -43,6 +43,12 @@ def _fit(x, y, u, v):
 
 
 def _eval(model, x):
+    if model["method"] == "residual":
+        return residual_basis.predict(
+            model["basis_model"], np.asarray(x).reshape(-1, 1)
+        )[:, 0].reshape(np.shape(x))
+    if model["method"] == "mean":
+        return np.full_like(np.asarray(x, float), model["level"])
     u, v = model["method"].split("/")
     value = model["slope"] * _COORD[u](np.asarray(x, float)) + model["bias"]
     out = np.exp(value) if v == "log" else value
@@ -64,11 +70,11 @@ def _formula(model, key):
         "sqrt": f"sqrt({key})",
         "reciprocal": f"(1/{key})",
     }[u]
-    raw = f"{model['slope']:.12g}*{var}{model['bias']:+.12g}"
+    raw = f"{model['slope']:.17g}*{var}{model['bias']:+.17g}"
     return f"exp({raw})" if v == "log" else raw
 
 
-def choose(x, y, old):
+def choose(x, y, old, policy=None):
     """Freeze the winner before reading the final test block. Report its
     holdout evidence separately from the deployment refit on all known rows."""
     n, mid, last = old["split"]
@@ -94,6 +100,8 @@ def choose(x, y, old):
                     row.update(validation=loss, drift=drift)
             except (ArithmeticError, ValueError):
                 row.update(rejected="坐标域或尺度不适用")
+    if policy and policy.get("adaptive"):
+        return _compete(x, y, old, policy, rows, n, end)
     # No bonus for retesting transformations on the outer block.
     # Penalize drift and the number of estimated coefficients (AIC scale).
     pool = [r for r in rows if "validation" in r]
@@ -132,7 +140,125 @@ def choose(x, y, old):
     )
 
 
-def attach(table, state, result):
+def _compete(x, y, old, policy, rows, n, end):
+    # Every finalist is frozen before the outer block. Never silently
+    # substitute coefficients refit on the same rows used as evidence.
+    scale = max(float(y[:n].std()), 1e-12)
+    control = _error(np.full(end - n, y[:n].mean()), y[n:end])
+    rows.append(dict(method="mean", parameters=1, validation=control))
+    search = kernel.plan(
+        n,
+        1,
+        [r["validation"] / scale for r in rows if "validation" in r],
+        True,
+        policy["history"],
+    )
+
+    def fit(count):
+        return kernel.construct(x[:count, None], y[:count, None], search, policy)
+
+    if search["budget"]:
+        start = perf_counter()
+        try:
+            trial = fit(n)
+            pred = residual_basis.predict(trial, x[n:end, None])[:, 0]
+            rows.append(
+                dict(
+                    method="residual",
+                    parameters=trial["parameters"],
+                    validation=_error(pred, y[n:end]),
+                    ms=1000 * (perf_counter() - start),
+                    generated=trial["generated"],
+                    stop=trial["stop"],
+                    prior=trial["prior_status"],
+                )
+            )
+        except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+            rows.append(dict(method="residual", rejected=str(exc)))
+    tickets = []
+    for r in rows:
+        if "validation" not in r:
+            continue
+        name = r["method"]
+        domain = _DOMAIN.get(name.split("/")[0], r.get("domain", "有限"))
+        card = kernel.ticket(
+            name,
+            [r["validation"] / scale],
+            r["parameters"],
+            domain,
+            r.get("ms", 0),
+            risk=r.get("drift", 0) / (n * scale),
+        )
+        r["card"] = card
+        tickets.append(card)
+    decision = kernel.decide(tickets, "mean", history=policy["history"])
+    name = decision["selected"]
+    winner = next(r for r in rows if r["method"] == name)
+    original = dict(
+        method="original",
+        parameters=rows[0]["parameters"],
+        rhs=old["rhs"],
+        domain=rows[0]["domain"],
+        validation=old["validation"],
+        holdout_rmse=old["rmse"],
+        supported=old["supported"],
+        fit_rows=end,
+    )
+    model = original
+    if name != "original":
+        key = old["program"]["inputs"][0]
+        try:
+            with np.errstate(invalid="raise", divide="raise", over="raise"):
+                if name == "residual":
+                    m = fit(end)
+                    dep = dict(
+                        method=name,
+                        basis_model=m,
+                        rhs=residual_basis.render(m, [key])[0],
+                        parameters=m["parameters"],
+                        domain="有限，受生成式数值域限制",
+                    )
+                elif name == "mean":
+                    dep = dict(
+                        method=name,
+                        level=float(y[:end].mean()),
+                        parameters=1,
+                        domain="有限",
+                        rhs=f"{y[:end].mean():.17g}",
+                    )
+                else:
+                    dep = _fit(x[:end], y[:end], *name.split("/"))
+                    dep["rhs"] = _formula(dep, key)
+                loss = _error(_eval(dep, x[end:]), y[end:])
+                model = dict(
+                    dep,
+                    validation=winner["validation"],
+                    fit_rows=end,
+                    holdout_rmse=loss,
+                    supported=bool(
+                        name != "mean"
+                        and loss < 0.95 * old["baseline_rmse"]
+                        and loss < 0.35 * max(y[:end].std(), 1e-12)
+                    ),
+                )
+        except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+            decision.update(selected="original", rollback=str(exc))
+    decision.update(
+        verdict="supported" if model["supported"] else "insufficient",
+        test_rows=len(y) - end,
+        rmse=model["holdout_rmse"],
+        control=old["baseline_rmse"],
+    )
+    return model, dict(
+        selection=rows,
+        split=list(old["split"]),
+        original_holdout=old["rmse"],
+        decision=decision,
+        search=search,
+    )
+
+
+def attach(table, state, result, desk=None):
     start = perf_counter()
     if state.get("temporal") or len(table.names) != 2 or len(state["programs"]) != 1:
         return
@@ -141,7 +267,7 @@ def attach(table, state, result):
     key = program["inputs"][0]
     x, y = table.data[:, [table.names.index(key), table.names.index(target)]].T
     old = result["evidence"]["models"][target]
-    model, audit = choose(x, y, old)
+    model, audit = choose(x, y, old, state.get("policy"))
     ref = fingerprint([table.names, table.data.tolist()])
     original = state["model_id"]
     span = x[: model["fit_rows"]]
@@ -160,6 +286,17 @@ def attach(table, state, result):
         original if model["method"] == "original" else fingerprint(model)
     )
     state.update(static_model=model, model_id=model["model_id"])
+    if "decision" in audit:
+        audit["decision"]["model_id"] = model["model_id"]
+        if desk and model["method"] != "mean":
+            kernel.remember(
+                desk,
+                state,
+                model["method"],
+                not model["supported"],
+                fingerprint([ref, model["method"]]),
+                model.get("basis_model", {}).get("recipe"),
+            )
     result["evidence"]["static_model"] = model
     result["evidence"]["static_selection"] = dict(
         audit, ms=1000 * (perf_counter() - start)
@@ -283,6 +420,17 @@ def _reply(state, values, original_only, refit):
                 else "区间内"
             )
         )
+    conflict = [
+        (abs(r["y"] - r["original_y"]), r["x"])
+        for r in rows
+        if r["y"] is not None and r["original_y"] is not None
+    ]
+    if conflict and max(conflict)[0] > 0:
+        gap, at = max(conflict)
+        q["experiment"] = dict(x=at, gap=gap, model_id=version)
+        lines.append(
+            f"在查询点中，两个版本在 {key}={at:.9g} 处分歧最大，建议实测 {target}，核对差值 {gap:.6g}。"
+        )
     count = sum(r["y"] is not None for r in rows)
     return dict(
         kind="projection",
@@ -304,6 +452,18 @@ def follow(desk, previous, message):
 
     table, state, parent = previous
     model = state["static_model"]
+    if (
+        model["method"] != "original"
+        and fingerprint({k: v for k, v in model.items() if k != "model_id"})
+        != model["model_id"]
+    ):
+        return dict(
+            kind="research",
+            answer="静态程序版本不一致，请重新拟合。",
+            steps=[],
+            metrics={},
+            evidence=dict(checks=dict(version=False)),
+        )
     try:
         values = points(message, model["input"], model["target"])
     except ValueError as exc:
@@ -328,7 +488,8 @@ def follow(desk, previous, message):
 
         fit = study(table, "静态预测 " + model["target"])
         state = workflow.capture(table, fit, state)
-        attach(table, state, fit)
+        kernel.setup(desk, state)
+        attach(table, state, fit, desk)
     reply = _reply(
         state,
         values,

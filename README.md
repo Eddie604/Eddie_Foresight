@@ -1,5 +1,7 @@
 # 凛子 Rinko · Eddie Foresight
 
+[共享研究状态、残差构造与三组消融](docs/RESEARCH_KERNEL.md) · [浏览器复验](studies/core_browser.json) · [跨任务记忆对照](studies/core_memory.json)
+
 [按预测时距选模与静态查询复验](docs/REPRESENTATION.md) · [40 步波形](studies/forecast_public.csv) · [11 点查询](studies/query_public.csv)
 
 [原坐标方程简化、混沌诊断与跨初态盲测](docs/FIELD_AUDIT.md) · [浏览器三轮实测](studies/equation_browser.json)
