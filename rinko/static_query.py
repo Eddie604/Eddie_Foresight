@@ -43,6 +43,12 @@ def _fit(x, y, u, v):
 
 
 def _eval(model, x):
+    if "graph" in model:
+        from .math_graph import evaluate
+
+        return evaluate(model["graph"], np.asarray(x, float).reshape(-1, 1))[
+            :, 0
+        ].reshape(np.shape(x))
     if model["method"] == "residual":
         return residual_basis.predict(
             model["basis_model"], np.asarray(x).reshape(-1, 1)
@@ -282,6 +288,19 @@ def attach(table, state, result, desk=None):
         original_supported=old["supported"],
         bounds=[float(span.min()), float(span.max())],
     )
+    from .math_options import enabled
+
+    if enabled("representation") and model["method"] != "original":
+        from . import math_graph
+
+        g = math_graph.response(model)
+        check = math_graph.verify(
+            g,
+            x[: model["fit_rows"], None],
+            _eval(model, x[: model["fit_rows"]])[:, None],
+        )
+        if check["passed"]:
+            model["graph"] = g
     model["model_id"] = (
         original if model["method"] == "original" else fingerprint(model)
     )

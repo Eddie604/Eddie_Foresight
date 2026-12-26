@@ -31,6 +31,8 @@ def _design(t, x, keys, order):
 
 def _dimension(key, j, units, order):
     op, seq = key
+    if not all(units):
+        return None
     dim = Counter([units[j]])
     dim[None] -= order
     if op == "product":
@@ -42,58 +44,16 @@ def _dimension(key, j, units, order):
 
 
 def _constrain(A, Y, w, keys, order, units, log):
-    """Test one joint proportionality structure, without rounding coefficients."""
-    active = [tuple(map(int, p)) for p in np.argwhere(w)]
-    if not 2 <= len(active) <= 48:
-        return None
-    blocks = []
-    for rows in (slice(None, 4 * len(A) // 5), slice(len(A) // 5, None)):
-        alt = np.zeros_like(w)
-        for j in range(w.shape[1]):
-            keep = w[:, j] != 0
-            if keep.any():
-                alt[keep, j] = _fit(A[rows][:, keep], Y[rows, j])
-        blocks.append(alt)
-    links = {}
-    for i, p in enumerate(active):
-        for q in active[:i]:
-            if q in links:
-                continue
-            ratio = min(
-                (s * r for r in (1, 2, 0.5, 3, 1 / 3) for s in (1, -1)),
-                key=lambda a: abs(w[p] - a * w[q]),
-            )
-            if abs(w[p] - ratio * w[q]) > 0.005 * abs(w[p]):
-                continue
-            reason = "候选"
-            if units and _dimension(keys[p[0]], p[1], units, order) != _dimension(
-                keys[q[0]], q[1], units, order
-            ):
-                reason = "量纲冲突"
-            elif any(
-                abs(v[k] - w[k]) > 0.02 * abs(w[k]) for v in blocks for k in (p, q)
-            ):
-                reason = "分块不稳"
-            log.append(
-                dict(dependent=list(p), base=list(q), ratio=ratio, status=reason)
-            )
-            if reason == "候选":
-                links[p] = (q, ratio)
-                break
-    if not links:
-        return None
-    roots = [p for p in active if p not in links]
-    matrix = np.zeros((Y.shape[1], len(A), len(roots)))
-    norms = np.maximum(np.linalg.norm(Y, axis=0), 1e-15)
-    for p in active:
-        q, r = links.get(p, (p, 1))
-        matrix[p[1], :, roots.index(q)] += A[:, p[0]] * r / norms[p[1]]
-    params = _fit(matrix.reshape(-1, len(roots)), (Y / norms).T.ravel())
-    result = np.zeros_like(w)
-    for p in active:
-        q, r = links.get(p, (p, 1))
-        result[p] = params[roots.index(q)] * r
-    return result, len(links)
+    """Keep equation-specific dimensional bookkeeping outside the shared solver."""
+    from .constraint_fit import propose
+
+    dimensions = None
+    if units:
+        dimensions = [
+            [_dimension(key, j, units, order) for j in range(w.shape[1])]
+            for key in keys
+        ]
+    return propose(A, Y, w, dimensions, log)
 
 
 def _materialize(base, keys, w):
@@ -221,6 +181,23 @@ def _review(model, anchor, t, x, cut, units, audit):
             log.append(dict(status=str(exc)))
         for weights, ties in variants:
             m = _materialize(anchor, keys, weights)
+            if ties:
+                # Map positions through zero-row elimination. No ratio is inferred from rendered numbers.
+                active = ca.signature(m)[0]
+
+                def position(pair):
+                    i, j = pair
+                    return [active.index(keys[i]), j]
+
+                m["relations"] = [
+                    dict(
+                        dependent=position(v["dependent"]),
+                        base=position(v["base"]),
+                        ratio=v["ratio"],
+                    )
+                    for v in log
+                    if v["status"] == "候选"
+                ]
             description = ca.describe(m, ties)
             scores = _scores(m, t, x, starts, scale)
             eq = ca.equivalence(m, t, x)
@@ -297,7 +274,8 @@ def _review(model, anchor, t, x, cut, units, audit):
 
 def review(model, anchor, t, x, cut, units=None):
     if units is not None and (
-        len(units) != x.shape[1] or not all(isinstance(u, str) and u for u in units)
+        len(units) != x.shape[1]
+        or not all(u is None or (isinstance(u, str) and u) for u in units)
     ):
         raise ValueError("需为每个变量给出量纲标识，1 表示无量纲。")
     start = perf_counter()

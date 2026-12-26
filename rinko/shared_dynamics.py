@@ -148,6 +148,10 @@ def _describe(model):
 def _compile(model):
     """Materialize the learned coordinate on every call, so edits change dynamics."""
     d = len(model["names"])
+    if model["kind"] == "constructed":
+        from .math_graph import evaluate
+
+        return lambda z: evaluate(model["math"]["graph"], z)[0] * model["time_unit"]
     coeff = np.asarray(model["object"]["coefficients"], float)
     loading = np.asarray(model["object"]["loadings"], float)
     rest = np.asarray(model["remainder"], float)
@@ -651,7 +655,7 @@ def _selection(t, x, names, cut, scale, incumbent, deployed, finalists):
     return audit, None
 
 
-def discover(t, x, names, *, hints=(), finalists=None, units=None):
+def discover(t, x, names, *, hints=(), finalists=None, units=None, policy=None):
     """Compare executable hypotheses on a chronological inner validation block."""
     t, x = np.asarray(t, float), np.asarray(x, float)
     names = list(names)
@@ -885,5 +889,8 @@ def discover(t, x, names, *, hints=(), finalists=None, units=None):
 
     start = perf_counter()
     final = compare_orders(model, anchor, t, x, cut, units, valid)
+    from .math_field import finish
+
+    final = finish(final, anchor, t, x, cut, policy, units)
     final["audit"]["milliseconds"] = 1000 * (perf_counter() - start)
     return final

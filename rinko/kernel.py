@@ -8,6 +8,8 @@ from .records import fingerprint
 
 def identity(model):
     """Name executable coefficients, not clocks, search traces or explanations."""
+    if model.get("kind") == "constructed":
+        return fingerprint([model["math"]["graph"], model["time_unit"]])
     if "basis" in model and "remainder" in model and "time_unit" in model:
         obj = model["object"]
         return fingerprint(
@@ -109,7 +111,29 @@ def setup(desk, state):
         if adaptive
         else []
     )
-    state["policy"] = dict(adaptive=adaptive, scope=scope, history=past)
+    from .math_options import enabled
+
+    imports = []
+    if adaptive and enabled("transfer") and enabled("representation"):
+        imports = [
+            r
+            for r in desk.bank.get("method_outcomes", [])
+            if r.get("recipe") and not r["lost"]
+        ][-6:]
+    labels = state["names"] if state["temporal"] else list(state["programs"])
+
+    def unit(k):
+        found = re.search(r"\[([^\[\]]{1,24})\]$", k)
+        return found[1] if found else None
+
+    units = list(map(unit, labels))
+    state["policy"] = dict(
+        adaptive=adaptive,
+        scope=scope,
+        history=past,
+        imports=imports,
+        units=units if any(units) else None,
+    )
     return state["policy"]
 
 
@@ -295,18 +319,20 @@ def register(state, result, table):
     else:
         info["next_action"] = "reuse"
     state["research"] = e["research"] = info
-    resolve(state, active)
+    from .math_audit import expose
+
+    expose(state, result, table, info, resolve(state, active))
     if e.get("forecast") or e.get("static_query"):
         e["model_id"] = active
     return active
 
 
 def construct(x, y, search, policy):
-    from .residual_basis import fit
+    from .math_transfer import construct as fit
 
     if not search["budget"]:
         raise ValueError("当前证据或预算不足")
-    return fit(x, y, budget=search["budget"], prior=prior(policy))
+    return fit(x, y, budget=search["budget"], prior=prior(policy), policy=policy)
 
 
 def resolve(state, ref=None):

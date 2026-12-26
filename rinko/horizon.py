@@ -114,6 +114,13 @@ def _integrate_relative(model, x, h):
     state = (np.diff(history, axis=0) / model["scale"]).ravel() @ basis.T
     rows = []
     for _ in range(h):
+        if "graph" in model:
+            from .math_graph import evaluate
+
+            output = evaluate(model["graph"], state)[0]
+            state = output[: model["rank"]]
+            rows.append(output[model["rank"] :])
+            continue
         state = state @ model["transition"]
         rows.append((state @ basis[:, -x.shape[1] :]) * model["scale"])
     return x[-1] + np.cumsum(rows, axis=0)
@@ -165,6 +172,18 @@ def _fit(kind, t, x, names, library, search=None, policy=None):
             design = np.column_stack((np.ones(len(x) - 2), x[1:-1], x[:-2]))
             weights = np.linalg.lstsq(design, x[2:], rcond=1e-9)[0]
             m.update(coefficients=weights.tolist(), parameters=int(weights.size))
+    from .math_options import enabled
+
+    if enabled("representation") and kind in (
+        "phase",
+        "residual",
+        "linear_ar2",
+        "relative",
+        "mean",
+    ):
+        from .math_graph import discrete
+
+        m["graph"] = discrete(m)
     return m
 
 
@@ -184,7 +203,11 @@ def replay(model, t, x, intervals):
         np.r_[np.diff(t), dt], model["dt"], rtol=1e-6, atol=0
     ):
         raise ValueError("此候选的训练和推演采样间隔不同")
-    if kind == "phase":
+    from .math_graph import evaluate
+
+    if kind == "phase" and "graph" in model:
+        values = evaluate(model["graph"], times[:, None])
+    elif kind == "phase":
         values = (
             _harmonics(times - model["t0"], model["frequency"], model["harmonics"])
             @ model["coefficients"]
@@ -201,9 +224,13 @@ def replay(model, t, x, intervals):
         a, b = x[-2:]
         rows = []
         for _ in times:
-            increment = residual_basis.predict(
-                model["basis_model"], np.r_[b, b - a][None, :]
-            )[0]
+            increment = (
+                evaluate(model["graph"], np.r_[b, b - a])[0]
+                if "graph" in model
+                else residual_basis.predict(
+                    model["basis_model"], np.r_[b, b - a][None, :]
+                )[0]
+            )
             a, b = b, b + increment
             if not np.isfinite(b).all() or abs(b).max() > 1e12:
                 raise ValueError("生成的更新式失稳")
@@ -213,7 +240,14 @@ def replay(model, t, x, intervals):
         a, b = x[-2:]
         rows = []
         for _ in times:
-            a, b = b, np.r_[1.0, b, a] @ model["coefficients"]
+            a, b = (
+                b,
+                (
+                    evaluate(model["graph"], np.r_[b, a])[0]
+                    if "graph" in model
+                    else np.r_[1.0, b, a] @ model["coefficients"]
+                ),
+            )
             if not np.isfinite(b).all() or abs(b).max() > 1e12:
                 raise ValueError("线性递推失稳")
             rows.append(b)

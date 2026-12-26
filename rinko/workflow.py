@@ -86,13 +86,15 @@ def _field_report(c, detail):
         out.append(
             f"{title}（原坐标和时间单位）共 {field['terms']} 项，{field['parameters']} 个自由参数，描述成本 {field['cost']}。"
         )
+        out.extend(f"{k} = {v}" for k, v in field.get("definitions", {}).items())
         out.extend(f"{k} = {v}" for k, v in field["equations"].items())
     if detail:
         out.append(
             f"审查耗时 {audit['milliseconds']:.2f} ms。描述成本按共享后运算量、项数和参数计分。"
         )
-        failed = sum(not r["eligible"] for r in audit["trials"])
-        out.append(f"共检验 {len(audit['trials'])} 个重拟合方案，{failed} 个未通过。")
+        trials = c.get("basis_model", {}).get("ablation", audit["trials"])
+        failed = sum(not r["eligible"] for r in trials)
+        out.append(f"共检验 {len(trials)} 个重拟合方案，{failed} 个未通过。")
         out.append(
             "执行器与原坐标向量场数值核对"
             + ("通过。" if audit["equivalence"]["passed"] else "失败，请保留原程序。")
@@ -396,6 +398,8 @@ def execute(table, state, intent, message):
                         x,
                         names,
                         hints=state["search_prior"].get("hints", []),
+                        policy=state.get("policy"),
+                        units=state.get("policy", {}).get("units"),
                     )
                 c = state["continuous"]
                 ev["continuous"] = c

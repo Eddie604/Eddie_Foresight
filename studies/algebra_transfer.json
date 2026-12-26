@@ -1,0 +1,1070 @@
+{
+  "source": {
+    "scope": "response:2",
+    "method": "residual",
+    "lost": false,
+    "token": "d11da15987558636bd0ba9e8",
+    "recipe": [
+      {
+        "dim": 1,
+        "expr": [
+          "cos",
+          [
+            "raw",
+            0
+          ]
+        ]
+      },
+      {
+        "dim": 1,
+        "expr": [
+          "cos",
+          [
+            "cos",
+            [
+              "raw",
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "dim": 1,
+        "expr": [
+          "cos",
+          [
+            "z",
+            0
+          ]
+        ]
+      },
+      {
+        "dim": 1,
+        "expr": [
+          "sin",
+          [
+            "cos",
+            [
+              "z",
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "dim": 1,
+        "expr": [
+          "square",
+          [
+            "raw",
+            0
+          ]
+        ]
+      },
+      {
+        "dim": 1,
+        "expr": [
+          "cos",
+          [
+            "sin",
+            [
+              "cos",
+              [
+                "z",
+                0
+              ]
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "source_ms": 1464.939299999969,
+  "bytes": 411,
+  "rows": [
+    {
+      "task": "nested",
+      "ablation": true,
+      "terms": 3,
+      "parameters": 3,
+      "pruning": [
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              0.0731130132788123
+            ],
+            [
+              0.06330642559193644
+            ]
+          ],
+          "challenger": [
+            [
+              0.07108653840737998
+            ],
+            [
+              0.06493687957821459
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 0,
+          "baseline": [
+            [
+              0.0731130132788123
+            ],
+            [
+              0.06330642559193644
+            ]
+          ],
+          "challenger": [
+            [
+              0.5068287232322031
+            ],
+            [
+              0.44037203379096174
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": false,
+      "budget": 1,
+      "kind": "residual",
+      "trace": {
+        "offered": 0,
+        "used": [],
+        "scope": "clock:1"
+      },
+      "rmse": 0.9447767831947007,
+      "ms": 10.796999995363876,
+      "status": "complete"
+    },
+    {
+      "task": "nested",
+      "ablation": true,
+      "terms": 3,
+      "parameters": 3,
+      "pruning": [
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              6.621946269851647e-16
+            ],
+            [
+              1.0423578211268525e-15
+            ]
+          ],
+          "challenger": [
+            [
+              7.678158677195304e-16
+            ],
+            [
+              1.5778831845513747e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 3,
+          "baseline": [
+            [
+              6.621946269851647e-16
+            ],
+            [
+              1.0423578211268525e-15
+            ]
+          ],
+          "challenger": [
+            [
+              0.5669811076987891
+            ],
+            [
+              0.5299935382301649
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": true,
+      "budget": 1,
+      "kind": "residual",
+      "trace": {
+        "offered": 8,
+        "used": [
+          {
+            "source": "response:2",
+            "token": "d11da15987558636bd0ba9e8",
+            "mapping": {
+              "0": 0
+            },
+            "recipe": {
+              "dim": 2,
+              "expr": [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "scope": "clock:1",
+        "also_discovered_locally": false,
+        "without_transfer": [
+          {
+            "dim": 2,
+            "expr": [
+              "cos",
+              [
+                "raw",
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "rmse": 1.4133903636620824e-12,
+      "ms": 16.155100005562417,
+      "status": "complete"
+    },
+    {
+      "task": "nested",
+      "ablation": true,
+      "terms": 3,
+      "parameters": 3,
+      "pruning": [
+        {
+          "removed": 3,
+          "baseline": [
+            [
+              3.1363716226873835e-15
+            ],
+            [
+              6.306581384852455e-15
+            ]
+          ],
+          "challenger": [
+            [
+              7.348342510093044e-16
+            ],
+            [
+              1.0116254203182275e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              3.1363716226873835e-15
+            ],
+            [
+              6.306581384852455e-15
+            ]
+          ],
+          "challenger": [
+            [
+              8.365259517170606e-16
+            ],
+            [
+              1.6376863622112361e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 4,
+          "baseline": [
+            [
+              3.1363716226873835e-15
+            ],
+            [
+              6.306581384852455e-15
+            ]
+          ],
+          "challenger": [
+            [
+              0.5669811076987891
+            ],
+            [
+              0.5299935382301649
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": false,
+      "budget": 6,
+      "kind": "residual",
+      "trace": {
+        "offered": 0,
+        "used": [],
+        "scope": "clock:1"
+      },
+      "rmse": 1.4133903636620824e-12,
+      "ms": 15.243199988617562,
+      "status": "complete"
+    },
+    {
+      "task": "nested",
+      "ablation": true,
+      "terms": 3,
+      "parameters": 3,
+      "pruning": [
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              6.621946269851647e-16
+            ],
+            [
+              1.0423578211268525e-15
+            ]
+          ],
+          "challenger": [
+            [
+              7.678158677195304e-16
+            ],
+            [
+              1.5778831845513747e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 3,
+          "baseline": [
+            [
+              6.621946269851647e-16
+            ],
+            [
+              1.0423578211268525e-15
+            ]
+          ],
+          "challenger": [
+            [
+              0.5669811076987891
+            ],
+            [
+              0.5299935382301649
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": true,
+      "budget": 6,
+      "kind": "residual",
+      "trace": {
+        "offered": 8,
+        "used": [
+          {
+            "source": "response:2",
+            "token": "d11da15987558636bd0ba9e8",
+            "mapping": {
+              "0": 0
+            },
+            "recipe": {
+              "dim": 2,
+              "expr": [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "scope": "clock:1",
+        "also_discovered_locally": true,
+        "without_transfer": [
+          {
+            "dim": 2,
+            "expr": [
+              "cos",
+              [
+                "raw",
+                0
+              ]
+            ]
+          },
+          {
+            "dim": 2,
+            "expr": [
+              "cos",
+              [
+                "cos",
+                [
+                  "raw",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "rmse": 1.4133903636620824e-12,
+      "ms": 21.416299990960397,
+      "status": "complete"
+    },
+    {
+      "task": "logistic",
+      "ablation": true,
+      "terms": 2,
+      "parameters": 2,
+      "pruning": [
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              6.349505534549822e-16
+            ],
+            [
+              1.5543642540069495e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 0,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              5.224938281618111e-16
+            ],
+            [
+              2.1446582800596374e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 1,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              0.8589141700691014
+            ],
+            [
+              0.8522296974995145
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": false,
+      "budget": 6,
+      "kind": "residual",
+      "trace": {
+        "offered": 0,
+        "used": [],
+        "scope": "clock:1"
+      },
+      "rmse": 4.1906208738566835e-15,
+      "ms": 10.331700003007427,
+      "status": "complete"
+    },
+    {
+      "task": "logistic",
+      "ablation": true,
+      "terms": 2,
+      "parameters": 2,
+      "pruning": [
+        {
+          "removed": 2,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              6.349505534549822e-16
+            ],
+            [
+              1.5543642540069495e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 0,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              5.224938281618111e-16
+            ],
+            [
+              2.1446582800596374e-15
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 1,
+          "baseline": [
+            [
+              1.5721396863877586e-15
+            ],
+            [
+              7.289544647120467e-16
+            ]
+          ],
+          "challenger": [
+            [
+              0.8589141700691014
+            ],
+            [
+              0.8522296974995145
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": true,
+      "budget": 6,
+      "kind": "residual",
+      "trace": {
+        "offered": 8,
+        "used": [],
+        "scope": "clock:1"
+      },
+      "rmse": 4.1906208738566835e-15,
+      "ms": 12.077399995177984,
+      "status": "complete"
+    },
+    {
+      "task": "field",
+      "ablation": true,
+      "terms": 4,
+      "parameters": 4,
+      "pruning": [],
+      "transfer": false,
+      "budget": null,
+      "kind": "separate",
+      "trace": null,
+      "rmse": 0.010176272845115505,
+      "ms": 1371.4611000032164,
+      "status": "complete"
+    },
+    {
+      "task": "field",
+      "ablation": true,
+      "terms": 5,
+      "parameters": 5,
+      "pruning": [
+        {
+          "removed": 1,
+          "baseline": [
+            [
+              3.801490565214492e-10
+            ],
+            [
+              3.370874701017335e-11
+            ]
+          ],
+          "challenger": [
+            [
+              1.2126922063438505e-11
+            ],
+            [
+              3.34822884496187e-11
+            ]
+          ],
+          "eligible": true
+        },
+        {
+          "removed": 3,
+          "baseline": [
+            [
+              3.801490565214492e-10
+            ],
+            [
+              3.370874701017335e-11
+            ]
+          ],
+          "challenger": [
+            [
+              1.7196700098758644e-10
+            ],
+            [
+              1.7581457204803395e-10
+            ]
+          ],
+          "eligible": false
+        }
+      ],
+      "transfer": true,
+      "budget": null,
+      "kind": "constructed",
+      "trace": {
+        "accepted": true,
+        "transfer": {
+          "offered": 6,
+          "used": [
+            {
+              "source": "response:2",
+              "token": "d11da15987558636bd0ba9e8",
+              "mapping": {
+                "0": 0
+              },
+              "recipe": {
+                "dim": 1,
+                "expr": [
+                  "cos",
+                  [
+                    "cos",
+                    [
+                      "raw",
+                      0
+                    ]
+                  ]
+                ]
+              }
+            }
+          ],
+          "scope": "field:1",
+          "also_discovered_locally": false,
+          "without_transfer": [
+            {
+              "dim": 1,
+              "expr": [
+                "sin",
+                [
+                  "z",
+                  0
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "square",
+                [
+                  "sin",
+                  [
+                    "z",
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "tanh",
+                [
+                  "z",
+                  0
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "mul",
+                [
+                  "z",
+                  0
+                ],
+                [
+                  "sin",
+                  [
+                    "z",
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "square",
+                [
+                  "sub",
+                  [
+                    "z",
+                    0
+                  ],
+                  [
+                    "mul",
+                    [
+                      "z",
+                      0
+                    ],
+                    [
+                      "sin",
+                      [
+                        "z",
+                        0
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "stop": "resolved",
+        "origins": [
+          112,
+          124,
+          136
+        ],
+        "baseline": [
+          0.0019409815573949614,
+          0.0014233628237567096,
+          0.0027201279188226435
+        ],
+        "challenger": [
+          1.9736652574336373e-08,
+          1.8931117115393588e-08,
+          7.4032252810864045e-09
+        ],
+        "recipe": [
+          {
+            "dim": 1,
+            "expr": [
+              "cos",
+              [
+                "cos",
+                [
+                  "raw",
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "sin",
+              [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "square",
+              [
+                "sub",
+                [
+                  "cos",
+                  [
+                    "cos",
+                    [
+                      "raw",
+                      0
+                    ]
+                  ]
+                ],
+                [
+                  "sin",
+                  [
+                    "cos",
+                    [
+                      "cos",
+                      [
+                        "raw",
+                        0
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "square",
+              [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "rmse": 2.707558777271556e-09,
+      "ms": 445.0753999990411,
+      "status": "complete"
+    },
+    {
+      "task": "field",
+      "ablation": false,
+      "terms": 6,
+      "parameters": 6,
+      "pruning": [],
+      "transfer": true,
+      "budget": null,
+      "kind": "constructed",
+      "trace": {
+        "accepted": true,
+        "transfer": {
+          "offered": 6,
+          "used": [
+            {
+              "source": "response:2",
+              "token": "d11da15987558636bd0ba9e8",
+              "mapping": {
+                "0": 0
+              },
+              "recipe": {
+                "dim": 1,
+                "expr": [
+                  "cos",
+                  [
+                    "cos",
+                    [
+                      "raw",
+                      0
+                    ]
+                  ]
+                ]
+              }
+            }
+          ],
+          "scope": "field:1",
+          "also_discovered_locally": false,
+          "without_transfer": [
+            {
+              "dim": 1,
+              "expr": [
+                "sin",
+                [
+                  "z",
+                  0
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "square",
+                [
+                  "sin",
+                  [
+                    "z",
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "tanh",
+                [
+                  "z",
+                  0
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "mul",
+                [
+                  "z",
+                  0
+                ],
+                [
+                  "sin",
+                  [
+                    "z",
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "dim": 1,
+              "expr": [
+                "square",
+                [
+                  "sub",
+                  [
+                    "z",
+                    0
+                  ],
+                  [
+                    "mul",
+                    [
+                      "z",
+                      0
+                    ],
+                    [
+                      "sin",
+                      [
+                        "z",
+                        0
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "stop": "resolved",
+        "origins": [
+          112,
+          124,
+          136
+        ],
+        "baseline": [
+          0.0019409815573949614,
+          0.0014233628237567096,
+          0.0027201279188226435
+        ],
+        "challenger": [
+          1.973777459441398e-08,
+          1.8931978614501168e-08,
+          7.4036964641962884e-09
+        ],
+        "recipe": [
+          {
+            "dim": 1,
+            "expr": [
+              "cos",
+              [
+                "cos",
+                [
+                  "raw",
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "sin",
+              [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "square",
+              [
+                "sub",
+                [
+                  "cos",
+                  [
+                    "cos",
+                    [
+                      "raw",
+                      0
+                    ]
+                  ]
+                ],
+                [
+                  "sin",
+                  [
+                    "cos",
+                    [
+                      "cos",
+                      [
+                        "raw",
+                        0
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "dim": 1,
+            "expr": [
+              "square",
+              [
+                "cos",
+                [
+                  "cos",
+                  [
+                    "raw",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "rmse": 2.707218012921319e-09,
+      "ms": 422.16020000341814,
+      "status": "complete"
+    }
+  ]
+}
