@@ -1,0 +1,2210 @@
+{
+ "probe": {
+  "archive": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_evolution": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "902341",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "902341",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.1428571428571428
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       8,
+       1
+      ],
+      "base": [
+       6,
+       1
+      ],
+      "ratio": 2.25
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "178063",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 1,
+    "unresolved": 2
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "902341",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "902341",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.1428571428571428
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       8,
+       1
+      ],
+      "base": [
+       6,
+       1
+      ],
+      "ratio": 2.25
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "178063",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 1,
+    "unresolved": 2
+   }
+  }
+ },
+ "repeat": {
+  "archive": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_evolution": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "902341",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "902341",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.1428571428571428
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       8,
+       1
+      ],
+      "base": [
+       6,
+       1
+      ],
+      "ratio": 2.25
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "178063",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 1,
+    "unresolved": 2
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "902341",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "902341",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "243991",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.1428571428571428
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       8,
+       1
+      ],
+      "base": [
+       6,
+       1
+      ],
+      "ratio": 2.25
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "178063",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "178063",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 1,
+    "unresolved": 2
+   }
+  }
+ },
+ "fresh": {
+  "archive": {
+   "entries": [
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       2,
+       0
+      ],
+      "ratio": 3.0
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -2.0
+     },
+     "status": "unresolved"
+    }
+   ],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 2
+   }
+  },
+  "no_evolution": {
+   "entries": [
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       2,
+       0
+      ],
+      "ratio": 3.0
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -2.0
+     },
+     "status": "unresolved"
+    }
+   ],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 2
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "614213",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "614213",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       0
+      ],
+      "base": [
+       1,
+       1
+      ],
+      "ratio": -0.375
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       1
+      ],
+      "ratio": -1.125
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       3,
+       0
+      ],
+      "ratio": 0.8888888888888888
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -1.6
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       4,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": 1.75
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       6,
+       0
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -0.625
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 6
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "614213",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "614213",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       0
+      ],
+      "base": [
+       1,
+       1
+      ],
+      "ratio": -0.375
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       1
+      ],
+      "ratio": -1.125
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       1
+      ],
+      "base": [
+       3,
+       0
+      ],
+      "ratio": 0.8888888888888888
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "651211",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -1.6
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       4,
+       1
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": 1.75
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       6,
+       0
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -0.625
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 6
+   }
+  }
+ },
+ "review": {
+  "archive": {
+   "entries": [
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       2,
+       0
+      ],
+      "ratio": 3.0
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -2.0
+     },
+     "status": "unresolved"
+    }
+   ],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 2
+   }
+  },
+  "no_evolution": {
+   "entries": [
+    {
+     "seed": "651211",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       2,
+       0
+      ],
+      "ratio": 3.0
+     },
+     "status": "unresolved"
+    },
+    {
+     "seed": "418059",
+     "case": "dense",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       0,
+       1
+      ],
+      "ratio": -2.0
+     },
+     "status": "unresolved"
+    }
+   ],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 2
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "614213",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "614213",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "614213",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "614213",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "651211",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "418059",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  }
+ },
+ "final": {
+  "archive": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_evolution": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "800393",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "800393",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "325033",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       4,
+       0
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 0.8333333333333334
+     },
+     "status": "false"
+    },
+    {
+     "seed": "325033",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4285714285714286
+     },
+     "status": "false"
+    },
+    {
+     "seed": "920371",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 3,
+    "unresolved": 0
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "800393",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "800393",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "false"
+    },
+    {
+     "seed": "325033",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       4,
+       0
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 0.8333333333333334
+     },
+     "status": "false"
+    },
+    {
+     "seed": "325033",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "decoy",
+     "claim": {
+      "dependent": [
+       2,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4285714285714286
+     },
+     "status": "false"
+    },
+    {
+     "seed": "920371",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 3,
+    "unresolved": 0
+   }
+  }
+ },
+ "precision": {
+  "archive": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_evolution": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "800393",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "800393",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "800393",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "800393",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "325033",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "920371",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  }
+ },
+ "confirm": {
+  "archive": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_evolution": {
+   "entries": [],
+   "totals": {
+    "true": 0,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "no_history": {
+   "entries": [
+    {
+     "seed": "120737",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "120737",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "550007",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "550007",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "987323",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "987323",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  },
+  "default": {
+   "entries": [
+    {
+     "seed": "120737",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.4
+     },
+     "status": "true"
+    },
+    {
+     "seed": "120737",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "550007",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": -1.25
+     },
+     "status": "true"
+    },
+    {
+     "seed": "550007",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    },
+    {
+     "seed": "987323",
+     "case": "noninteger",
+     "claim": {
+      "dependent": [
+       1,
+       1
+      ],
+      "base": [
+       1,
+       0
+      ],
+      "ratio": 1.3333333333333333
+     },
+     "status": "true"
+    },
+    {
+     "seed": "987323",
+     "case": "new_composition",
+     "claim": {
+      "dependent": [
+       3,
+       0
+      ],
+      "base": [
+       2,
+       1
+      ],
+      "ratio": -1.6666666666666667
+     },
+     "status": "true"
+    }
+   ],
+   "totals": {
+    "true": 6,
+    "false": 0,
+    "unresolved": 0
+   }
+  }
+ }
+}

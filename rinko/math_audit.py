@@ -130,6 +130,9 @@ def expose(state, result, table, info, model):
         if not item:
             return
         item = dict(item, model_id=active)
+        basis = model.get("basis_model", {})
+        if basis.get("evolution"):
+            item["evolution"] = basis["evolution"]
         info["math"] = item
         if not item["verification"]["passed"]:
             raise ValueError("表示核对超出容差")
@@ -145,6 +148,18 @@ def expose(state, result, table, info, model):
         ]
         for section in ("definitions", "equations"):
             lines.extend(f"{k} = {v}" for k, v in item[section].items())
+        steps = item.get("evolution", {}).get("stages", [])
+        labels = {
+            "identity": "代数恒等变换",
+            "approximation": "经内部验证的近似压缩",
+            "hypothesis": "重新拟合的迁移假设",
+        }
+        if steps:
+            lines.append(
+                "变换依据为"
+                + "、".join(dict.fromkeys(labels[s["change"]] for s in steps))
+                + "。"
+            )
         text = "\n".join(lines)
         if len(text) <= 9000:
             result["answer"] += "\n" + text

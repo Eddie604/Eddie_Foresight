@@ -6,6 +6,7 @@ from contextvars import ContextVar
 _flags = ContextVar(
     "math_switches",
     default={
+        "evolution": True,
         "ablation": True,
         "representation": True,
         "constraints": True,

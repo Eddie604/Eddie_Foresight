@@ -31,6 +31,12 @@ def _compile(m):
         inputs, lhs, [_feature(k) for k in keys], w, links=m.get("relations", [])
     )
     info = graph.describe(g)
+    if m["order"] == 1:
+        from .representation_change import field_contract
+
+        contract = field_contract(keys, w)
+        if contract:
+            info["contract"] = contract
     info.update(features=[canonical.label(key, names) or "1" for key in keys])
     return g, info
 
@@ -117,7 +123,11 @@ def portable(model, anchor, t, x, cut, policy, units):
         report.update(
             origins=origins, baseline=old, challenger=new, recipe=candidate["recipe"]
         )
-        if not new or (old and not all(a < b for a, b in zip(new, old))):
+        from .representation_change import compare
+
+        if old and new:
+            report["contrast"] = compare(old, new, change="hypothesis")
+        if not new or (old and not report["contrast"]["eligible"]):
             return model
         report = dict(report, accepted=True)
         alt["summary"] = (

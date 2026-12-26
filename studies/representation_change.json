@@ -1,0 +1,265 @@
+{
+  "chart": {
+    "max_abs": 8.881784197001252e-16,
+    "ms": 1873.652199996286,
+    "restored": true,
+    "before": [
+      {
+        "dependent": [
+          1,
+          1
+        ],
+        "base": [
+          1,
+          0
+        ],
+        "ratio": -1.0
+      },
+      {
+        "dependent": [
+          2,
+          0
+        ],
+        "base": [
+          0,
+          1
+        ],
+        "ratio": -1.0
+      },
+      {
+        "dependent": [
+          2,
+          1
+        ],
+        "base": [
+          0,
+          0
+        ],
+        "ratio": 1.0
+      }
+    ],
+    "after": [
+      {
+        "dependent": [
+          1,
+          0
+        ],
+        "base": [
+          1,
+          1
+        ],
+        "ratio": -0.0003703703703703704
+      },
+      {
+        "dependent": [
+          2,
+          1
+        ],
+        "base": [
+          0,
+          0
+        ],
+        "ratio": -7290000.0
+      },
+      {
+        "dependent": [
+          2,
+          0
+        ],
+        "base": [
+          0,
+          1
+        ],
+        "ratio": 1.0
+      }
+    ],
+    "proof": {
+      "passed": true,
+      "scaled_error": 5.551115123125783e-17,
+      "max_abs": 5.551115123125783e-17,
+      "rows": 6
+    }
+  },
+  "rules": {
+    "empty": {
+      "rmse": 0.11562864642186417,
+      "ms": 40.12669999792706,
+      "trace": {
+        "offered": 0,
+        "used": [],
+        "scope": "field:5"
+      },
+      "contract": {
+        "stages": [
+          {
+            "change": "identity",
+            "operation": "affine_quadratic",
+            "evidence": "expansion",
+            "inverse": "normalized",
+            "domain": "非零标准差，实数多项式恒等式"
+          },
+          {
+            "change": "approximation",
+            "operation": "restrict_support",
+            "evidence": "ablation",
+            "inverse": "untrimmed"
+          }
+        ],
+        "parameters": 3,
+        "observable": "任务适配器的输出列",
+        "verified": true,
+        "counterexamples": 13
+      }
+    },
+    "prior": {
+      "rmse": 2.6706291865144427e-16,
+      "ms": 48.09529999329243,
+      "trace": {
+        "offered": 8,
+        "used": [
+          {
+            "source": "induced",
+            "token": "fixture2",
+            "mapping": {
+              "0": 4
+            },
+            "recipe": {
+              "dim": 5,
+              "expr": [
+                "sin",
+                [
+                  "cos",
+                  [
+                    "square",
+                    [
+                      "raw",
+                      4
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "prefix_gain": 62.187753921889986,
+            "rule": {
+              "context": [
+                "sin",
+                [
+                  "cos",
+                  [
+                    "hole"
+                  ]
+                ]
+              ],
+              "sources": [
+                "fixture0",
+                "fixture1"
+              ],
+              "failed": [],
+              "operand": "fixture2"
+            }
+          }
+        ],
+        "scope": "field:5",
+        "also_discovered_locally": false,
+        "without_transfer": [
+          {
+            "dim": 5,
+            "expr": [
+              "square",
+              [
+                "z",
+                4
+              ]
+            ]
+          }
+        ],
+        "contest": {
+          "change": "approximation",
+          "eligible": true,
+          "counterexample": null,
+          "factor": 1.01,
+          "floor": 1e-11,
+          "local": [
+            [
+              0.20315794096735879
+            ],
+            [
+              0.1987652739334968
+            ]
+          ],
+          "imported": [
+            [
+              1.1420792296131073e-15
+            ],
+            [
+              5.8043521450222975e-16
+            ]
+          ]
+        }
+      },
+      "contract": {
+        "stages": [
+          {
+            "change": "hypothesis",
+            "operation": "instantiate",
+            "evidence": "transfer",
+            "domain": "目标训练前缀，外部验证另计"
+          },
+          {
+            "change": "approximation",
+            "operation": "restrict_support",
+            "evidence": "ablation",
+            "inverse": "untrimmed"
+          }
+        ],
+        "parameters": 2,
+        "observable": "任务适配器的输出列",
+        "verified": true,
+        "counterexamples": 8
+      }
+    },
+    "counterexamples": {
+      "rmse": 0.11562864642186417,
+      "ms": 46.66799999540672,
+      "trace": {
+        "offered": 5,
+        "used": [],
+        "scope": "field:5",
+        "also_discovered_locally": true,
+        "without_transfer": [
+          {
+            "dim": 5,
+            "expr": [
+              "square",
+              [
+                "z",
+                4
+              ]
+            ]
+          }
+        ]
+      },
+      "contract": {
+        "stages": [
+          {
+            "change": "identity",
+            "operation": "affine_quadratic",
+            "evidence": "expansion",
+            "inverse": "normalized",
+            "domain": "非零标准差，实数多项式恒等式"
+          },
+          {
+            "change": "approximation",
+            "operation": "restrict_support",
+            "evidence": "ablation",
+            "inverse": "untrimmed"
+          }
+        ],
+        "parameters": 3,
+        "observable": "任务适配器的输出列",
+        "verified": true,
+        "counterexamples": 13
+      }
+    }
+  }
+}

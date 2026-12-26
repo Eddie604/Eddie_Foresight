@@ -16,8 +16,34 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[1]
 OLD = "75f61fd681d76db256b958ab82fa94ca88971cf0"
 SEED = 549084
-ARMS = ("archive", "no_constraints", "no_representation", "default")
+FROZEN = "2bab38361f2d2da6b156f3f0637e4a645684c9d2"
+ARMS = (
+    "archive",
+    "frozen",
+    "no_constraints",
+    "no_representation",
+    "no_evolution",
+    "default",
+)
+SCALES = {"different_scale": (0.01, 27.0)}
+CORRECTED = HERE.with_name("algebra_corrected.json")
 RATIOS = (1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 3.0, -3.0, 1 / 3, -1 / 3)
+
+
+def observed_coefficients(physical, scales):
+    """If z_j=s_j*x_j, the coefficient on z^alpha in dz_j/dt is
+    c_(alpha,j)*s_j / prod_i(s_i**alpha_i). Time is unchanged.
+    """
+    scale = np.asarray(scales, float)
+    if scale.ndim != 1 or not np.isfinite(scale).all() or np.any(scale <= 0):
+        raise ValueError("Invalid observation scale")
+    observed = {}
+    for term, values in physical.items():
+        weights = np.asarray(values, float)
+        if weights.shape != scale.shape:
+            raise ValueError("Output coefficient shape mismatch")
+        observed[term] = weights * scale / np.prod(scale[list(term)])
+    return observed
 
 
 def worlds():
@@ -50,7 +76,7 @@ def worlds():
     dense[(1,)] = [-1.16, -0.089]
     for tag, coef, units, scales, noise in [
         ("shared", coupled, ["m", "m"], [1.0, 1.0], 0),
-        ("different_scale", coupled, ["m", "m"], [0.01, 27.0], 0),
+        ("different_scale", coupled, ["m", "m"], SCALES["different_scale"], 0),
         ("almost", close, ["m", "m"], [1.0, 1.0], 0),
         ("almost_noisy", close, ["m", "m"], [1.0, 1.0], 0.002),
         ("dimension_mismatch", coupled, ["m", "kg"], [1.0, 1.0], 0),
@@ -96,7 +122,7 @@ def worlds():
             future=train[-2:].tolist(), fresh=z[:2].tolist(), steps=[dt] * (h + 1)
         )
         truth = dict(future=y[n:], fresh=z[2:])
-        yield tag, public, pairs, truth, coef
+        yield tag, public, pairs, truth, observed_coefficients(coef, sc)
 
 
 def emit(msg):
@@ -128,18 +154,16 @@ def worker(root, arm):
                 chosen = a.get("selected")
                 row = a["trials"][chosen] if isinstance(chosen, int) else {}
                 math = m.get("math") or {}
-                features = (
-                    math.get("features") or row.get("features") or a.get("features")
-                )
-                links = math.get("bindings") or (
-                    row.get("constraints", []) if row.get("ties") else []
-                )
+                # Never mix compact feature indices with the larger trial library.
+                # An explicitly empty active list overrides any proposal log.
+                features, links, source = extract_links(math, a, row)
                 result = dict(
                     order=m.get("order"),
                     kind=m.get("kind"),
                     after=after,
                     features=features,
                     bindings=links,
+                    binding_source=source,
                     selected=chosen,
                     fit_s=perf_counter() - start,
                     cpu_s=process_time() - cpu,
@@ -208,6 +232,46 @@ def dimension(k, j, units):
     return {u: c for u, c in counts.items() if c}
 
 
+def extract_links(math, audit, trial):
+    if "bindings" in math:
+        return math.get("features", []), math["bindings"], "math"
+    if trial.get("ties") and trial.get("eligible", True):
+        return (
+            trial.get("features") or audit.get("features"),
+            trial.get("constraints", []),
+            "trial",
+        )
+    return [], [], "none"
+
+
+def bound_pair(row, link, names):
+    def lookup(pair):
+        i, j = pair
+        if type(i) is not int or type(j) is not int or i < 0 or not 0 <= j < len(names):
+            raise ValueError("out of range")
+        return power(row["features"][i], names), j
+
+    p, q = lookup(link["dependent"]), lookup(link["base"])
+    desc = row["after"]
+    fitted = {}
+    for f, w in zip(desc["features"], desc["coefficients"], strict=True):
+        try:
+            key = power(f, names)
+        except ValueError:
+            continue
+        for j, c in enumerate(w):
+            fitted[key, j] = fitted.get((key, j), 0.0) + c
+    ratio = float(link["ratio"])
+    if (
+        p == q
+        or not fitted[p]
+        or not fitted[q]
+        or not np.isclose(fitted[p], fitted[q] * ratio, rtol=1e-8, atol=0)
+    ):
+        raise ValueError("binding does not describe deployed coefficients")
+    return p, q, ratio
+
+
 def relations(row, train, coef):
     names, units = train["names"], train["units"]
     active = {
@@ -222,36 +286,44 @@ def relations(row, train, coef):
             abs(active[p] / active[q] - r) < 1e-9 for r in RATIOS
         ):
             pairs.add(frozenset([p, q]))
-    report = dict(true_numeric_pairs=len(pairs), correct=0, wrong=0, incomparable=0)
-    if row.get("order") != 1:
-        report["incomparable"] = len(row.get("bindings", []))
-        return report
+    report = dict(
+        true_numeric_pairs=len(pairs), correct=0, wrong=0, incomparable=0, filtered=0
+    )
     hits = set()
-    for binding in row.get("bindings", []):
-        if binding.get("status") in ("量纲冲突", "分块不稳"):
+    extras = set()
+    seen = set()
+    for link in row.get("bindings", []):
+        if (
+            link.get("status")
+            not in (None, "候选", "accepted", "active", "adopted", "applied")
+            or link.get("accepted") is False
+        ):
+            report["filtered"] += 1
             continue
         try:
-
-            def key(pair):
-                k, j = pair
-                return power(row["features"][k], names), j
-
-            p, q = key(binding["dependent"]), key(binding["base"])
-            ratio = binding["ratio"]
-            if (
-                p != q
-                and p in active
-                and q in active
-                and dimension(*p, units) == dimension(*q, units)
-                and abs(active[p] / active[q] - ratio) < 1e-9
-            ):
-                report["correct"] += 1
-                hits.add(frozenset([p, q]))
-            else:
-                report["wrong"] += 1
+            if row.get("order") != 1:
+                raise ValueError("order")
+            p, q, ratio = bound_pair(row, link, names)
         except (ValueError, IndexError, KeyError, TypeError, AttributeError):
             report["incomparable"] += 1
+            continue
+        pair = frozenset((p, q))
+        if pair in seen:
+            report["filtered"] += 1
+            continue
+        seen.add(pair)
+        if (
+            p in active
+            and q in active
+            and dimension(*p, units) == dimension(*q, units)
+            and abs(active[p] / active[q] - ratio) < 1e-9
+        ):
+            report["correct"] += 1
+            (hits if pair in pairs else extras).add(pair)
+        else:
+            report["wrong"] += 1
     report["direct_hits"] = len(hits)
+    report["outside_hits"] = len(extras)
     return report
 
 
@@ -293,64 +365,64 @@ def score(row, train, targets, coef):
     return stats
 
 
-def main():
-    if sys.argv[1:2] == ["--worker"]:
-        worker(*sys.argv[2:])
-        return
-    tests = list(worlds())
-    report = dict(
-        seed=SEED,
-        archive=OLD,
-        protocol=sha256(HERE.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
-        scope="Per-channel train-SD NRMSE for original and unseen initial state. Structure: first-order product supports above 1e-5 in observed units, parameters within 10%. Numeric direct bindings require exact ratio in true units and compatible dimensions. No causal inference. Other representations are incomparable. One run per arm, startup separate. Repeated units/noise variants are not independent.",
-        cases={
-            tag: dict(
-                names=train["names"],
-                units=train["units"],
-                coef=[[list(k), v] for k, v in c.items()],
-                train_sha256=sha256(json.dumps(train).encode()).hexdigest(),
-                truth=targets,
+def summarize(scores):
+    return dict(
+        structure=sum(s["structure"] == "exact" for s in scores),
+        parameters=sum(s["parameters"] is True for s in scores),
+        **{
+            k: sum(s["relations"].get(k, 0) for s in scores)
+            for k in (
+                "true_numeric_pairs",
+                "direct_hits",
+                "outside_hits",
+                "wrong",
+                "incomparable",
+                "filtered",
             )
-            for tag, train, _, targets, c in tests
         },
+    )
+
+
+def rescore(tests):
+    raw = HERE.with_suffix(".json").read_bytes()
+    old = json.loads(raw)
+    out = dict(
+        original_sha256=sha256(raw).hexdigest(),
+        previous_protocol=old["protocol"],
         arms={},
     )
-    with TemporaryDirectory() as tmp:
-        folder = Path(tmp)
-        archive = folder / "old.zip"
-        run(
-            [
-                "git",
-                "-c",
-                f"safe.directory={ROOT.as_posix()}",
-                "archive",
-                "--format=zip",
-                "-o",
-                str(archive),
-                OLD,
-                "rinko",
-            ],
-            cwd=ROOT,
-            check=True,
-        )
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(folder / "archive")
-        for arm in ARMS:
-            trial = report["arms"][arm] = bench(
-                folder / "archive" if arm == "archive" else ROOT, arm, folder, tests
+    for arm, data in old["arms"].items():
+        records = {}
+        for tag, train, _, truth, coef in tests:
+            case = old["cases"][tag]
+            physical = {tuple(k): v for k, v in case["coef"]}
+            assert (
+                case["train_sha256"] == sha256(json.dumps(train).encode()).hexdigest()
             )
-            for tag, train, _, targets, c in tests:
-                row = trial["results"][tag]
-                row["score"] = score(row, train, targets, c)
-                print(
-                    arm,
-                    tag,
-                    row["score"]["structure"],
-                    row["score"]["relations"],
-                    row.get("failure", ""),
-                    flush=True,
-                )
-    HERE.with_suffix(".json").write_text(
+            assert all(np.array_equal(y, case["truth"][k]) for k, y in truth.items())
+            assert all(
+                np.array_equal(coef[k], v)
+                for k, v in observed_coefficients(
+                    physical, SCALES.get(tag, np.ones(len(train["names"])))
+                ).items()
+            )
+            result = data["results"][tag]
+            records[tag] = dict(
+                previous=result["score"], corrected=score(result, train, truth, coef)
+            )
+        out["arms"][arm] = dict(
+            scores=records,
+            **{
+                k: summarize([x[k] for x in records.values()])
+                for k in ("previous", "corrected")
+            },
+        )
+        print("rescore", arm, out["arms"][arm]["corrected"])
+    return out
+
+
+def save(report):
+    CORRECTED.write_text(
         json.dumps(
             report,
             indent=1,
@@ -361,6 +433,75 @@ def main():
         + "\n",
         encoding="utf8",
     )
+
+
+def main():
+    if sys.argv[1:2] == ["--worker"]:
+        worker(*sys.argv[2:])
+        return
+    tests = list(worlds())
+    report = dict(
+        seed=SEED,
+        archive=OLD,
+        frozen=FROZEN,
+        protocol=sha256(HERE.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+        scope="All coefficients and binding ratios in observed coordinates. Direct hits only among the original RATIOS. Other exact links separately counted. Trial proposals excluded unless selected, tied and verified against the deployed coefficients. First-order polynomial terms above 1e-5, parameter tolerance 10%. Repeated tasks, not new blind evidence.",
+        original_ratios=RATIOS,
+        rescore=rescore(tests),
+        arms={},
+        cases={
+            tag: dict(
+                names=train["names"],
+                units=train["units"],
+                scales=SCALES.get(tag, [1] * len(train["names"])),
+                observed_coef=[[list(k), v] for k, v in c.items()],
+                train_sha256=sha256(json.dumps(train).encode()).hexdigest(),
+            )
+            for tag, train, _, _, c in tests
+        },
+    )
+    if "--rescore" in sys.argv:
+        if CORRECTED.exists():
+            report["arms"] = json.loads(CORRECTED.read_bytes())["arms"]
+        save(report)
+        return
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        archives = dict(archive=OLD, frozen=FROZEN)
+        for label, commit in archives.items():
+            archive = folder / (label + ".zip")
+            run(
+                [
+                    "git",
+                    "-c",
+                    f"safe.directory={ROOT.as_posix()}",
+                    "archive",
+                    "--format=zip",
+                    "-o",
+                    str(archive),
+                    commit,
+                    "rinko",
+                ],
+                cwd=ROOT,
+                check=True,
+            )
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(folder / label)
+        for arm in ARMS:
+            trial = report["arms"][arm] = bench(
+                folder / arm if arm in archives else ROOT, arm, folder, tests
+            )
+            for tag, train, _, targets, coef in tests:
+                row = trial["results"][tag]
+                row["score"] = score(row, train, targets, coef)
+            rows = list(trial["results"].values())
+            trial["summary"] = summarize([r["score"] for r in rows])
+            trial["summary"].update(
+                seconds=sum(r["wall_s"] for r in rows),
+                failures=sum("failure" in r for r in rows),
+            )
+            print(arm, trial["summary"], flush=True)
+            save(report)
 
 
 if __name__ == "__main__":

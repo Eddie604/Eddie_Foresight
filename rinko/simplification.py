@@ -205,6 +205,9 @@ def _review(model, anchor, t, x, cut, units, audit):
             # independent coefficients, including when that support is dense.
             if not ties:
                 untied = scores
+            from .representation_change import compare
+
+            contract = compare(ref, scores, factor=1.01, floor=1e-9) if scores else None
             accepted = bool(
                 (
                     not ties
@@ -218,9 +221,10 @@ def _review(model, anchor, t, x, cut, units, audit):
                 and eq["passed"]
                 and description["cost"]
                 < min(audit["prefix"]["cost"], audit["before"]["cost"])
-                and all(a <= b * 1.01 + 1e-9 for a, b in zip(scores, ref))
+                and contract["eligible"]
             )
             row = dict(
+                contract=contract,
                 bic_without_ties=bic,
                 errors=scores,
                 description=description,

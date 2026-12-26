@@ -4,10 +4,32 @@ Only rows supplied by the caller are used. Both disjoint windows participate
 in model selection. An outer evaluation is still needed before deployment.
 """
 
+from fractions import Fraction
+from math import isqrt
+
 import numpy as np
 from .math_options import enabled
 
 _RATIOS = (1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 3.0, -3.0, 1 / 3, -1 / 3)
+
+
+def _reconstruct(a, b, height):
+    """Bound both integers by reconstructing whichever quotient is smaller."""
+    if not a or not b:
+        return None
+    swap = abs(a) > abs(b)
+    value = float(b / a if swap else a / b)
+    rational = Fraction(value).limit_denominator(height)
+    if not rational:
+        return None
+    return 1 / rational if swap else rational
+
+
+def _description(fraction):
+    # Signed numerator and positive denominator, encoded independently.
+    return 1 + sum(
+        2 * abs(v).bit_length() - 1 for v in (fraction.numerator, fraction.denominator)
+    )
 
 
 def _block(A, Y, support):
@@ -87,6 +109,28 @@ def _contrast(blocks, links, targets):
     return fits[0], evidence
 
 
+def _precision(block, i, j, r):
+    """Relative contrast uncertainty in physical units under a local LS noise model.
+
+    Sum marginal errors across channels to avoid assuming independent sensors.
+    The 95% normal half-width is a screening diagnostic after selection.
+    """
+    beta, scale, cov, data = block
+    c = np.zeros(len(beta))
+    c[i] = 1.0
+    c[j] = -r
+    radius = 0.0
+    for idx, X, y in data.values():
+        if not c[idx].any():
+            continue
+        sigma = np.linalg.norm(y - X @ (beta[idx] / scale[idx])) / np.sqrt(
+            len(y) - len(idx)
+        )
+        v = scale[idx] * c[idx]
+        radius += sigma * np.sqrt(max(0.0, float(v @ cov[np.ix_(idx, idx)] @ v)))
+    return float((abs(c @ beta) + 1.96 * radius) / abs(beta[i]))
+
+
 def propose(A, Y, w, dimensions, log):
     """Return (refitted matrix, tie count) or None. Coefficients must be in A's units."""
     if not enabled("constraints"):
@@ -112,13 +156,31 @@ def propose(A, Y, w, dimensions, log):
     # Adjacent derivative stencils may share samples. Leave a small guard band.
     gap = min(4, mid // 8)
     slices = (slice(None), slice(None, mid - gap), slice(mid + gap, None))
+    evolve = enabled("evolution")
+    # O(height²) possible coprime pairs. Restrict model resolution by sample
+    # count, independently of the decimal precision of a fitted coefficient.
+    height = min(128, isqrt(len(A)))
     pairs = []
     for i, p in enumerate(active):
         for j, q in enumerate(active[:i]):
-            ratio = min(_RATIOS, key=lambda r: abs(w[p] - r * w[q]))
+            if evolve:
+                fraction = _reconstruct(w[p], w[q], height)
+                if fraction is None:
+                    continue
+                ratio = float(fraction)
+            else:
+                ratio = min(_RATIOS, key=lambda r: abs(w[p] - r * w[q]))
+                fraction = Fraction(ratio).limit_denominator(3)
             if abs(w[p] - ratio * w[q]) > 0.005 * abs(w[p]):
                 continue
             record = dict(dependent=list(p), base=list(q), ratio=ratio, status="未采用")
+            record.update(
+                source="rational_reconstruction" if evolve else "fixed_table",
+                numerator=fraction.numerator,
+                denominator=fraction.denominator,
+                description_bits=_description(fraction),
+                height_limit=height if evolve else 3,
+            )
             if dimensions is not None:
                 u, v = dimensions[p[0]][p[1]], dimensions[q[0]][q[1]]
                 if u is None or v is None or u != v:
@@ -151,6 +213,18 @@ def propose(A, Y, w, dimensions, log):
         ):
             row["status"] = "分窗不稳"
             continue
+        if evolve:
+            # Refuse a ratio selected by pooling incompatible regimes. The two
+            # windows reconstruct independently, before the restricted refit.
+            local = [_reconstruct(b[0][i], b[0][j], height) for b in blocks[1:]]
+            row["window_fractions"] = [str(f) if f else None for f in local]
+            if any(f != Fraction(row["numerator"], row["denominator"]) for f in local):
+                row["status"] = "分窗比例不一致"
+                continue
+            row["relative_upper"] = _precision(blocks[0], i, j, r)
+            if row["relative_upper"] > 0.005:
+                row["status"] = "精度不足以支持比例约束"
+                continue
         trial = links + [(i, j, r)]
         targets = {active[k][1] for a, b, _ in trial for k in (a, b)}
         try:

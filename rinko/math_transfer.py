@@ -4,6 +4,7 @@ from copy import deepcopy
 import numpy as np
 from . import residual_basis as rb, math_graph as graph
 from .math_options import enabled
+from . import representation_change as evolution, construction_rules
 
 
 def proposals(policy, d):
@@ -148,7 +149,11 @@ def trim(model, x, y, seeds):
 
     try:
         baseline = errors(keep)
-        while len(keep) > 1:
+        if enabled("evolution"):
+            keep = evolution.select_support(
+                design, y, keep, start, scale, _refit_support, errors, baseline, log
+            )
+        while not enabled("evolution") and len(keep) > 1:
             trials = []
             for i in keep:
                 cols = [j for j in keep if j != i]
@@ -234,6 +239,17 @@ def refine(model, x, y, units, temporal):
         for tree in trees:
             dim.append([None if "raw" in str(tree) else (u, "1") for u in units])
     link = propose(design, y, weights, dim, log)
+    if link and enabled("evolution"):
+        try:
+            evidence = evolution.missing_structure(design, y, weights, x)
+        except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+            evidence = dict(failure=str(exc))
+        if evidence:
+            link = None
+            for row in log:
+                if row["status"] == "候选":
+                    row["status"] = "残差结构待复查"
+            log.append(dict(status="暂停参数绑定", windows=evidence))
     if log:
         model["constraint_evidence"] = log
     if link:
@@ -264,18 +280,32 @@ def construct(x, y, budget, prior, policy):
     if not enabled("representation"):
         return rb.fit(x, y, budget=budget, prior=prior)
     policy = {"scope": "local", **(policy or {})}
-    incoming = proposals(policy, x.shape[1])
+    incoming = (
+        construction_rules.retrieve(policy, x, y)
+        if enabled("evolution") and enabled("transfer")
+        else proposals(policy, x.shape[1])
+    )
     local = list(prior)[:8]
     model = rb.fit(x, y, budget=budget, prior=local + [a["recipe"] for a in incoming])
     used = [a for a in incoming if a["recipe"] in model["recipe"]]
     report = dict(offered=len(incoming), used=used, scope=policy["scope"])
-    if used:
+    if used or (incoming and enabled("evolution")):
         # An overlapping tree is a reuse, not necessarily an incremental gain.
         base = rb.fit(x, y, budget=budget, prior=local)
         report["also_discovered_locally"] = all(
             a["recipe"] in base["recipe"] for a in used
         )
         report["without_transfer"] = base["recipe"]
+        if enabled("evolution"):
+            if model["recipe"] != base["recipe"]:
+                verdict = evolution.transfer_contrast(base, model, x, y)
+                report["contest"] = verdict
+                if not verdict["eligible"]:
+                    report["rejected"] = report["used"]
+                    report["used"] = []
+                    model = base
+            elif used:
+                report["overlap_only"] = True
     model["transfer"] = report
     try:
         with np.errstate(over="raise", divide="raise", invalid="raise"):
@@ -300,12 +330,15 @@ def construct(x, y, budget, prior, policy):
     if not check["passed"]:
         raise ValueError("构造图与独立求值不一致")
     model["verification"] = check
+    if enabled("evolution"):
+        model["evolution"] = evolution.certificate(model)
     return model
 
 
 def rollback(m, *, all_changes=False):
     if all_changes and ("untrimmed" in m or "normalized" in m):
         original = rollback(m)
+        original.pop("evolution", None)
         original.update(original.pop("untrimmed", {}))
         original.update(original.pop("normalized", {}))
         original.pop("expansion", None)
@@ -326,6 +359,7 @@ def rollback(m, *, all_changes=False):
     model = deepcopy(m)
     model.update(model.pop("unconstrained"))
     model.pop("bindings", None)
+    model.pop("evolution", None)
     model.pop("verification", None)
     if "graph" in model:
         model["graph"] = graph.residual(

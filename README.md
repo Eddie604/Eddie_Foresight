@@ -1,5 +1,7 @@
 # 凛子 Rinko · Eddie Foresight
 
+[表示等价、压缩与演化](docs/REPRESENTATION_CHANGE.md) · [更正后的方程评测](studies/algebra_corrected.json) · [最终对照](studies/evolution_confirm.json)
+
 [统一表示、参数约束和实测边界](docs/UNIFIED_ALGEBRA.md) · [独立评测](studies/algebra_holdout.json) · [跨任务复用](studies/algebra_transfer.json)
 
 [共享研究状态、残差构造与三组消融](docs/RESEARCH_KERNEL.md) · [浏览器复验](studies/core_browser.json) · [跨任务记忆对照](studies/core_memory.json)

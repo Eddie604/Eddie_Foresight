@@ -115,11 +115,16 @@ def setup(desk, state):
 
     imports = []
     if adaptive and enabled("transfer") and enabled("representation"):
-        imports = [
-            r
-            for r in desk.bank.get("method_outcomes", [])
-            if r.get("recipe") and not r["lost"]
-        ][-6:]
+        if enabled("evolution"):
+            imports = [
+                r for r in desk.bank.get("method_outcomes", []) if r.get("recipe")
+            ][-64:]
+        else:
+            imports = [
+                r
+                for r in desk.bank.get("method_outcomes", [])
+                if r.get("recipe") and not r["lost"]
+            ][-6:]
     labels = state["names"] if state["temporal"] else list(state["programs"])
 
     def unit(k):
@@ -152,7 +157,9 @@ def remember(desk, state, method, lost, token, recipe=None):
     if any(row["token"] == token for row in old):
         return
     entry = dict(scope=policy["scope"], method=method, lost=bool(lost), token=token)
-    if recipe and not lost:
+    from .math_options import enabled
+
+    if recipe and (not lost or enabled("evolution")):
         entry["recipe"] = recipe
     desk._commit(dict(desk.bank, method_outcomes=(old + [entry])[-64:]))
 
